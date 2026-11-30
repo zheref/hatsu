@@ -87,6 +87,7 @@ One row per issue and pull request in scope. Open a row for its gate, its verdic
 - Checks: 6/6 green · 0 red · 0 pending
 - Threads: 0/3 unresolved
 - Linked: HA-IS-#215
+- Ledger: ok: https://github.com/zheref/hatsu/pull/250#issuecomment-1 by zheref -- effort &#39;opus/kurapika/example&#39;, 4 phase entries, recorded at head 0123abc; foreign: 0
 - Needs: your merge
 - Driving: kurapika · lane plugin
 - Head: 0123abc0123abc0123abc0123abc0123abc0123a

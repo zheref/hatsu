@@ -72,7 +72,8 @@
       "labelsLine": "enhancement, lang/prose",
       "checksLine": "6/6 green · 0 red · 0 pending",
       "threadsLine": "0/3 unresolved",
-      "linkedLine": "HA-IS-#215"
+      "linkedLine": "HA-IS-#215",
+      "ledgerLine": "ok: https://github.com/zheref/hatsu/pull/250#issuecomment-1 by zheref -- effort 'opus/kurapika/example', 4 phase entries, recorded at head 0123abc; foreign: 0"
     },
     {
       "kind": "pr",
@@ -119,7 +120,8 @@
       "labelsLine": "bug",
       "checksLine": "5/6 green · 1 red · 0 pending",
       "threadsLine": "1/1 unresolved",
-      "linkedLine": ""
+      "linkedLine": "",
+      "ledgerLine": ""
     },
     {
       "kind": "issue",
@@ -149,6 +151,7 @@
       "checksLine": "",
       "threadsLine": "",
       "linkedLine": "HA-PR-#250",
+      "ledgerLine": "",
       "head": ""
     }
   ],
