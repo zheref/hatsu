@@ -152,7 +152,7 @@ The script's own cases are lane `spec-family-agree-guard` (`nen shu test --lane 
 --repo <checkout>`, exit `0`): agreement, the named refusal, array order, numbers by source text, inert
 output, and every wiring fault at exit `2` — including a member that cannot be read, a bad or duplicate
 label, and the script reached through a symlink of another name. Its coverage capture reads
-`scripts/spec_family_agree.mts` at 96.75% of lines (149/154) and 90.14% of branches (64/71).
+`scripts/spec_family_agree.mts` at 100% of lines (154/154) and 94.12% of branches (64/68).
 
 ## 4. The repin — the spec verbs released and pinned
 
@@ -187,14 +187,16 @@ paragraph above).
   tip**; the earlier branch is left untouched. A plain `git push -u` created the remote branch at that tip
   (exit `0`, 0 behind the base).
 - **Code review round 1** (scope `code`, Nobunaga, tier deep): 0 critical · 1 major · 7 minor · 3 nits, all
-  settled — 8 fixed, 3 pushed back with reasons. The fixes are three commits on 2026-11-30: each copied
+  settled, 11 rows: **9 fixed**, one of them (the run record, § 5.2) at the dowsing-chain § 7 boundary once
+  the PR existed; **1 pushed back** (a machine-local field the verb emits, with precedent on main); **1
+  deferred** to zheref/nen#657 (the CON-40 delivery head-prefix row), whose fix is merged and awaits a nen
+  release. The branch fixes are three commits on 2026-11-30: each copied
   contract's source named at its pinned sha; the constitution `1.0.1` → `1.1.0` (a product rule's open
   question moved out of prose into its own line ending in one clarification marker, a MINOR change under
   the pinned Spec Kit `v1.2.2` versioning rule, with Ratified and Last Amended dates); and each folder's
   Assumptions lines quoting the constitution's ruled topic and answer verbatim. A plain push, exit `0`.
   **The wave branch's tip: 13 commits on the base = the earlier run's 10 + today's 3**, each carrying
-  exactly `Hatsu-Agent: kurapika`. One round-1 finding, on the delivery head-ref prefixes (CON-40), is
-  deferred to zheref/nen#657, whose fix is merged and awaits a nen release.
+  exactly `Hatsu-Agent: kurapika`.
 - **Code review round 2** (the extra round): 0 critical · 0 major · 1 minor · 2 nits, all on the PR body
   draft and all fixed there; no commit on the branch changed.
 
@@ -301,7 +303,7 @@ reconfirmed on 2026-11-23).
 
 **AC-3 is met under the maintainer's bot-round waiver**: the index and trace regenerate byte-identical,
 coverage is reported per member, and the constitution (spec PR 2, merged) plus one wave of four folders
-(spec PR 3, at its G2 prompt) stand as pull requests. Without the waiver, one Copilot round is owed on spec
+(spec PR 3, at G2; `nen pr ready` not-ready only on the waived Copilot row) stand as pull requests. Without the waiver, one Copilot round is owed on spec
 PR 3.
 
 **AC-4**: every requirement line in the four folders ends in a citation at a member sha with a tier, a
@@ -334,7 +336,7 @@ design; (c) SC-2 is amended to *the constitution and one wave pull request*.
 
 ## 7. What is left
 
-- **Spec PR 3's G2 merge** — the maintainer's, at its prompt (§ 5.6), under the bot-round waiver.
+- **Spec PR 3's G2 merge** — the maintainer's, after `nen pr ready` (§ 5.6), under the bot-round waiver.
 - **The CON-40 head-prefix finding** — deferred to zheref/nen#657, owed a nen release and repin.
 - **The clarification answers** — the 97 open markers (§ 5.3), asked under row `spec-clarify` within
   `spec.clarify.maxRounds` × `maxQuestions` (dowsing-chain § 5); each answer lands verbatim as a `CL-nnn`.

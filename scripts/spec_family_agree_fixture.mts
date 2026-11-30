@@ -3,8 +3,9 @@
 // agreement is exit 0; a differing member is exit 1 naming the member, the path and both values; every
 // wiring fault is exit 2, never a refusal and never a silent pass — an unreadable, non-regular, oversized,
 // invalid or too-deep member, a bad or duplicate label, a spec copy with no families[], an unknown argument,
-// and the CLI reached through a symlink of another name. Every printed key and value is inert: no control,
-// C1, bidi or non-ASCII character reaches the output raw, and no file content reaches stderr. Offline.
+// the CLI reached through a symlink of another name, and an entry point that resolves elsewhere. Every
+// printed key and value is inert: no control, C1, bidi or non-ASCII character reaches the output raw, and no
+// file content reaches stderr. Offline.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -115,6 +116,14 @@ try {
   assert.match(linked.stdout, /^refused  FW: /m);
   const linkedMissing = spawnSync('node', [link, '--spec', spec, '--member', `FW=${join(dir, 'missing.json')}`], { encoding: 'utf8' });
   wiring('a symlinked run against a missing member', linkedMissing, /could not be read/);
+
+  // The entry point itself cannot be resolved to this module: argv[1] rewritten by a preload, to a path that
+  // does not exist and to another real file. Exit 2 before any comparison, never a verdict.
+  for (const entry of ['/nonexistent-entry.mts', process.execPath]) {
+    const preload = `data:text/javascript,process.argv[1]=${encodeURIComponent(JSON.stringify(entry))}`;
+    const moved = spawnSync('node', ['--import', preload, SCRIPT, '--spec', spec, '--member', `FI=${same}`], { encoding: 'utf8' });
+    wiring(`an entry point rewritten to ${entry === process.execPath ? 'another file' : 'a missing path'}`, moved, /cannot resolve CLI entry to this module/);
+  }
 
   console.log('spec-family-agree: agreement 0, refusal 1 naming member and path, every wiring fault 2, output inert');
 } finally { rmSync(dir, { recursive: true, force: true }); }
