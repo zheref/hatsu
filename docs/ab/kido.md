@@ -315,7 +315,8 @@ exit 0
 
 ## 5. Residue, named
 
-- The `ruling` split at its first occurrence, in shell before the parse — zheref/nen#458 (a first-anchored clause).
+- ~~The `ruling` split at its first occurrence, in shell before the parse — zheref/nen#458 (a first-anchored clause).~~
+  Retired at nen `0.31.0`: the grammar's `[ruling <text>]{first}` clause carries it (§ 8, 2026-11-30).
 - The open-PR reads (`gh pr list`, `gh api --paginate repos/<t>/pulls/<n>/files`, `gh pr diff`, `gh api search/issues`) — zheref/nen#456.
 - The pair file beside the stack handbook — zheref/nen#457.
 - The authoring clone at the cache path is `git clone`, `bankai-handbooks` § 0's carve-out.
@@ -602,3 +603,212 @@ exit 2
 
 The outputs are §§ 1 and 6's with the label changed and nothing else. The old label is no longer a
 skill the catalogue knows, which is the last transcript's exit `2`.
+
+## 8. The first-anchored ruling clause: 2026-11-30, nen `0.31.0`
+
+zheref/nen#458 shipped in nen `0.31.0`: `nen parse --help` lists `[word <text>]{first}` as a *first
+case-sensitive whole-word anchor; trailing free text kept intact*. Hatsu's floor is already `0.31`
+(`nen/contract.json` → `dependency.minimum`), so adopting it raises nothing. Run on 2026-11-30 at
+`/Users/zheref/.local/bin/nen` (`0.31.0`), host `darwin` arm64, from the working tree of
+`claude/cc-bankai/ha355-kido-first-anchor` over base `9a5d31873`. The scenario ids are the matrix's at the
+pin (`v0.12.0`, `5f0b2f4b`), read for the record, not by the skill. Below, `$S` is
+`swiftui-tca-uzf-v2|compose-uzf-v2|react-uzf-v1|bankai-machinery`, `$G` is
+`<from:$S> to <to:$S> [ruling <text>]{first}` and `$B` is `[ruling <text>]{first}`. § 1's split and § 6's
+transcripts stay as they were taken; this section supersedes the split, not the record.
+
+### The clause, the refusals, and what it does not cover
+
+```
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling map sheets to bottom sheets; the ruling says to keep it'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: map sheets to bottom sheets; the ruling says to keep it
+exit 0
+
+$ nen parse kido --grammar "$G" --line="swiftui-tca-uzf-v2 to compose-uzf-v2 ruling it’s fine, isn't it"
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: it’s fine, isn't it
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2  ruling   x  y '
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: x  y
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling'        # empty ruling text; --json: no text slot
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 ruling x'                         # missing to
+nen parse: <to> is required and the line does not supply it.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 compose-uzf-v2 ruling x'
+nen parse: <from> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'swiftui-tca-uzf-v2 compose-uzf-v2' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+nen parse: <to> is required and the line does not supply it.
+
+Corrected line:
+  kido <from: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to flutter-uzf-v1 ruling x'
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'flutter-uzf-v1' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to swiftui-tca-uzf-v2 ruling x'   # parses; § 1 refuses a self-pair
+from: swiftui-tca-uzf-v2
+to: swiftui-tca-uzf-v2
+text: x
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 Ruling x'      # case-sensitive anchor
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'compose-uzf-v2 Ruling x' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery>
+exit 2
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 overruling x'   # whole word only (rulings: the same refusal)
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'compose-uzf-v2 overruling x' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery>
+exit 2
+
+$ nen parse kido --grammar "$G" --line=''
+nen parse: <to> is required and the line does not supply it.
+nen parse: <from> is required and the line does not supply it.
+
+Corrected line:
+  kido <from: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery>
+exit 2
+
+$ nen parse kido --grammar "$G" --line='ruling x'                                            # the bare form through the pair grammar
+nen parse: <to> is required and the line does not supply it.
+nen parse: <from> is required and the line does not supply it.
+
+Corrected line:
+  kido <from: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2
+
+$ nen parse kido --grammar "[<from:$S> to <to:$S>] [ruling <text>]{first}" --line='ruling x'   # an optional pair; the ids elided below
+nen parse: template '[<from:…> to <to:…>] [ruling <text>]{first}' is refused: its leading slot <from> is bracketed but nothing introduces it, so an omitted value cannot be told apart from a mistyped one. Anchor it behind a literal ('word [<from>]') or drop the brackets.
+Run 'nen parse --help'.
+exit 2
+
+$ nen parse kido --grammar "$B" --line='ruling map sheets to bottom sheets; the ruling says to keep it'
+text: map sheets to bottom sheets; the ruling says to keep it
+exit 0
+
+$ nen parse kido --grammar "$B" --line='ruling'                                              # and --line='': the same
+text: (clause absent)
+exit 0
+
+$ nen parse kido --grammar "$B" --line='swiftui-tca-uzf-v2 ruling x'
+nen parse: the line must open with 'ruling' to supply <text>, or omit that clause entirely -- 'swiftui-tca-uzf-v2 ruling x' is neither.
+
+Corrected line:
+  kido
+exit 2
+```
+
+**The trailing `--dry-run`, probed three ways** — the strip stays:
+
+```
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling a reducer maps to a ViewModel --dry-run'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: a reducer maps to a ViewModel --dry-run
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run'
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'compose-uzf-v2 --dry-run' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery>
+exit 2
+
+$ nen parse kido --grammar "<from:$S> to <to:$S> [--dry-run] [ruling <text>]{first}" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+[--dry-run]: present
+text: (clause absent)
+exit 0
+$ … the same grammar, --line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling x --dry-run'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: x --dry-run
+exit 0
+
+$ nen parse kido --grammar "<from:$S> to <to:$S> [ruling <text>]{first} [--dry-run]" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run'
+nen parse: {first} requires a final optional word-introduced free-text clause: '[literal <text>]{first}'
+Run 'nen parse --help'.
+exit 2
+```
+
+A `{first}` clause must end the template, so a flag after it rides inside `text`, and a flag clause
+before it is read only when no ruling follows. nen's `--dry-run` handling is futon's own grammar, not a
+`--grammar` feature. So the last-token strip stays shell; a flag clause beside `{first}` is owed to nen,
+unfiled. The bare form stays a shell choice of grammar for the same reason: the pair grammar refuses a
+line with no pair, and an optional leading pair is refused as a template.
+
+### § 1's block, as written, over the totality inputs
+
+The four lines after the heredoc, extracted from `claude/skills/kido/SKILL.md` with the ids substituted and
+`--json` dropped for the echo:
+
+```
+$ line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling the OrderReview sheet becomes a ModalBottomSheet --dry-run'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: the OrderReview sheet becomes a ModalBottomSheet
+exit 0 · dry=1
+
+$ line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run '
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+exit 0 · dry=1
+
+$ line='--dry-run'                  # 'ruling --dry-run', 'ruling' and '' print the same, dry=1, 1, 0, 0
+text: (clause absent)
+exit 0 · dry=1
+
+$ line='  ruling a reducer maps to a ViewModel'
+text: a reducer maps to a ViewModel
+exit 0 · dry=0
+
+$ line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+exit 0 · dry=0
+
+$ line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run ruling x'   # not the last token: a parse refusal
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'compose-uzf-v2 --dry-run' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2 · dry=0
+```
+
+Every input lands on one row of § 1's table. **One finding against the binary:** an empty `ruling`
+reads as the clause absent (`--json` carries no `text` slot), so `… ruling` and `<from> to <to>` are
+indistinguishable after the parse. § 1 routes both to the same row, which states the session's ruling
+back or asks, so nothing is written unconfirmed.

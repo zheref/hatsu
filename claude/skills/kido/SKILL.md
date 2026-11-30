@@ -19,7 +19,7 @@ Typed, or from a port composite at a `port-drift` answer (§ 5), which skips thi
 [`STANDALONE-ENTRY.md`](../../../docs/STANDALONE-ENTRY.md): **P1** `hatsu:ten kido`; **P1b**,
 **P3 declined**; **P2**; **P4** § 1; **P5**: no build, merge, canon-checkout write or mirror.
 
-## 1. Invocation — the pair enumerated, the ruling split off before the parse
+## 1. Invocation — the pair enumerated, the ruling first-anchored
 
 ```
 hatsu:kido <from-scenario> to <to-scenario> [ruling <text>] [--dry-run]
@@ -31,22 +31,22 @@ line=$(cat <<'EOF'
 <the arguments, verbatim — a quoted heredoc: an apostrophe breaks nothing>
 EOF
 )
-line="${line%"${line##*[! ]}"}"   # trailing blanks dropped
+line="${line#"${line%%[! ]*}"}"; line="${line%"${line##*[! ]}"}"   # outer blanks dropped
 case "$line" in --dry-run) dry=1; line='' ;; *' --dry-run') dry=1; line="${line% --dry-run}" ;; *) dry=0 ;; esac   # the LAST token only
-case "$line" in ruling) head=''; ruling='' ;; 'ruling '*) head=''; ruling="${line#ruling }" ;; *) head="${line%% ruling *}"; [ "$head" = "$line" ] && ruling='' || ruling="${line#* ruling }" ;; esac   # split at the FIRST whole-word ruling
-[ -n "$head" ] && nen parse kido --grammar "<from:<ids off stack-matrix.md, |-joined>> to <to:<the same ids>>" --line="$head"
+case "$line" in ''|ruling|'ruling '*) g='' ;; *) g='<from:<ids off stack-matrix.md, |-joined>> to <to:<the same ids>> ' ;; esac   # '' = bare form
+nen parse kido --grammar "${g}[ruling <text>]{first}" --line="$line" --json
 ```
 
 Scenario ids come fresh off `handbooks/stack-matrix.md` at the pin ([`bankai-handbooks`](../bankai-handbooks/SKILL.md)
-§§ 0, 2), never from this file; one outside the set is exit `2`. **The split precedes the parse**: nen
-anchors `to` and `ruling` on their *last* occurrence, so only the head is parsed (`docs/ab` § 1). **Totality:**
+§§ 0, 2), never from this file; one outside the set is exit `2`. **`ruling` anchors on its *first*
+whole-word occurrence** (`{first}`, nen 0.31): *maps to* or *the ruling says* stays in `text`, verbatim.
+Shell keeps what nen refuses (`docs/ab` § 8): the `--dry-run` strip and the bare form. **Totality:**
 
 | Line | Then |
 |---|---|
-| `<from> to <to>` | the ruling the session is discussing, stated back; none → asked |
+| `<from> to <to>`, or `… ruling` with no text (nen: clause absent) | the ruling the session is discussing, stated back; none → asked |
 | `… ruling <text>` | the text stated back as the drafted row — source · target · handling — and confirmed |
-| `ruling <text>` alone, or empty | the bare form: the session's pair (candidates asked) with the typed or discussed text |
-| `ruling` with no text | the bare form, the ruling asked |
+| `ruling <text>`, `ruling` alone, or empty | the bare form: the session's pair (candidates asked) with the typed or discussed text; none → asked |
 | no handling, or a fifth | asked (`missing-argument`) with the four |
 | `from` = `to`, `bankai-machinery`, an ungoverned scenario | refused: directed pairs; `handbook-question` (`CON-37`) |
 | any other `nen parse` exit `2` | its message and corrected line quoted, the slot asked (`missing-argument`) |
@@ -160,8 +160,8 @@ Under a composite, back to the caller; standalone, § 6's PR and `en`'s prompt. 
 
 ## Residue
 
-[`PROCESS.md`](../../../docs/PROCESS.md) § *Residue*: the `ruling` split and the `--dry-run` strip
-(zheref/nen#458); the `gh` reads (zheref/nen#456);
+[`PROCESS.md`](../../../docs/PROCESS.md) § *Residue*: the `--dry-run` strip and the bare-form
+choice (unfiled); the `gh` reads (zheref/nen#456);
 the clone's `git clone`; the product-term guard as a nen verb (unfiled).
 
 ## Authority
@@ -174,7 +174,7 @@ the clone's `git clone`; the product-term guard as a nen verb (unfiled).
 ## Hard limits
 
 - **Never writes a row without the maintainer's answer**, nor on a non-zero read.
-- **Never parses the ruling through the grammar**; never a scenario the matrix does not list,
+- **Never reads the ruling but as the `{first}` clause's `text`**; never a scenario the matrix does not list,
   never `bankai-machinery`; never a `handbooksRepo` that is not the pinned row, never the keys from
   a branch head; never a write outside the clone or into the reading copy.
 - **Never edits a merged row** (a reversal is a new row); never reuses an id.
