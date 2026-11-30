@@ -9,14 +9,13 @@ criterion by criterion: each command as it ran, its exit code and its output. **
 finding** — the date is part of it.
 
 **Redaction** ([`PUBLIC-REDACTION.md`](../PUBLIC-REDACTION.md)). The family is private and so are its
-four repositories, so this public file names none of them: *the spec repository*, *member A* (platform
-`apple`), *member B* (`web`) and *member C* (`android`). The letters are this file's ordinals, **not** the
-legend's `<product-repo-A>` … `<product-repo-E>` letters, and they map onto nothing else. In output,
-`<family>`, `<spec-repo>`, `<member-A>` … `<member-C>` and `<code-A>` … `<code-C>` stand for the family's
-slug, the repositories' slugs and their registry codes; `<scratch>` is the run's scratch directory. Pull
-requests in the private repositories are named by ordinal (*spec PR 1*), never by number or link. Commit
-shas are kept: a sha identifies nothing on its own, and it keeps the record checkable against itself.
-Platforms, dates, counts and the maintainer's login are not redacted.
+four repositories, so this public file names none of them: *the spec repository*, *member A*, *member B*
+and *member C*. The letters are this file's ordinals, **not** the legend's `<product-repo-A>` …
+`<product-repo-E>` letters, and they map onto nothing else. In output, `<family>`, `<spec-repo>`,
+`<member-A>` … `<member-C>`, `<code-A>` … `<code-C>` and `<platform-A>` … `<platform-C>` stand for the
+family's slug, the repositories' slugs, their registry codes and their platforms; `<scratch>` is the run's
+scratch directory. Pull requests in the private repositories are named by ordinal (*spec PR 1*), never by
+link, and no commit of a private repository is named by its sha.
 
 ## 1. Run conditions
 
@@ -25,14 +24,14 @@ Platforms, dates, counts and the maintainer's login are not redacted.
 the family is a GitHub read through the maintainer's own credentials (`gh api`, `gh repo view`, `gh pr
 list`), its result written only to `<scratch>`. **Nothing was written to any of the four repositories**,
 and no checkout of them was opened. Each registry was read from its repository's default branch (`main`
-on all four) and re-read at the tip sha below, byte-identical:
+on all four), then read again pinned to the tip commit the first read saw, byte-identical:
 
-| Repository | Default-branch tip read | Tip committed |
-|---|---|---|
-| the spec repository | `79045016a` | 2026-11-17 |
-| member A (`apple`) | `2dac70b19` | 2026-11-10 |
-| member B (`web`) | `15fd6719f` | 2026-11-17 |
-| member C (`android`) | `551b25f80` | 2026-11-15 |
+| Repository | Default-branch tip committed |
+|---|---|
+| the spec repository | 2026-11-17 |
+| member A | 2026-11-10 |
+| member B | 2026-11-17 |
+| member C | 2026-11-15 |
 
 ## 2. AC-1 and SC-1 — one declaration per repository, merged at G2, the spec repository private
 
@@ -48,8 +47,8 @@ PRIVATE
 exit=0
 ```
 
-All three members read `private` too (`gh api repos/<member> --jq .visibility`, exit `0` each); § 1 drops
-a `PUBLIC` member, so none is dropped.
+All three members read `private` too (`gh api repos/<member> --jq .visibility`, exit `0` each);
+dowsing-chain § 1 drops a `PUBLIC` member before the agreement, so none is dropped.
 
 **One declaration pull request per repository, each merged by the maintainer** (`gh pr list --state merged
 --search "families"` on each member, `gh pr list --state all` on the spec repository, exit `0` each; titles
@@ -71,13 +70,13 @@ four: **SC-1 holds** — four declarations, all merged, before the capture's fir
 ```
 $ nen repo family <family> --repo <scratch>/spec
 family <family>: spec <spec-repo> · role spec · gate G2
-  <code-A> <member-A> apple
-  <code-C> <member-C> android
-  <code-B> <member-B> web
+  <code-A> <member-A> <platform-A>
+  <code-C> <member-C> <platform-C>
+  <code-B> <member-B> <platform-B>
 exit=0
 ```
 
-*The same declaration* is § 3's green run: the four copies of `families[]` agree.
+*The same declaration* is this record's § 3 green run: the four copies of `families[]` agree.
 
 ## 3. AC-2 — a member whose declaration differs is refused, the member and the difference named
 
@@ -87,16 +86,17 @@ then the capture refuses with the member and the difference named.*
 dowsing-chain § 1 reads the spec repository's `families[]` as the truth and refuses a member's differing
 copy (HR-16). Before this record that refusal had no runnable form that named anything: lane
 `spec-family-guard` compared the fixture's two copies inline and printed only an exit code, and no nen verb
-compares two registries (`nen repo family` reads one). **This change adds the comparison § 1 now cites,
-`scripts/spec_family_agree.mts`** ([`spec-repo.md`](../config/spec-repo.md), the paragraph *Why the member
-and folder lists are flags*): read-only, exit `0` every member agrees, exit `1` the refusal
-(`missing-configuration`, each differing path printed with both values), exit `2` a wiring fault. Lane
-`spec-family-guard` proves it over the fixtures, green and red.
+compares two registries (`nen repo family` reads one). **This change adds the comparison dowsing-chain § 1
+now cites, `scripts/spec_family_agree.mts`** ([`spec-repo.md`](../config/spec-repo.md), the paragraph *The
+family agreement*), owed to nen and named as residue: read-only, exit `0` every member agrees, exit `1` the
+refusal (`missing-configuration`, each differing path printed with both values), exit `2` a wiring fault.
+Lane `spec-family-agree-guard` proves its cases, lane `spec-family-guard` runs it over the spec-family
+fixtures.
 
 **Green — the four real copies, read from each default branch into `<scratch>`:**
 
 ```
-$ node scripts/spec_family_agree.mts --spec <scratch>/spec/nen/repos.json \
+$ node "$hatsu_root/scripts/spec_family_agree.mts" --spec <scratch>/spec/nen/repos.json \
     --member member-A=<scratch>/member-A/nen/repos.json \
     --member member-B=<scratch>/member-B/nen/repos.json \
     --member member-C=<scratch>/member-C/nen/repos.json
@@ -110,17 +110,17 @@ exit=0
 The four files differ byte for byte (each registry also carries its own consumers and product codes); their
 `families[]` arrays are equal.
 
-**Red — a scratch copy of member B's registry with one field changed** (its own `platform`, `web` →
+**Red — a scratch copy of member B's registry with one field changed** (its own `platform`, set to
 `desktop`, at `families[0].members[2].platform`; the real repository untouched):
 
 ```
-$ node scripts/spec_family_agree.mts --spec <scratch>/spec/nen/repos.json \
+$ node "$hatsu_root/scripts/spec_family_agree.mts" --spec <scratch>/spec/nen/repos.json \
     --member member-A=<scratch>/member-A/nen/repos.json \
     --member member-B=<scratch>/red-member-B/nen/repos.json \
     --member member-C=<scratch>/member-C/nen/repos.json
 ok       member-A: families[] equals the spec repository's
 refused  member-B: families[] differs from the spec repository's in 1 place(s)
-         families[0].members[2].platform: spec "web" · member "desktop"
+         families[0].members[2].platform: spec "<platform-B>" · member "desktop"
 ok       member-C: families[] equals the spec repository's
 spec-family-agree: refused -- 1 of 3 member(s) differ from the spec repository's families[] (missing-configuration, HR-16: a declaration PR at G2)
 exit=1
@@ -128,7 +128,7 @@ exit=1
 
 The refusal names the member (`member-B`; a live run passes the registry code as the label) and the
 difference (the path, the spec repository's value, the member's value). **AC-2 holds for the comparison
-§ 1 runs, on the real copies.** Not run: a capture session started against a drifted member. No real member
+dowsing-chain § 1 runs, on the real copies.** Not run: a capture session started against a drifted member. No real member
 is drifted, and drifting one would mean writing to a private repository; the refusal is the same command
 over the same files.
 
@@ -148,6 +148,12 @@ exit=0
 
 (Excerpt: the six `families[]` rows of the lane's twenty; `FI` is the fixture's fictional code.)
 
+The script's own cases are lane `spec-family-agree-guard` (`nen shu test --lane spec-family-agree-guard
+--repo <checkout>`, exit `0`): agreement, the named refusal, array order, numbers by source text, inert
+output, and every wiring fault at exit `2` — including a member that cannot be read, a bad or duplicate
+label, and the script reached through a symlink of another name. Its coverage capture reads
+`scripts/spec_family_agree.mts` at 96.75% of lines (149/154) and 90.14% of branches (64/71).
+
 ## 4. The repin — the spec verbs released and pinned
 
 AC-3's precondition, *the spec verbs released and pinned*: `nen/contract.json` → `dependency.minimum` reads
@@ -164,39 +170,41 @@ spec cites a member's code at a commit with a confidence tier, or is marked unkn
 reaches a public tree.*
 
 The facts below come from the session that verified and published the wave, as its redacted fact sheet
-gave them. Shas are the spec repository's own commits; times are UTC. **One line is still owed — the
-wave PR line in § 5.6 — and AC-3 is met once the wave PR stands at its prompt, not before.**
+gave them; times are UTC. Commits in the spec repository are counted, never named by sha (the redaction
+paragraph above).
 
 ### 5.1 How the wave was made — two runs, one tip
 
 - **The constitution: spec PR 2**, authored and clarified on 2026-11-15 (`CL-001` … `CL-006`), merged by
-  the maintainer on 2026-11-17 12:30 as `7904501`. It merged before any folder, as dowsing-chain § 3
-  requires, and `7904501` is the wave's base.
-- **2026-11-17, an earlier run on another surface captured the wave and stopped before § 7.** It committed
-  ten commits on a local-only branch between 13:05 and 14:06 — member B's inventory, the source findings
-  for the three members, folders 001 … 004 one commit each, the index and trace, two examiner settlement
-  rounds (the first also amends the constitution `1.0.0` → `1.0.1`) and a marker-shape fix, ending at
-  `fce0322` — and opened no spec PR.
+  the maintainer on 2026-11-17 12:30. It merged before any folder, as dowsing-chain § 3 requires, and its
+  merge commit is the wave's base.
+- **2026-11-17, an earlier run on another surface captured the wave and stopped before dowsing-chain § 7.**
+  It made ten commits on a local-only branch between 13:05 and 14:06 — member B's inventory, the source
+  findings for the three members, folders 001 … 004 one commit each, the index and trace, two examiner
+  settlement rounds (the first also amends the constitution `1.0.0` → `1.0.1`) and a marker-shape fix —
+  and opened no spec PR.
 - **2026-11-30, this verification session re-ran the holds and republished from a new branch at the same
-  tip `fce0322`**; the earlier branch is left untouched. A plain `git push -u` created the remote branch at
-  `fce0322` (exit `0`, 0 behind the base).
+  tip**; the earlier branch is left untouched. A plain `git push -u` created the remote branch at that tip
+  (exit `0`, 0 behind the base).
 - **Code review round 1** (scope `code`, Nobunaga, tier deep): 0 critical · 1 major · 7 minor · 3 nits, all
-  settled — 8 fixed, 3 pushed back with reasons. The fixes are three commits on 2026-11-30: `6379660`
-  (each copied contract's source named at its pinned sha), `1580501` (the constitution `1.0.1` → `1.1.0`: a
-  product rule's open question moved out of prose into its own line ending in one clarification marker,
-  a MINOR change under the pinned Spec Kit `v1.2.2` versioning rule, with Ratified and Last Amended dates)
-  and `71a39f8` (each folder's Assumptions lines quote the constitution's ruled topic and answer
-  verbatim). A plain push `fce0322..71a39f8`, exit `0`. **The wave branch's head is `71a39f8`: 13 commits
-  on `7904501`**, each carrying exactly `Hatsu-Agent: kurapika`.
+  settled — 8 fixed, 3 pushed back with reasons. The fixes are three commits on 2026-11-30: each copied
+  contract's source named at its pinned sha; the constitution `1.0.1` → `1.1.0` (a product rule's open
+  question moved out of prose into its own line ending in one clarification marker, a MINOR change under
+  the pinned Spec Kit `v1.2.2` versioning rule, with Ratified and Last Amended dates); and each folder's
+  Assumptions lines quoting the constitution's ruled topic and answer verbatim. A plain push, exit `0`.
+  **The wave branch's tip: 13 commits on the base = the earlier run's 10 + today's 3**, each carrying
+  exactly `Hatsu-Agent: kurapika`. One round-1 finding, on the delivery head-ref prefixes (CON-40), is
+  deferred to zheref/nen#657, whose fix is merged and awaits a nen release.
 - **Code review round 2** (the extra round): 0 critical · 0 major · 1 minor · 2 nits, all on the PR body
   draft and all fixed there; no commit on the branch changed.
 
 ### 5.2 The run record
 
-`nen run record read --schema hatsu.spec.run/v0.1` → `valid`, exit `0`, but **stale**: it reads `next:
-capture`, written 2026-11-17 12:32, before any folder was committed, so its marker counts read `0`. It is
-rewritten at the § 7 boundary (dowsing-chain § 11, *rewritten at every boundary*) by `nen run record write`;
-the stale value is recorded here as found.
+`nen run record read --schema hatsu.spec.run/v0.1` → `valid`, exit `0`, but **stale** as found: it read
+`next: capture`, written 2026-11-17 12:32, before any folder was committed, so its marker counts read `0`.
+It was **rewritten at the dowsing-chain § 7 boundary** (dowsing-chain § 11: *rewritten at every boundary*) by `nen run
+record write`, now `next: wait`, and reads back `valid`. Its schema has no field for the constitution's
+marker or for an inventory's verdict, so neither is in it.
 
 ### 5.3 The holds — every folder, at nen `0.31.0`
 
@@ -211,7 +219,7 @@ the stale value is recorded here as found.
 | citation tiers: declared · observed · inferred | 214·75·3 | 156·50·3 | 106·34·2 | 120·24·1 | — |
 
 - **97 open markers**: 96 in the four folders (61 clarification · 35 ruling · 0 unverified) and 1
-  clarification on the constitution, added by round 1's `1580501` (the constitution read 17 lines and 0
+  clarification on the constitution, added by round 1's constitution amendment (the constitution read 17 lines and 0
   markers before it). The folder results were identical when the holds were re-run after round 1.
 - **Folder requirement lines: 100** = 78 requirements (63 FR + 15 SC) + 22 story lines.
 - **788 citations, 788 resolving, 0 excerpt mismatches**: 596 declared · 183 observed · 9 inferred, every
@@ -220,7 +228,7 @@ the stale value is recorded here as found.
 - **Copied contracts: 20/20 verbatim**, each compared byte for byte with its member source at the pinned
   sha (`git cat-file blob`).
 
-### 5.4 Index, trace, coverage, parity — § 7
+### 5.4 Index, trace, coverage, parity — dowsing-chain § 7
 
 - `nen spec index --write` exit `0` and `nen spec trace --family <family> --write` exit `0`, both
   `current · action none`: **byte-identical on regeneration**, before and after round 1. The trace counts
@@ -260,31 +268,45 @@ the stale value is recorded here as found.
 |---|---|
 | private-name guard, `--target` the spec repository, over the branch diff | exit `0`, **skipped by the script's rule: the target is `PRIVATE`** — not a content pass |
 | secrets, range: gitleaks `8.30.1` (release asset SHA-256-verified, installed binary byte-identical), `detect --log-opts base..HEAD --redact --exit-code 1` | no leaks, exit `0`: 10 commits (~6.51 MB) first, then all 13 (~6.52 MB) after round 1 |
-| secrets, staged: `protect --staged --redact --exit-code 1` | no leaks, exit `0`, before each of today's 3 commits. **Not evidenced for the earlier run's 10 commits**: nothing shows they were scanned staged, as § 4 requires; the range scan covers those bytes after the fact |
+| secrets, staged: `protect --staged --redact --exit-code 1` | no leaks, exit `0`, before each of today's 3 commits. **Not evidenced for the earlier run's 10 commits**: nothing shows they were scanned staged, as dowsing-chain § 4 requires; the range scan covers those bytes after the fact |
 | secrets, tree: `detect --no-git` over the spec, capture and constitution directories | 3 × no leaks, exit `0` |
 | forbidden trailers (the CI-pinned reader, digest-verified, `--forbidden-only`) | 13/13 commits, exit `0` |
 | `nen schema check` | exit `0`, one warning: the spec repository's `gates.json` `delivery.head_ref_prefixes` does not cover the branch's `claude/` prefix, so a PR from it is not a CON-40 delivery PR |
 | `nen shu lint`, `build`, `test` | exit `4` each: declared unsupported on the spec lane, nen's reasons quoted |
 
-**§ 6's challenge**: two settlement commits amend every folder's spec, plan, data model, parity and tasks;
+**dowsing-chain § 6's challenge**: two settlement commits amend every folder's spec, plan, data model, parity and tasks;
 round 1 names Lippo, Buhara, Bisky and Satotz, round 2 Lippo, Satotz and Buhara. Settlement was by
 amendment: no folder's Clarifications section carries a reason line, and **the reviewer-owned
 `checklists/capture.md` rows are all unticked** — they are the reviewers', not the author's, to tick.
 
 ### 5.6 The wave pull request
 
-The body is drafted and checked, not opened: process kind, jobs `schema` + `parity`; `nen pr body-check`
-exit `0` (11/11), the section, Delivery, evidence and Development-link guards exit `0` (prose-budget
-warnings only). Gate forecast **G2**, by role. Review routing: `nen review scopes --base origin/main` raises
-one scope, `code` (Nobunaga, budget 2), claiming all 63 changed paths, 0 unclaimed.
+Before opening, the body was checked: process kind, jobs `schema` + `parity`; `nen pr body-check` exit `0`
+(11/11), the section, Delivery, evidence and Development-link guards exit `0` (prose-budget warnings only).
+Review routing: `nen review scopes --base origin/main` raises one scope, `code` (Nobunaga, budget 2),
+claiming all 63 changed paths, 0 unclaimed. Review round 2 came back with 0 critical · 0 major · 1 minor ·
+2 nits, all on the body and fixed there.
 
-**wave PR: <pending — ordinal, head and the `nen pr ready` line land here>**
+**The wave PR: spec PR 3**, opened 2026-11-30 on the wave branch's tip (the 13 commits), gate **G2**. Its
+checks `readiness`, `forbidden-commit-trailers` and `trailer-policy-runner` read success, its merge state
+`CLEAN`, 0 review threads, no reviewer requested. `nen pr ready`, exit `1`, verbatim but for the
+repository's name:
 
-**AC-3**: index and trace regenerated byte-identical, coverage per member reported, the constitution
-merged (spec PR 2) — **met once the wave PR stands at its prompt**, the line above.
+```
+<spec-repo>#3: not-ready: a configured reviewer's round is still owed at the current head (CON-32b): copilot (no round at head)
+```
 
-**AC-4**: every requirement line in the four folders ends in a citation at a member sha with a tier or in
-exactly one marker (`nen spec check` exit `0` on each; 788/788 citations resolve with their excerpts). Its
+That is its one failing row of six. The Copilot and Bugbot rounds are waived by the maintainer (the waiver
+reconfirmed on 2026-11-23).
+
+**AC-3 is met under the maintainer's bot-round waiver**: the index and trace regenerate byte-identical,
+coverage is reported per member, and the constitution (spec PR 2, merged) plus one wave of four folders
+(spec PR 3, at its G2 prompt) stand as pull requests. Without the waiver, one Copilot round is owed on spec
+PR 3.
+
+**AC-4**: every requirement line in the four folders ends in a citation at a member sha with a tier, a
+ruling, or exactly one marker (`nen spec check` exit `0` on each; 788/788 citations resolve with their
+excerpts). Its
 public half holds for this record: every file this change writes passes the private-name guard
 (`scripts/private_name_check.sh`) and the product-term guard (`scripts/product_term_check.sh`, over a
 scratch list of the family's names and codes; the maintainer's default list is absent on this machine, so
@@ -295,32 +317,33 @@ the default form exits `2`).
 **SC-2** reads *1 first capture on 1 family ending with coverage reported for 100% of its members and
 **4 pull requests** at their merge prompts.* dowsing-chain § 7 opens **one pull request per wave** of
 `spec.capture.foldersPerPr` folders, and the spec repository declares `foldersPerPr: 4` (its
-`nen/workflow.json`, read at `79045016a`). A first capture is therefore **two** pull requests, the
+`nen/workflow.json`, read at its default-branch tip). A first capture is therefore **two** pull requests, the
 constitution and one wave carrying four folders, which is also what AC-3 asks for (*the constitution plus
 one wave of folders*). SC-2's *4 pull requests* matches neither, unless it counts folders.
 
 What this capture shows against SC-2: coverage is reported for all three members (§ 5.4, member A's from a
 `partial` inventory), and its pull requests are the constitution (spec PR 2, merged) and one wave PR
-carrying folders 001 … 004 (§ 5.6's line, still owed).
+carrying folders 001 … 004 (spec PR 3, § 5.6). The issue's own *Failing run* section reads the same count
+four ways: *a first capture should have read three members, written the constitution, captured folders in
+waves of four and ended with four spec PRs at their merge prompts.*
 
-This record does not choose a reading and the issue is not edited. **The maintainer's call:** (a) SC-2
-means four *folders* in one wave pull request, and is met with AC-3; (b) SC-2 means four pull requests,
-and needs `foldersPerPr: 1` or four waves, against § 7's design; (c) SC-2 is amended to *the constitution
-and one wave pull request*.
+This record does not choose a reading, SC-2 stays open as written, and the issue is not edited. **The
+maintainer's call:** (a) SC-2 means four *folders* in one wave pull request, and is met with AC-3; (b)
+SC-2 means four pull requests, and needs `foldersPerPr: 1` or four waves, against dowsing-chain § 7's
+design; (c) SC-2 is amended to *the constitution and one wave pull request*.
 
 ## 7. What is left
 
-- **The wave pull request** — being opened after review round 2 came back clean of blockers, then its G2 merge, the
-  maintainer's, after its `nen pr ready` verdict (§ 5.6).
-- **The run record's rewrite** at the § 7 boundary (§ 5.2).
+- **Spec PR 3's G2 merge** — the maintainer's, at its prompt (§ 5.6), under the bot-round waiver.
+- **The CON-40 head-prefix finding** — deferred to zheref/nen#657, owed a nen release and repin.
 - **The clarification answers** — the 97 open markers (§ 5.3), asked under row `spec-clarify` within
-  `spec.clarify.maxRounds` × `maxQuestions` (§ 5 of the skill); each answer lands verbatim as a `CL-nnn`.
+  `spec.clarify.maxRounds` × `maxQuestions` (dowsing-chain § 5); each answer lands verbatim as a `CL-nnn`.
 - **The parity rows** — 87 of 189 unhandled (§ 5.4), most waiting on those rulings.
 - **Member A's full inventory** — its `partial` verdict (§ 5.4) bounds its coverage denominators.
 - **Later waves** — the remaining capabilities in waves of four, each its own pull request at G2.
 - **Dispatch** — `hatsu:dowsing-chain dispatch <family>` after a folder merges: the picker, then the
-  filings (skill § 8). Nothing is filed before it.
-- **SC-2's reading** — § 6's open point.
+  filings (dowsing-chain § 8). Nothing is filed before it.
+- **SC-2's reading** — this record's § 6, open.
 
 ## 8. Not proved here
 
@@ -329,4 +352,4 @@ and one wave pull request*.
 - Staged secret scans before the earlier run's ten commits (§ 5.5: the range scan covers their bytes after
   the fact).
 - The private-name scan of the spec repository's content: skipped by rule on a `PRIVATE` target (§ 5.5).
-- The § 6 examiner checklists: unticked, the reviewers' to tick (§ 5.5).
+- The dowsing-chain § 6 examiner checklists: unticked, the reviewers' to tick (§ 5.5).
