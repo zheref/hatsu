@@ -36,11 +36,11 @@ free value holding whitespace or starting `--`, a flag out of range, or a member
 resolve <token> --repo .` (this checkout's registry, first) is `missing-argument`, the corrected line quoted.
 Then, per missing item (`missing-configuration`, each a declaration PR at **G2**, `next: setup`, resumed once
 merged): the checkouts file (ports.md); the spec repository and its `product_codes` from `families[]` on its
-own `origin/<base>` — the truth, a member's differing copy refused (HR-16) — read `PRIVATE` by `gh repo view
+own `origin/<base>` — the truth, a member's differing copy refused (HR-16, `scripts/spec_family_agree.mts`) — read `PRIVATE` by `gh repo view
 --json visibility`, a declared repository absent a **G5 hand-over** line, `gh repo create <owner>/<spec> --private`; no `nen/workflow.json` → [`tenkai`](../tenkai/SKILL.md),
 kind `process`, itself under `consumers[]` (G2); `nen schema check`; `scripts/config_values.sh diagnose
 --domain port`; the `spec.*` keys from the file, nen-validated (*conventions*). Members are typed
-(`missing-maintainer-choice`); a `PUBLIC` member is dropped, said.
+(`missing-maintainer-choice`); a `PUBLIC` member dropped, said.
 
 ## 2. Inventory — build-system membership, rows only
 
