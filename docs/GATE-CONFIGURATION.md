@@ -707,16 +707,40 @@ workflow that runs on a release: on `release: published`, when the release is ne
 prerelease, it mints a token from the Jiraiya GitHub App for `zheref/bankai-site` alone (contents write
 alone) and sends one `source-released` `repository_dispatch` there, so the site's sources refresh starts
 at once instead of at its next poll. It checks out nothing and holds no `GITHUB_TOKEN` permission. Step
-one registers it in `PENDING_RELEASE_WORKFLOWS` and stages it at `templates/notify-site.yml`; the
-validator's `validate_release_workflow` names the trigger, the empty permissions, the non-cancelling
-group, the hosted runner, the SHA-pinned actions and the expression-free runs before it compares the
-file to its reviewed digest (`RELEASE_WORKFLOW_SHA256`). The self-test judges the staged file as if
-installed, refuses thirteen hostile edits of it (a dropped draft or prerelease guard, a token for every
-repository or for another, a floating action, event text in a run among them), and runs two of its three
-scripts under bash, the credential check and the dispatch: a missing `JIRAIYA_APP_ID` or `JIRAIYA_APP_PRIVATE_KEY` fails by name, saying the site was
-not notified; the dispatch sends the tag as inert data and fails when refused. Step two, once `main`
-trusts this validator, copies the file byte for byte to `.github/workflows/`, moves its name to
-`REQUIRED_RELEASE_WORKFLOWS` and removes `templates/notify-site.yml`, which nothing reads once installed. The maintainer's part (ruling R-2026-11-17-03): create the App, install
+one registers it in `PENDING_RELEASE_WORKFLOWS` and stages it at `templates/notify-site.yml`. The
+validator's `validate_release_workflow` holds by name, each with its own refusal, everything the issue's
+acceptance criteria rest on:
+- the `published` trigger alone, the empty permissions and the non-cancelling group;
+- one hosted job with a bound, whose `if:` is exactly `RELEASE_JOB_GUARD` (repository, not draft, not
+  prerelease; no `|| true`);
+- no `continue-on-error`, and no step `if:` but the refused-mint reporter's;
+- one SHA-pinned mint step whose `with:` is exactly `RELEASE_MINT_WITH` (`owner: zheref`,
+  `repositories: bankai-site`, `permission-contents: write`, no `skip-token-revoke`);
+- a credential check that fails the job;
+- exactly one `gh api` call, to `RELEASE_DISPATCH_TARGET` with event type `source-released`;
+- expression-free runs.
+
+Only then does it compare the whole file to its reviewed digest (`RELEASE_WORKFLOW_SHA256`), the outer
+pin. **A reviewed edit is admitted by adding the new file's sha256, which the refusal prints, to
+`RELEASE_WORKFLOW_SHA256`.** Once step two has installed the file, that is itself a two-step landing: the
+digest reaches `main` in one pull request, and the edit follows in the next, because `main`'s trusted
+copy judges every pull request.
+
+The self-test judges the staged file as if installed and refuses 23 hostile edits of it, each by its
+named message. Among them: a dropped repository, draft or prerelease guard; a guard widened with
+`|| true`; a second job; another owner; a token for every repository or for another; `skip-token-revoke`;
+another dispatch target; a second send; event text in a run. It also runs two of its three scripts under
+bash, the credential check and the dispatch (which needs `jq`): a missing `JIRAIYA_APP_ID` or
+`JIRAIYA_APP_PRIVATE_KEY` fails by name, saying the site was not notified; the dispatch sends the tag as
+inert data and fails when refused.
+
+Step two, once `main` trusts this validator, copies the file byte for byte to `.github/workflows/`, moves
+its name to `REQUIRED_RELEASE_WORKFLOWS` and removes `templates/notify-site.yml`, which nothing reads once
+installed. Until the maintainer provisions the App, each published release then leaves a red
+`Bankai site not notified` run. The maintainer's part (ruling R-2026-11-17-03): create the App, install
 it on `zheref/bankai-site` only, add the two secrets here, and set the site's `SOURCE_RELEASE_ACTOR`
-variable to the App's `<app-slug>[bot]` login. A prerelease promoted later fires `released`, not
+variable to the App's `<app-slug>[bot]` login. A repository secret is readable by any workflow run in
+this repository, including one added on any pushed branch, and this key mints contents-write tokens on
+the site, whose default branch deploys on push; keeping the secrets in a GitHub Environment restricted
+to release tags is an open question on HA-PR-#644. A prerelease promoted later fires `released`, not
 `published`, and is left to the site's daily poll.
