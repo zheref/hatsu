@@ -842,11 +842,12 @@ whose section names none is said here too: `pr-state`, whose § 2 is `nen pr rea
   `$comment`, and it is owed to the same verb.
 - **`kido`.** The `ruling` clause is nen's since 0.31 (`[ruling <text>]{first}`, zheref/nen#458 shipped):
   `nen parse` anchors it on its first whole-word occurrence and keeps the text verbatim. Two shell steps
-  stay before the parse, each a refusal probed on 2026-11-30 (`docs/ab/kido.md` § 8): the last-token
-  `--dry-run` strip, because a `{first}` clause must be the template's last and so swallows a trailing
-  flag into the text, and the bare-form choice (a line with no pair takes the clause-only grammar),
-  because nen refuses an unintroduced optional leading pair; a flag clause beside a `{first}` clause is
-  **owed to nen** (unfiled). The id reservation's open-PR reads (`gh pr list`,
+  stay before the parse, each a refusal probed on 2026-11-30 (`docs/ab/kido.md` § 8). The last-token
+  `--dry-run` strip is owed: a `{first}` clause must be the template's last and so swallows a trailing
+  flag into the text, and a flag clause beside a `{first}` clause is **owed to nen** (unfiled). The
+  bare form is kept by design, not owed: a line with no pair takes the clause-only grammar by its first
+  token, as `kamui` and `hiraishin` pick a template, because nen refuses an unintroduced optional leading
+  pair. The id reservation's open-PR reads (`gh pr list`,
   `gh api --paginate repos/<t>/pulls/<n>/files`, `gh pr diff`, `gh api search/issues` in `scripts/port_rule_reserve.sh`) are
   **owed to nen**, zheref/nen#456; the authoring clone is `git clone` at the cache path (`bankai-handbooks` § 0's
   carve-out); the product-term guard (`scripts/product_term_check.mts` behind its shim, BC-11) is a three-way verdict **owed to nen**

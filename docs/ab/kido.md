@@ -11,7 +11,7 @@ dated transcript and note below is as it was taken, under that name ([HR-298](..
 *dated transcripts stay as written*); only this page's title, its path and the skill's path above are
 live references. § 7 is the re-run under `kido`.
 
-## 1. The grammar — enumerated slots, the ruling split off before the parse
+## 1. The grammar — enumerated slots, the ruling split off before the parse (superseded by § 8)
 
 The epic's challenge settlement (round 2, *grammar word collision*): a free `<to>` slot swallowed a
 ruling containing the word *ruling*; the enumerated form refuses it at exit `2`. Verified, and one
@@ -317,6 +317,7 @@ exit 0
 
 - ~~The `ruling` split at its first occurrence, in shell before the parse — zheref/nen#458 (a first-anchored clause).~~
   Retired at nen `0.31.0`: the grammar's `[ruling <text>]{first}` clause carries it (§ 8, 2026-11-30).
+- The last-token `--dry-run` strip in shell before the parse — a flag clause beside a `{first}` clause (§ 8), unfiled.
 - The open-PR reads (`gh pr list`, `gh api --paginate repos/<t>/pulls/<n>/files`, `gh pr diff`, `gh api search/issues`) — zheref/nen#456.
 - The pair file beside the stack handbook — zheref/nen#457.
 - The authoring clone at the cache path is `git clone`, `bankai-handbooks` § 0's carve-out.
@@ -812,3 +813,56 @@ Every input lands on one row of § 1's table. **One finding against the binary:*
 reads as the clause absent (`--json` carries no `text` slot), so `… ruling` and `<from> to <to>` are
 indistinguishable after the parse. § 1 routes both to the same row, which states the session's ruling
 back or asks, so nothing is written unconfirmed.
+
+### Hanten round 1, same day: the capture and the whitespace
+
+The reviewers found five input classes § 1's block got wrong. Two were on main before this change:
+- a line that is exactly `EOF` ended `$(cat <<'EOF' …)` early and ran the rest (Phinks P-1);
+- `/bin/sh` (bash `3.2.57`) misparsed an odd apostrophe or an unbalanced `)` inside the `$( )` (P-2).
+
+The other three came from trimming and matching on spaces only:
+- a tab after `ruling` (Chrollo C1);
+- a newline before `--dry-run` (C5);
+- a CR or tab after it (P-3).
+
+The capture is now `IFS= read -r -d '' line <<'KIDO_ARGS_EOF' || :`. There is no command substitution,
+so the body is never parsed as shell, and the delimiter is one nobody types. `read` returns `1` at the
+end of input, so `|| :` keeps a `set -e` caller alive. Both trims and both matches use `[[:space:]]`.
+nen trims the line's trailing whitespace itself (probed), so the `--dry-run` arm strips the flag only.
+
+**Method.** `gen.sh` builds each case from § 1's block as it stands in `claude/skills/kido/SKILL.md`. It
+takes the block between the fences, swaps the placeholder line for the payload file byte for byte, puts
+in the matrix ids and drops `--json`. Each case then runs three times on each shell: `zsh` 5.9, `/bin/sh`
+(GNU bash 3.2.57) and `/opt/homebrew/bin/bash` 5.3.20. The `PWNED*` marker files are removed before each
+run and checked after it. The same payloads were pasted into the block at `ceea4aeda`, the
+`$(cat <<'EOF')` form, for the before column. `P` is `swiftui-tca-uzf-v2 to compose-uzf-v2`, `⇥` is a
+tab, `⏎` a newline, `␍` a CR.
+
+| Payload | Before (`ceea4aeda`), 3/3 per shell | After, 3/3 on all three shells, identical |
+|---|---|---|
+| `P ruling x it's` | `/bin/sh`: `unexpected EOF while looking for matching '` … `syntax error: unexpected end of file`; zsh, bash 5: `text: x it's` | `text: x it's`, exit 0 |
+| `P ruling a ) b ( c` | `/bin/sh`: `syntax error near unexpected token '('`; zsh, bash 5 parse | `text: a ) b ( c`, exit 0 |
+| `P ruling a⏎EOF⏎touch <D>/PWNED` | all three: `EOF: command not found`, `text: a`, **the file created** | `text: a⏎EOF⏎touch <D>/PWNED` verbatim, no file |
+| `P ruling $(touch <D>/PWNED2)` followed by a backquoted `touch <D>/PWNED3` | — | the text verbatim, no file |
+| `ruling⇥x` | all three: the pair grammar, exit 2, `<to>`/`<from>` required | bare form, `text: x`, exit 0 |
+| `P⇥ruling⇥x⇥` | — | `from`/`to`, `text: x`, exit 0 |
+| `P ruling x⏎--dry-run` | all three: `text: x⏎--dry-run`, `dry=0` | `text: x`, `dry=1` |
+| `P ruling crlf --dry-run␍` | all three: `text: crlf --dry-run`, `dry=0` | `text: crlf`, `dry=1` |
+| `P --dry-run⇥` | — | `text: (clause absent)`, `dry=1` |
+
+The earlier totality inputs were run again through the new block on all three shells, 3/3 each, with
+the same outputs as the transcript above: the `to`/`ruling` text, the OrderReview line with
+`--dry-run`, `--dry-run`, `ruling --dry-run`, `ruling`, the empty line, the leading-blank bare form,
+missing `to`, `… ruling` with no text, the mid-line `--dry-run` refusal, the self-pair, and the
+balanced apostrophes. Twenty-one payloads, 63 shell rows, every row 3/3, no marker file. One limit
+stays: an argument line that is exactly `KIDO_ARGS_EOF` would still end the heredoc.
+
+nen's own trim, probed with the pair grammar `$G`:
+
+```
+$ nen parse kido --grammar "$G" --line="swiftui-tca-uzf-v2 to compose-uzf-v2 "$'\t\n'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+rc=0
+```
