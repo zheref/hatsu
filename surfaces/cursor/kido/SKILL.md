@@ -25,12 +25,13 @@ Typed, or from a port composite at a `port-drift` answer (§ 5), which skips thi
 
 ```
 /kido <from-scenario> to <to-scenario> [ruling <text>] [--dry-run]
-/kido [--dry-run]                         # the bare form
+/kido [--dry-run]   # the bare form
 ```
 
 ```bash
-IFS= read -r -d '' line <<'KIDO_ARGS_EOF' || :
-<the arguments, verbatim>
+line=; while IFS= read -r l; do line="$line$l
+"; done <<'KIDO_ARGS_EOF'
+<the arguments, verbatim; a lone KIDO_ARGS_EOF line ends them>
 KIDO_ARGS_EOF
 line="${line#"${line%%[![:space:]]*}"}"; line="${line%"${line##*[![:space:]]}"}"   # trimmed
 case "$line" in --dry-run) dry=1; line='' ;; *[[:space:]]--dry-run) dry=1; line="${line%--dry-run}" ;; *) dry=0 ;; esac   # LAST token
@@ -64,12 +65,12 @@ composite with a spec folder their `## Platform decisions` write, the label the 
 `workflow.port.handbooksRepo` (default `zheref/bankai-handbooks`) and `workflow.port.rulingsDir`
 (default `handbooks/ports`; catalogue domain `port`) are **read at the consumer's base tip, never
 its head**, and **bounded**: `handbooksRepo` is the consumer's pinned `maintained_tools` row
-(`nen canon pin --source`; none → `missing-configuration`); one trailing `/` is stripped from `rulingsDir`, then the grammar applies: `/`-joined segments of
+(`nen canon pin --source`; none → `missing-configuration`); `rulingsDir` loses one trailing `/`, then must be `/`-joined segments of
 `[A-Za-z0-9_-][A-Za-z0-9._-]*`, no empty, `.` or `..` one.
 
 ```bash
 "$hatsu_root/scripts/config_values.sh" need --repo <consumer checkout> --skill kido   # ten § 6 step 5b
-git -C <consumer checkout> show origin/<branch.base>:nen/workflow.json                       # the values are READ HERE
+git -C <consumer checkout> show origin/<branch.base>:nen/workflow.json   # the values are READ HERE
 ```
 
 **Two checkouts** (zheref/hatsu#354): the **reading** copy is `nen canon checkout`'s, at the pin,

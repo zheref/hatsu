@@ -866,3 +866,49 @@ to: compose-uzf-v2
 text: (clause absent)
 rc=0
 ```
+
+### Hanten round 2, same day: a POSIX capture, proved on dash
+
+Round 2 (Nobunaga, delta `0c355ff7d..6b20b8b3e`) found that round 1's capture failed open on dash, the
+usual Linux `/bin/sh` (`nen/contract.json` → `hosts` names linux). On dash, `read -d` is an illegal
+option, and `|| :` hid the failure. Every payload then left `line` empty, took the bare-form grammar
+and parsed at exit `0`, so the typed pair and ruling were dropped. The round-1 block at `6b20b8b3e`, on
+`/bin/dash`, 3/3 for each of three payloads (`to-ruling`, `no-to`, `flag-ruling`):
+
+```
+<D>/r1-to-ruling.sh: 1: read: Illegal option -d
+text: (clause absent)
+exit=0 dry=0
+```
+
+The capture is now a POSIX loop, with no `|| :` anywhere. The capture can only end at the delimiter.
+
+```sh
+line=; while IFS= read -r l; do line="$line$l
+"; done <<'KIDO_ARGS_EOF'
+```
+
+The loop adds a newline after every line, and the outer trim removes only the last one. Inner blank
+lines and inner indentation stay byte for byte. With `--json` on dash and zsh, the payload
+`P ruling line1⏎⏎  line3 ends` gives `"line1\n\n  line3 ends"`. That is the payload's own text under
+`jq -Rs`.
+
+**The matrix again**, `gen.sh` over the block as it now stands. There are 22 payloads: round 1's 21,
+plus `inner-blank`. Each runs on four shells, three times each: `zsh` 5.9, `/bin/sh` (GNU bash 3.2.57),
+`/opt/homebrew/bin/bash` 5.3.20 and `/bin/dash`. That makes 88 rows. Every row is 3/3, and each
+payload's output is the same on all four shells. No marker file was created. The outputs match round
+1's "After" column and § 8's totality transcripts. On dash:
+
+| Payload | `/bin/dash`, 3/3 |
+|---|---|
+| `P ruling map sheets to bottom sheets; the ruling says to keep it` | `text: map sheets to bottom sheets; the ruling says to keep it`, exit 0 |
+| `swiftui-tca-uzf-v2 ruling x` | `<to> is required`, corrected line, exit 2 |
+| `P ruling x it's` · `P ruling a ) b ( c` | the text verbatim, exit 0 |
+| `P ruling a⏎EOF⏎touch <D>/PWNED` · the `$( )`/backquote payload | the text verbatim, no file |
+| `ruling⇥x` | bare form, `text: x` |
+| `P ruling x⏎--dry-run` · `P ruling crlf --dry-run␍` · `P --dry-run⇥` | `dry=1`, the flag out of `text` |
+| `P --dry-run ruling x` | the mid-line refusal, exit 2 |
+| `P ruling line1⏎⏎  line3 ends` | `text: line1⏎⏎  line3 ends`, exit 0 |
+
+The one limit stays, and the placeholder in § 1 now states it: a line that is exactly `KIDO_ARGS_EOF`
+ends the arguments (N7).
