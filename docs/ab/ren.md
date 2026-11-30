@@ -405,6 +405,7 @@ then AC-1's live half for `ren` stays open on HA#444.
 PR, comment and labels; `getsuga`: a tag) cannot be killed and re-run live without publishing to a real
 repository, which this run was not authorised to do. Which fixture repository those runs may publish to,
 and whether `getsuga` may cut a throwaway tag there, is the maintainer's question (zheref/hatsu#444).
+Answered 2026-11-26: the sandbox fixture; see the dated sections of `docs/ab/build.md` and `docs/ab/mukai.md` (HA-PR-#640).
 `kamui` and `hiraishin` need a real port run in a product family. Two questions the run raised stay on
 HA#444: whether a later turn of a continued `ren` effort is a resume (a ledger read effort-wide skips every
 ended step), and whether `ren` under `build` writes its six entries inside `build`'s open `author` entry
