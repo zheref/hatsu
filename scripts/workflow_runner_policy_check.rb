@@ -107,9 +107,28 @@ UNIT_TESTS_WORKFLOW_SHA256_BY_TRIGGERS = {
 # the thing a PR-controlled diff could add to gain a privileged trigger this
 # policy never reasoned about, so silence is not an option the fail-closed
 # design allows.
+# A RELEASE NOTIFIER (zheref/hatsu#595): on `release: published` it mints a
+# GitHub App token for zheref/bankai-site alone and sends that repository one
+# `source-released` dispatch. It checks out nothing, runs no script from this
+# repository and holds no GITHUB_TOKEN permission (`permissions: {}`); its only
+# credential is the App's token. The two-PR order is unit-tests.yml's: step one
+# registers it in PENDING_RELEASE_WORKFLOWS and stages it at templates/<name>,
+# where the self-test judges it as if installed; step two copies that file byte
+# for byte to .github/workflows/ and moves its name to
+# REQUIRED_RELEASE_WORKFLOWS, which makes its absence a refusal. Frozen to
+# reviewed full-file digests: an edit is a new digest reviewed here first.
+PENDING_RELEASE_WORKFLOWS = %w[notify-site.yml].freeze
+REQUIRED_RELEASE_WORKFLOWS = %w[].freeze
+RELEASE_WORKFLOW_SHA256 = {
+  "notify-site.yml" => %w[
+    a37e106b623e93173bd635e22ea5dfcc65678b9f7c410ec59ef232571e28f0ae
+  ].freeze
+}.freeze
+RELEASE_WORKFLOWS = (PENDING_RELEASE_WORKFLOWS + REQUIRED_RELEASE_WORKFLOWS).freeze
+
 PRIVILEGED_WORKFLOWS = (PORTABLE_HOSTED_WORKFLOWS + PENDING_HOSTED_WORKFLOWS + BUILDER_WORKFLOWS).freeze
 KNOWN_WORKFLOWS = (PRIVILEGED_WORKFLOWS +
-  PENDING_UNIT_TEST_WORKFLOWS + REQUIRED_UNIT_TEST_WORKFLOWS).freeze
+  PENDING_UNIT_TEST_WORKFLOWS + REQUIRED_UNIT_TEST_WORKFLOWS + RELEASE_WORKFLOWS).freeze
 
 EXPECTED_JOBS = {
   "plugin-bump-check.yml" => "check",
@@ -2537,17 +2556,63 @@ def validate_unit_tests_workflow(path)
     digests.include?(Digest::SHA256.file(path).hexdigest)
 end
 
+# --- validate_release_workflow PATH ------------------------------------------
+# The release notifier's shape (RELEASE_WORKFLOWS above), each property named
+# before the digest so a refusal says which one moved: the `published` release
+# trigger alone, no GITHUB_TOKEN permission at workflow or job level, a
+# non-cancelling group, one hosted job with a bound, every action pinned to a
+# full commit SHA, and no expression or $GITHUB_ENV write in any run.
+def validate_release_workflow(path)
+  fail_policy("#{path} must be a regular workflow file") if File.symlink?(path) || !File.file?(path)
+  document = Psych.parse_file(path)
+  fail_policy("#{path} is empty") unless document && document.root
+  reject_duplicate_keys(document.root, path)
+  root = mapping(document.root, path)
+  triggers = mapping(root.fetch("on") { fail_policy("#{path} has no on mapping") }, "#{path} on")
+  fail_policy("#{path} must run on release only") unless triggers.keys == ["release"]
+  release = mapping(triggers["release"], "#{path} on.release")
+  fail_policy("#{path} must run on release types [published] only") unless
+    release.keys == ["types"] && sequence(release["types"], "#{path} on.release.types") == ["published"]
+  permissions = mapping(root.fetch("permissions") { fail_policy("#{path} has no permissions") }, "#{path} permissions")
+  fail_policy("#{path} must hold no GITHUB_TOKEN permission (permissions: {})") unless permissions.empty?
+  concurrency = mapping(root.fetch("concurrency") { fail_policy("#{path} has no concurrency block") }, "#{path} concurrency")
+  fail_policy("#{path} concurrency must be a group with cancel-in-progress: false") unless
+    concurrency.keys == %w[group cancel-in-progress] && scalar(concurrency["cancel-in-progress"]) == "false"
+  jobs = mapping(root.fetch("jobs") { fail_policy("#{path} has no jobs") }, "#{path} jobs")
+  fail_policy("#{path} must have only the notify job") unless jobs.keys == ["notify"]
+  job = mapping(jobs["notify"], "#{path} notify")
+  fail_policy("#{path} job notify must not declare permissions") if job.key?("permissions")
+  fail_policy("#{path} must use ubuntu-latest") unless
+    job["runs-on"].is_a?(Psych::Nodes::Scalar) && scalar(job["runs-on"]) == HOSTED_RUNNER
+  validate_timeout(path, "notify", job)
+  step_nodes = job["steps"]
+  fail_policy("#{path} job notify must list steps") unless step_nodes.is_a?(Psych::Nodes::Sequence)
+  step_nodes.children.each_with_index do |node, index|
+    step = mapping(node, "#{path} notify step #{index}")
+    refuse_run_expressions(path, step)
+    refuse_env_writes(path, step)
+    next unless step.key?("uses")
+    uses = scalar(step["uses"]).to_s
+    fail_policy("#{path} step #{scalar(step["name"]).inspect} must pin #{uses.inspect} to a full commit sha") unless
+      uses.match?(%r{\A[\w.-]+/[\w.-]+@[0-9a-f]{40}\z})
+  end
+  fail_policy("#{path} has changed from the staged, reviewed release notifier") unless
+    RELEASE_WORKFLOW_SHA256.fetch(File.basename(path)).include?(Digest::SHA256.file(path).hexdigest)
+end
+
 def validate_repo(root, announce: true)
   paths = Dir.glob(File.join(root, ".github/workflows/*.{yml,yaml}")).sort
   fail_policy("#{root} has no workflows") if paths.empty?
   basenames = paths.map { |path| File.basename(path) }
-  missing = (PORTABLE_HOSTED_WORKFLOWS + REQUIRED_UNIT_TEST_WORKFLOWS) - basenames
+  missing = (PORTABLE_HOSTED_WORKFLOWS + REQUIRED_UNIT_TEST_WORKFLOWS + REQUIRED_RELEASE_WORKFLOWS) - basenames
   fail_policy("#{root} is missing required workflows: #{missing.join(', ')}") unless missing.empty?
   unknown = basenames - KNOWN_WORKFLOWS
   fail_policy("#{root} carries undeclared workflow(s): #{unknown.join(', ')} — every workflow under .github/workflows/ needs a declared policy entry before it can be trusted") unless unknown.empty?
   paths.each do |path|
     if (PENDING_UNIT_TEST_WORKFLOWS + REQUIRED_UNIT_TEST_WORKFLOWS).include?(File.basename(path))
       validate_unit_tests_workflow(path)
+    elsif RELEASE_WORKFLOWS.include?(File.basename(path))
+      validate_release_workflow(path)
     elsif BUILDER_WORKFLOWS.include?(File.basename(path))
       validate_builder_workflow(path)
     else
@@ -2861,6 +2926,99 @@ def self_test(root)
       if original_installed
         File.write(installed, original_installed)
       else
+        FileUtils.rm(installed)
+      end
+    end
+
+    # The release notifier (zheref/hatsu#595): the installed copy when there is
+    # one, else the staged templates/<name>, judged as installed and refused for
+    # each property that keeps a draft or prerelease quiet, the token on the site
+    # alone and every value out of the shell source.
+    RELEASE_WORKFLOWS.each do |name|
+      source = [File.join(root, ".github/workflows", name), File.join(root, "templates", name)].find { |p| File.file?(p) }
+      fail_policy("self-test: release workflow #{name} is neither installed nor staged") unless source
+      installed = File.join(tmp, ".github/workflows", name)
+      original_installed = File.file?(installed) ? File.read(installed) : nil
+      reviewed = File.read(source)
+      File.write(installed, reviewed)
+      validate_repo(tmp, announce: false)
+      changed_shape = /changed from the staged, reviewed release notifier/
+      mint = "Mint a token for zheref/bankai-site only"
+      dispatch = "Send source-released to zheref/bankai-site"
+      [
+        ["#{name} rejects a second release type", "types: [published]", "types: [published, released]", nil, /release types \[published\] only/],
+        ["#{name} rejects a second event", "on:\n  release:", "on:\n  workflow_dispatch:\n  release:", nil, /must run on release only/],
+        ["#{name} rejects a GITHUB_TOKEN permission", "permissions: {}", "permissions:\n  contents: write", nil, /permissions: \{\}/],
+        ["#{name} rejects a cancelling group", "cancel-in-progress: false", "cancel-in-progress: true", nil, /cancel-in-progress: false/],
+        ["#{name} rejects another runner", "runs-on: ubuntu-latest", "runs-on: [self-hosted, Linux, X64, pool-ci]", nil, /must use ubuntu-latest/],
+        ["#{name} rejects a dropped draft guard", " && github.event.release.draft == false", "", nil, changed_shape],
+        ["#{name} rejects a dropped prerelease guard", " && github.event.release.prerelease == false", "", nil, changed_shape],
+        ["#{name} rejects a floating action", "@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc", "@v3", mint, /full commit sha/],
+        ["#{name} rejects a token for every repository", "          repositories: bankai-site\n", "", mint, changed_shape],
+        ["#{name} rejects a token for another repository", "repositories: bankai-site", "repositories: bankai-site,hatsu", mint, changed_shape],
+        ["#{name} rejects a wider token permission", "permission-contents: write", "permission-administration: write", mint, changed_shape],
+        ["#{name} rejects event text in the shell source", '--arg tag "$RELEASE_TAG"', "--arg tag '${{ github.event.release.tag_name }}'", dispatch, /expression into its run/],
+        ["#{name} rejects a missing credential that passes", "            exit 1\n          fi\n          echo \"JIRAIYA_APP_ID", "            exit 0\n          fi\n          echo \"JIRAIYA_APP_ID",
+         "Require the Jiraiya App credential", changed_shape]
+      ].each do |label, from, to, step, reason|
+        File.write(installed, fixture_sub(label, reviewed, from, to, step: step))
+        expect_rejected(label, reason) { validate_repo(tmp, announce: false) }
+      end
+      # Its two scripts as the runner executes them: a missing secret fails the
+      # run by NAME, saying the site was not notified; the dispatch sends one
+      # source-released payload with the tag as inert data, and fails the run
+      # when the site refuses it.
+      runs = Psych.safe_load(reviewed)["jobs"]["notify"]["steps"].to_h { |s| [s["name"], s["run"]] }
+      credential_run = runs.fetch("Require the Jiraiya App credential")
+      [%w[false true JIRAIYA_APP_ID], %w[true false JIRAIYA_APP_PRIVATE_KEY],
+       ["false", "false", "JIRAIYA_APP_ID and JIRAIYA_APP_PRIVATE_KEY"]].each do |id, key, named|
+        out, status = Open3.capture2e({ "HAS_APP_ID" => id, "HAS_APP_PRIVATE_KEY" => key }, "bash", "-c", credential_run)
+        next if status.exitstatus == 1 && out.include?("::error title=Bankai site not notified::The repository secret #{named} is not set")
+        fail_policy("self-test: #{name} credential check with HAS_APP_ID=#{id} HAS_APP_PRIVATE_KEY=#{key} exited #{status.exitstatus}, printing #{out.strip.inspect}")
+      end
+      out, status = Open3.capture2e({ "HAS_APP_ID" => "true", "HAS_APP_PRIVATE_KEY" => "true" }, "bash", "-c", credential_run)
+      fail_policy("self-test: #{name} credential check refused both secrets set: #{out.strip.inspect}") unless status.success?
+      jq = begin
+        Open3.capture2e("jq", "--version").last
+      rescue SystemCallError
+        nil
+      end
+      fail_policy("self-test: #{name}'s dispatch fixture needs jq on PATH, as the runner has it") unless jq&.success?
+      dispatch_run = runs.fetch(dispatch)
+      Dir.mktmpdir("notify-site-gh") do |bin|
+        File.write(File.join(bin, "gh"), <<~'GH')
+          #!/usr/bin/env bash
+          printf '%s\n' "$@" > "$FAKE_GH_DIR/argv"
+          cat > "$FAKE_GH_DIR/stdin"
+          [ "$FAKE_GH_EXIT" = 0 ] || echo 'gh: Resource not accessible by integration (HTTP 403)' >&2
+          exit "$FAKE_GH_EXIT"
+        GH
+        File.chmod(0o755, File.join(bin, "gh"))
+        tag = %q{v1.2.3$(touch pwned)`touch pwned`"'}
+        env = { "PATH" => "#{bin}#{File::PATH_SEPARATOR}#{ENV.fetch("PATH", "")}", "FAKE_GH_DIR" => bin, "GH_TOKEN" => "t",
+                "SOURCE_REPOSITORY" => "zheref/hatsu", "RELEASE_TAG" => tag }
+        out, status = Open3.capture2e(env.merge("FAKE_GH_EXIT" => "0"), "bash", "-c", dispatch_run, chdir: bin)
+        sent = File.file?(File.join(bin, "stdin")) ? (JSON.parse(File.read(File.join(bin, "stdin"))) rescue nil) : nil
+        argv = File.file?(File.join(bin, "argv")) ? File.read(File.join(bin, "argv")).split("\n").first(5) : []
+        unless status.success? && !File.exist?(File.join(bin, "pwned")) &&
+               argv == %w[api --method POST repos/zheref/bankai-site/dispatches --input] &&
+               sent == { "event_type" => "source-released", "client_payload" => { "repository" => "zheref/hatsu", "tag" => tag } }
+          fail_policy("self-test: #{name} dispatch sent #{argv.inspect} #{sent.inspect}, exit #{status.exitstatus}: #{out.strip.inspect}")
+        end
+        out, status = Open3.capture2e(env.merge("FAKE_GH_EXIT" => "1"), "bash", "-c", dispatch_run, chdir: bin)
+        unless status.exitstatus == 1 && out.include?("::error title=Bankai site not notified::zheref/bankai-site refused") && out.include?("HTTP 403")
+          fail_policy("self-test: #{name} refused dispatch exited #{status.exitstatus}, printing #{out.strip.inspect}")
+        end
+      end
+      if REQUIRED_RELEASE_WORKFLOWS.include?(name)
+        FileUtils.rm(installed)
+        expect_rejected("required release workflow #{name} cannot disappear", /missing required workflows/) do
+          validate_repo(tmp, announce: false)
+        end
+      end
+      if original_installed
+        File.write(installed, original_installed)
+      elsif File.file?(installed)
         FileUtils.rm(installed)
       end
     end
