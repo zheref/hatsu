@@ -11,7 +11,7 @@ dated transcript and note below is as it was taken, under that name ([HR-298](..
 *dated transcripts stay as written*); only this page's title, its path and the skill's path above are
 live references. § 7 is the re-run under `kido`.
 
-## 1. The grammar — enumerated slots, the ruling split off before the parse
+## 1. The grammar — enumerated slots, the ruling split off before the parse (superseded by § 8)
 
 The epic's challenge settlement (round 2, *grammar word collision*): a free `<to>` slot swallowed a
 ruling containing the word *ruling*; the enumerated form refuses it at exit `2`. Verified, and one
@@ -315,7 +315,9 @@ exit 0
 
 ## 5. Residue, named
 
-- The `ruling` split at its first occurrence, in shell before the parse — zheref/nen#458 (a first-anchored clause).
+- ~~The `ruling` split at its first occurrence, in shell before the parse — zheref/nen#458 (a first-anchored clause).~~
+  Retired at nen `0.31.0`: the grammar's `[ruling <text>]{first}` clause carries it (§ 8, 2026-11-30).
+- The last-token `--dry-run` strip in shell before the parse — a flag clause beside a `{first}` clause (§ 8), unfiled.
 - The open-PR reads (`gh pr list`, `gh api --paginate repos/<t>/pulls/<n>/files`, `gh pr diff`, `gh api search/issues`) — zheref/nen#456.
 - The pair file beside the stack handbook — zheref/nen#457.
 - The authoring clone at the cache path is `git clone`, `bankai-handbooks` § 0's carve-out.
@@ -602,3 +604,311 @@ exit 2
 
 The outputs are §§ 1 and 6's with the label changed and nothing else. The old label is no longer a
 skill the catalogue knows, which is the last transcript's exit `2`.
+
+## 8. The first-anchored ruling clause: 2026-11-30, nen `0.31.0`
+
+zheref/nen#458 shipped in nen `0.31.0`: `nen parse --help` lists `[word <text>]{first}` as a *first
+case-sensitive whole-word anchor; trailing free text kept intact*. Hatsu's floor is already `0.31`
+(`nen/contract.json` → `dependency.minimum`), so adopting it raises nothing. Run on 2026-11-30 at
+`/Users/zheref/.local/bin/nen` (`0.31.0`), host `darwin` arm64, from the working tree of
+`claude/cc-bankai/ha355-kido-first-anchor` over base `9a5d31873`. The scenario ids are the matrix's at the
+pin (`v0.12.0`, `5f0b2f4b`), read for the record, not by the skill. Below, `$S` is
+`swiftui-tca-uzf-v2|compose-uzf-v2|react-uzf-v1|bankai-machinery`, `$G` is
+`<from:$S> to <to:$S> [ruling <text>]{first}` and `$B` is `[ruling <text>]{first}`. § 1's split and § 6's
+transcripts stay as they were taken; this section supersedes the split, not the record.
+
+### The clause, the refusals, and what it does not cover
+
+```
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling map sheets to bottom sheets; the ruling says to keep it'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: map sheets to bottom sheets; the ruling says to keep it
+exit 0
+
+$ nen parse kido --grammar "$G" --line="swiftui-tca-uzf-v2 to compose-uzf-v2 ruling it’s fine, isn't it"
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: it’s fine, isn't it
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2  ruling   x  y '
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: x  y
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling'        # empty ruling text; --json: no text slot
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 ruling x'                         # missing to
+nen parse: <to> is required and the line does not supply it.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 compose-uzf-v2 ruling x'
+nen parse: <from> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'swiftui-tca-uzf-v2 compose-uzf-v2' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+nen parse: <to> is required and the line does not supply it.
+
+Corrected line:
+  kido <from: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to flutter-uzf-v1 ruling x'
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'flutter-uzf-v1' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to swiftui-tca-uzf-v2 ruling x'   # parses; § 1 refuses a self-pair
+from: swiftui-tca-uzf-v2
+to: swiftui-tca-uzf-v2
+text: x
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 Ruling x'      # case-sensitive anchor
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'compose-uzf-v2 Ruling x' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery>
+exit 2
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 overruling x'   # whole word only (rulings: the same refusal)
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'compose-uzf-v2 overruling x' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery>
+exit 2
+
+$ nen parse kido --grammar "$G" --line=''
+nen parse: <to> is required and the line does not supply it.
+nen parse: <from> is required and the line does not supply it.
+
+Corrected line:
+  kido <from: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery>
+exit 2
+
+$ nen parse kido --grammar "$G" --line='ruling x'                                            # the bare form through the pair grammar
+nen parse: <to> is required and the line does not supply it.
+nen parse: <from> is required and the line does not supply it.
+
+Corrected line:
+  kido <from: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2
+
+$ nen parse kido --grammar "[<from:$S> to <to:$S>] [ruling <text>]{first}" --line='ruling x'   # an optional pair; the ids elided below
+nen parse: template '[<from:…> to <to:…>] [ruling <text>]{first}' is refused: its leading slot <from> is bracketed but nothing introduces it, so an omitted value cannot be told apart from a mistyped one. Anchor it behind a literal ('word [<from>]') or drop the brackets.
+Run 'nen parse --help'.
+exit 2
+
+$ nen parse kido --grammar "$B" --line='ruling map sheets to bottom sheets; the ruling says to keep it'
+text: map sheets to bottom sheets; the ruling says to keep it
+exit 0
+
+$ nen parse kido --grammar "$B" --line='ruling'                                              # and --line='': the same
+text: (clause absent)
+exit 0
+
+$ nen parse kido --grammar "$B" --line='swiftui-tca-uzf-v2 ruling x'
+nen parse: the line must open with 'ruling' to supply <text>, or omit that clause entirely -- 'swiftui-tca-uzf-v2 ruling x' is neither.
+
+Corrected line:
+  kido
+exit 2
+```
+
+**The trailing `--dry-run`, probed three ways** — the strip stays:
+
+```
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling a reducer maps to a ViewModel --dry-run'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: a reducer maps to a ViewModel --dry-run
+exit 0
+
+$ nen parse kido --grammar "$G" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run'
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'compose-uzf-v2 --dry-run' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery>
+exit 2
+
+$ nen parse kido --grammar "<from:$S> to <to:$S> [--dry-run] [ruling <text>]{first}" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+[--dry-run]: present
+text: (clause absent)
+exit 0
+$ … the same grammar, --line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling x --dry-run'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: x --dry-run
+exit 0
+
+$ nen parse kido --grammar "<from:$S> to <to:$S> [ruling <text>]{first} [--dry-run]" --line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run'
+nen parse: {first} requires a final optional word-introduced free-text clause: '[literal <text>]{first}'
+Run 'nen parse --help'.
+exit 2
+```
+
+A `{first}` clause must end the template, so a flag after it rides inside `text`, and a flag clause
+before it is read only when no ruling follows. nen's `--dry-run` handling is futon's own grammar, not a
+`--grammar` feature. So the last-token strip stays shell; a flag clause beside `{first}` is owed to nen,
+unfiled. The bare form stays a shell choice of grammar for the same reason: the pair grammar refuses a
+line with no pair, and an optional leading pair is refused as a template.
+
+### § 1's block, as written, over the totality inputs
+
+The four lines after the heredoc, extracted from `claude/skills/kido/SKILL.md` with the ids substituted and
+`--json` dropped for the echo:
+
+```
+$ line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling the OrderReview sheet becomes a ModalBottomSheet --dry-run'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: the OrderReview sheet becomes a ModalBottomSheet
+exit 0 · dry=1
+
+$ line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run '
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+exit 0 · dry=1
+
+$ line='--dry-run'                  # 'ruling --dry-run', 'ruling' and '' print the same, dry=1, 1, 0, 0
+text: (clause absent)
+exit 0 · dry=1
+
+$ line='  ruling a reducer maps to a ViewModel'
+text: a reducer maps to a ViewModel
+exit 0 · dry=0
+
+$ line='swiftui-tca-uzf-v2 to compose-uzf-v2 ruling'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+exit 0 · dry=0
+
+$ line='swiftui-tca-uzf-v2 to compose-uzf-v2 --dry-run ruling x'   # not the last token: a parse refusal
+nen parse: <to> is one of swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery (case-insensitively), and 'compose-uzf-v2 --dry-run' is none of them. It is resolved, never guessed at: the closest match is not the answer.
+
+Corrected line:
+  kido swiftui-tca-uzf-v2 to <to: swiftui-tca-uzf-v2 | compose-uzf-v2 | react-uzf-v1 | bankai-machinery> ruling x
+exit 2 · dry=0
+```
+
+Every input lands on one row of § 1's table. **One finding against the binary:** an empty `ruling`
+reads as the clause absent (`--json` carries no `text` slot), so `… ruling` and `<from> to <to>` are
+indistinguishable after the parse. § 1 routes both to the same row, which states the session's ruling
+back or asks, so nothing is written unconfirmed.
+
+### Hanten round 1, same day: the capture and the whitespace
+
+The reviewers found five input classes § 1's block got wrong. Two were on main before this change:
+- a line that is exactly `EOF` ended `$(cat <<'EOF' …)` early and ran the rest (Phinks P-1);
+- `/bin/sh` (bash `3.2.57`) misparsed an odd apostrophe or an unbalanced `)` inside the `$( )` (P-2).
+
+The other three came from trimming and matching on spaces only:
+- a tab after `ruling` (Chrollo C1);
+- a newline before `--dry-run` (C5);
+- a CR or tab after it (P-3).
+
+The capture is now `IFS= read -r -d '' line <<'KIDO_ARGS_EOF' || :`. There is no command substitution,
+so the body is never parsed as shell, and the delimiter is one nobody types. `read` returns `1` at the
+end of input, so `|| :` keeps a `set -e` caller alive. Both trims and both matches use `[[:space:]]`.
+nen trims the line's trailing whitespace itself (probed), so the `--dry-run` arm strips the flag only.
+
+**Method.** `gen.sh` builds each case from § 1's block as it stands in `claude/skills/kido/SKILL.md`. It
+takes the block between the fences, swaps the placeholder line for the payload file byte for byte, puts
+in the matrix ids and drops `--json`. Each case then runs three times on each shell: `zsh` 5.9, `/bin/sh`
+(GNU bash 3.2.57) and `/opt/homebrew/bin/bash` 5.3.20. The `PWNED*` marker files are removed before each
+run and checked after it. The same payloads were pasted into the block at `ceea4aeda`, the
+`$(cat <<'EOF')` form, for the before column. `P` is `swiftui-tca-uzf-v2 to compose-uzf-v2`, `⇥` is a
+tab, `⏎` a newline, `␍` a CR.
+
+| Payload | Before (`ceea4aeda`), 3/3 per shell | After, 3/3 on all three shells, identical |
+|---|---|---|
+| `P ruling x it's` | `/bin/sh`: `unexpected EOF while looking for matching '` … `syntax error: unexpected end of file`; zsh, bash 5: `text: x it's` | `text: x it's`, exit 0 |
+| `P ruling a ) b ( c` | `/bin/sh`: `syntax error near unexpected token '('`; zsh, bash 5 parse | `text: a ) b ( c`, exit 0 |
+| `P ruling a⏎EOF⏎touch <D>/PWNED` | all three: `EOF: command not found`, `text: a`, **the file created** | `text: a⏎EOF⏎touch <D>/PWNED` verbatim, no file |
+| `P ruling $(touch <D>/PWNED2)` followed by a backquoted `touch <D>/PWNED3` | — | the text verbatim, no file |
+| `ruling⇥x` | all three: the pair grammar, exit 2, `<to>`/`<from>` required | bare form, `text: x`, exit 0 |
+| `P⇥ruling⇥x⇥` | — | `from`/`to`, `text: x`, exit 0 |
+| `P ruling x⏎--dry-run` | all three: `text: x⏎--dry-run`, `dry=0` | `text: x`, `dry=1` |
+| `P ruling crlf --dry-run␍` | all three: `text: crlf --dry-run`, `dry=0` | `text: crlf`, `dry=1` |
+| `P --dry-run⇥` | — | `text: (clause absent)`, `dry=1` |
+
+The earlier totality inputs were run again through the new block on all three shells, 3/3 each, with
+the same outputs as the transcript above: the `to`/`ruling` text, the OrderReview line with
+`--dry-run`, `--dry-run`, `ruling --dry-run`, `ruling`, the empty line, the leading-blank bare form,
+missing `to`, `… ruling` with no text, the mid-line `--dry-run` refusal, the self-pair, and the
+balanced apostrophes. Twenty-one payloads, 63 shell rows, every row 3/3, no marker file. One limit
+stays: an argument line that is exactly `KIDO_ARGS_EOF` would still end the heredoc.
+
+nen's own trim, probed with the pair grammar `$G`:
+
+```
+$ nen parse kido --grammar "$G" --line="swiftui-tca-uzf-v2 to compose-uzf-v2 "$'\t\n'
+from: swiftui-tca-uzf-v2
+to: compose-uzf-v2
+text: (clause absent)
+rc=0
+```
+
+### Hanten round 2, same day: a POSIX capture, proved on dash
+
+Round 2 (Nobunaga, delta `0c355ff7d..6b20b8b3e`) found that round 1's capture failed open on dash, the
+usual Linux `/bin/sh` (`nen/contract.json` → `hosts` names linux). On dash, `read -d` is an illegal
+option, and `|| :` hid the failure. Every payload then left `line` empty, took the bare-form grammar
+and parsed at exit `0`, so the typed pair and ruling were dropped. The round-1 block at `6b20b8b3e`, on
+`/bin/dash`, 3/3 for each of three payloads (`to-ruling`, `no-to`, `flag-ruling`):
+
+```
+<D>/r1-to-ruling.sh: 1: read: Illegal option -d
+text: (clause absent)
+exit=0 dry=0
+```
+
+The capture is now a POSIX loop, with no `|| :` anywhere. The capture can only end at the delimiter.
+
+```sh
+line=; while IFS= read -r l; do line="$line$l
+"; done <<'KIDO_ARGS_EOF'
+```
+
+The loop adds a newline after every line, and the outer trim removes only the last one. Inner blank
+lines and inner indentation stay byte for byte. With `--json` on dash and zsh, the payload
+`P ruling line1⏎⏎  line3 ends` gives `"line1\n\n  line3 ends"`. That is the payload's own text under
+`jq -Rs`.
+
+**The matrix again**, `gen.sh` over the block as it now stands. There are 22 payloads: round 1's 21,
+plus `inner-blank`. Each runs on four shells, three times each: `zsh` 5.9, `/bin/sh` (GNU bash 3.2.57),
+`/opt/homebrew/bin/bash` 5.3.20 and `/bin/dash`. That makes 88 rows. Every row is 3/3, and each
+payload's output is the same on all four shells. No marker file was created. The outputs match round
+1's "After" column and § 8's totality transcripts. On dash:
+
+| Payload | `/bin/dash`, 3/3 |
+|---|---|
+| `P ruling map sheets to bottom sheets; the ruling says to keep it` | `text: map sheets to bottom sheets; the ruling says to keep it`, exit 0 |
+| `swiftui-tca-uzf-v2 ruling x` | `<to> is required`, corrected line, exit 2 |
+| `P ruling x it's` · `P ruling a ) b ( c` | the text verbatim, exit 0 |
+| `P ruling a⏎EOF⏎touch <D>/PWNED` · the `$( )`/backquote payload | the text verbatim, no file |
+| `ruling⇥x` | bare form, `text: x` |
+| `P ruling x⏎--dry-run` · `P ruling crlf --dry-run␍` · `P --dry-run⇥` | `dry=1`, the flag out of `text` |
+| `P --dry-run ruling x` | the mid-line refusal, exit 2 |
+| `P ruling line1⏎⏎  line3 ends` | `text: line1⏎⏎  line3 ends`, exit 0 |
+
+The one limit stays, and the placeholder in § 1 now states it: a line that is exactly `KIDO_ARGS_EOF`
+ends the arguments (N7).

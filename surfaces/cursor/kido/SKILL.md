@@ -21,34 +21,35 @@ Typed, or from a port composite at a `port-drift` answer (§ 5), which skips thi
 [`STANDALONE-ENTRY.md`](../../../docs/STANDALONE-ENTRY.md): **P1** `/ten kido`; **P1b**,
 **P3 declined**; **P2**; **P4** § 1; **P5**: no build, merge, canon-checkout write or mirror.
 
-## 1. Invocation — the pair enumerated, the ruling split off before the parse
+## 1. Invocation — the pair enumerated, the ruling first-anchored
 
 ```
 /kido <from-scenario> to <to-scenario> [ruling <text>] [--dry-run]
-/kido [--dry-run]                         # the bare form
+/kido [--dry-run]   # the bare form
 ```
 
 ```bash
-line=$(cat <<'EOF'
-<the arguments, verbatim — a quoted heredoc: an apostrophe breaks nothing>
-EOF
-)
-line="${line%"${line##*[! ]}"}"   # trailing blanks dropped
-case "$line" in --dry-run) dry=1; line='' ;; *' --dry-run') dry=1; line="${line% --dry-run}" ;; *) dry=0 ;; esac   # the LAST token only
-case "$line" in ruling) head=''; ruling='' ;; 'ruling '*) head=''; ruling="${line#ruling }" ;; *) head="${line%% ruling *}"; [ "$head" = "$line" ] && ruling='' || ruling="${line#* ruling }" ;; esac   # split at the FIRST whole-word ruling
-[ -n "$head" ] && nen parse kido --grammar "<from:<ids off stack-matrix.md, |-joined>> to <to:<the same ids>>" --line="$head"
+line=; while IFS= read -r l; do line="$line$l
+"; done <<'KIDO_ARGS_EOF'
+<the arguments, verbatim; a lone KIDO_ARGS_EOF line ends them>
+KIDO_ARGS_EOF
+line="${line#"${line%%[![:space:]]*}"}"; line="${line%"${line##*[![:space:]]}"}"   # trimmed
+case "$line" in --dry-run) dry=1; line='' ;; *[[:space:]]--dry-run) dry=1; line="${line%--dry-run}" ;; *) dry=0 ;; esac   # LAST token
+case "$line" in ''|ruling|ruling[[:space:]]*) g='' ;; *) g='<from:<ids off stack-matrix.md, |-joined>> to <to:<the same ids>> ' ;; esac   # '' = bare form
+nen parse kido --grammar "${g}[ruling <text>]{first}" --line="$line" --json
 ```
 
 Scenario ids come fresh off `handbooks/stack-matrix.md` at the pin ([`bankai-handbooks`](../bankai-handbooks/SKILL.md)
-§§ 0, 2), never from this file; one outside the set is exit `2`. **The split precedes the parse**: nen
-anchors `to` and `ruling` on their *last* occurrence, so only the head is parsed (`docs/ab` § 1). **Totality:**
+§§ 0, 2), never from this file; one outside the set is exit `2`. **`ruling` anchors on its *first*
+whole-word** (`{first}`, nen 0.31): *maps to* or *the ruling says* stays in `text`.
+Shell keeps what nen refuses (`docs/ab` § 8): the `--dry-run` strip and the bare form (parsed
+for `text` only; its pair stated back first). **Totality:**
 
 | Line | Then |
 |---|---|
-| `<from> to <to>` | the ruling the session is discussing, stated back; none → asked |
+| `<from> to <to>`, or `… ruling` with no text | the ruling the session is discussing, stated back; none → asked (`missing-argument`) |
 | `… ruling <text>` | the text stated back as the drafted row — source · target · handling — and confirmed |
-| `ruling <text>` alone, or empty | the bare form: the session's pair (candidates asked) with the typed or discussed text |
-| `ruling` with no text | the bare form, the ruling asked |
+| `ruling <text>`, `ruling` alone, or empty | the bare form: the session's pair (candidates asked) with the typed or discussed text; none → asked (`missing-argument`) |
 | no handling, or a fifth | asked (`missing-argument`) with the four |
 | `from` = `to`, `bankai-machinery`, an ungoverned scenario | refused: directed pairs; `handbook-question` (`CON-37`) |
 | any other `nen parse` exit `2` | its message and corrected line quoted, the slot asked (`missing-argument`) |
@@ -64,12 +65,12 @@ composite with a spec folder their `## Platform decisions` write, the label the 
 `workflow.port.handbooksRepo` (default `zheref/bankai-handbooks`) and `workflow.port.rulingsDir`
 (default `handbooks/ports`; catalogue domain `port`) are **read at the consumer's base tip, never
 its head**, and **bounded**: `handbooksRepo` is the consumer's pinned `maintained_tools` row
-(`nen canon pin --source`; none → `missing-configuration`); one trailing `/` is stripped from `rulingsDir`, then the grammar applies: `/`-joined segments of
+(`nen canon pin --source`; none → `missing-configuration`); `rulingsDir` loses one trailing `/`, then must be `/`-joined segments of
 `[A-Za-z0-9_-][A-Za-z0-9._-]*`, no empty, `.` or `..` one.
 
 ```bash
 "$hatsu_root/scripts/config_values.sh" need --repo <consumer checkout> --skill kido   # ten § 6 step 5b
-git -C <consumer checkout> show origin/<branch.base>:nen/workflow.json                       # the values are READ HERE
+git -C <consumer checkout> show origin/<branch.base>:nen/workflow.json   # the values are READ HERE
 ```
 
 **Two checkouts** (zheref/hatsu#354): the **reading** copy is `nen canon checkout`'s, at the pin,
@@ -162,8 +163,8 @@ Under a composite, back to the caller; standalone, § 6's PR and `en`'s prompt. 
 
 ## Residue
 
-[`PROCESS.md`](../../../docs/PROCESS.md) § *Residue*: the `ruling` split and the `--dry-run` strip
-(zheref/nen#458); the `gh` reads (zheref/nen#456);
+[`PROCESS.md`](../../../docs/PROCESS.md) § *Residue*: the `--dry-run` strip (a flag
+clause beside `{first}`, unfiled); the bare form by design; the `gh` reads (zheref/nen#456);
 the clone's `git clone`; the product-term guard as a nen verb (unfiled).
 
 ## Authority
@@ -176,7 +177,7 @@ the clone's `git clone`; the product-term guard as a nen verb (unfiled).
 ## Hard limits
 
 - **Never writes a row without the maintainer's answer**, nor on a non-zero read.
-- **Never parses the ruling through the grammar**; never a scenario the matrix does not list,
+- **Reads the ruling only as `{first}`'s `text`**; never a scenario the matrix does not list,
   never `bankai-machinery`; never a `handbooksRepo` that is not the pinned row, never the keys from
   a branch head; never a write outside the clone or into the reading copy.
 - **Never edits a merged row** (a reversal is a new row); never reuses an id.
