@@ -163,20 +163,132 @@ one wave of folders as pull requests at their merge prompts.* **AC-4** — *ever
 spec cites a member's code at a commit with a confidence tier, or is marked unknown, and no product name
 reaches a public tree.*
 
-**The constitution: spec PR 2, merged by the maintainer on 2026-11-17 12:30 UTC** (`gh pr list --state all`
-on the spec repository, exit `0`). It merged before any folder, as dowsing-chain § 3 requires.
+The facts below come from the session that verified and published the wave, as its redacted fact sheet
+gave them. Shas are the spec repository's own commits; times are UTC. **One line is still owed — the
+wave PR line in § 5.6 — and AC-3 is met once the wave PR stands at its prompt, not before.**
 
-> **PLACEHOLDER — the wave-1 facts are not in yet.** Wave 1 (four folders, `INDEX.md`,
-> `traceability.md`) is being verified and published as one spec pull request in a separate session; at
-> this record's date no wave pull request is open on the spec repository (`gh pr list --state open`, exit
-> `0`, empty). This section is filled from that session's redacted fact sheet — the verbs run and their
-> exit codes, coverage covered/total per kind per member, marker counts per folder, citation tiers, the
-> pull request's `nen pr ready` verdict quoted — and **no number here is written before it arrives**.
+### 5.1 How the wave was made — two runs, one tip
 
-**AC-4's public half** holds for this record: every file this change writes passes the private-name guard
-(`scripts/private_name_check.sh`) and the product-term guard (`scripts/product_term_check.sh`); the
-verdicts are in the pull request's evidence. Its spec half (citations and tiers inside the folders) is the
-placeholder's.
+- **The constitution: spec PR 2**, authored and clarified on 2026-11-15 (`CL-001` … `CL-006`), merged by
+  the maintainer on 2026-11-17 12:30 as `7904501`. It merged before any folder, as dowsing-chain § 3
+  requires, and `7904501` is the wave's base.
+- **2026-11-17, an earlier run on another surface captured the wave and stopped before § 7.** It committed
+  ten commits on a local-only branch between 13:05 and 14:06 — member B's inventory, the source findings
+  for the three members, folders 001 … 004 one commit each, the index and trace, two examiner settlement
+  rounds (the first also amends the constitution `1.0.0` → `1.0.1`) and a marker-shape fix, ending at
+  `fce0322` — and opened no spec PR.
+- **2026-11-30, this verification session re-ran the holds and republished from a new branch at the same
+  tip `fce0322`**; the earlier branch is left untouched. A plain `git push -u` created the remote branch at
+  `fce0322` (exit `0`, 0 behind the base).
+- **Code review round 1** (scope `code`, Nobunaga, tier deep): 0 critical · 1 major · 7 minor · 3 nits, all
+  settled — 8 fixed, 3 pushed back with reasons. The fixes are three commits on 2026-11-30: `6379660`
+  (each copied contract's source named at its pinned sha), `1580501` (the constitution `1.0.1` → `1.1.0`: a
+  product rule's open question moved out of prose into its own line ending in one clarification marker,
+  a MINOR change under the pinned Spec Kit `v1.2.2` versioning rule, with Ratified and Last Amended dates)
+  and `71a39f8` (each folder's Assumptions lines quote the constitution's ruled topic and answer
+  verbatim). A plain push `fce0322..71a39f8`, exit `0`. **The wave branch's head is `71a39f8`: 13 commits
+  on `7904501`**, each carrying exactly `Hatsu-Agent: kurapika`.
+- **Code review round 2** (the extra round): 0 critical · 0 major · 1 minor · 2 nits, all on the PR body
+  draft and all fixed there; no commit on the branch changed.
+
+### 5.2 The run record
+
+`nen run record read --schema hatsu.spec.run/v0.1` → `valid`, exit `0`, but **stale**: it reads `next:
+capture`, written 2026-11-17 12:32, before any folder was committed, so its marker counts read `0`. It is
+rewritten at the § 7 boundary (dowsing-chain § 11, *rewritten at every boundary*) by `nen run record write`;
+the stale value is recorded here as found.
+
+### 5.3 The holds — every folder, at nen `0.31.0`
+
+| Verb | Folder 001 | 002 | 003 | 004 | Constitution |
+|---|---|---|---|---|---|
+| `nen spec check` exit | 0 | 0 | 0 | 0 | 0 |
+| findings (critical/high/medium/low) | 0/0/0/0 | 0/0/0/0 | 0/0/0/0 | 0/0/0/0 | 0/0/0/0 |
+| requirement lines (cited · marked · ruled) | 39 (2·35·2) | 26 (2·24·0) | 17 (1·16·0) | 18 (2·16·0) | 18 (11·1·6) |
+| open markers: clarification · ruling · unverified | 25·12·0 = 37 | 15·10·0 = 25 | 11·6·0 = 17 | 10·7·0 = 17 | 1·0·0 = 1 |
+| `nen spec cite-check --verify-excerpt` exit | 0 | 0 | 0 | 0 | — |
+| citations resolving / total, excerpt mismatches | 292/292, 0 | 209/209, 0 | 142/142, 0 | 145/145, 0 | — |
+| citation tiers: declared · observed · inferred | 214·75·3 | 156·50·3 | 106·34·2 | 120·24·1 | — |
+
+- **97 open markers**: 96 in the four folders (61 clarification · 35 ruling · 0 unverified) and 1
+  clarification on the constitution, added by round 1's `1580501` (the constitution read 17 lines and 0
+  markers before it). The folder results were identical when the holds were re-run after round 1.
+- **Folder requirement lines: 100** = 78 requirements (63 FR + 15 SC) + 22 story lines.
+- **788 citations, 788 resolving, 0 excerpt mismatches**: 596 declared · 183 observed · 9 inferred, every
+  inferred one in a `research.md`. By member: A 289 · B 330 · C 169. The member checkouts were read through
+  git objects only, and their working-tree status was byte-identical before and after.
+- **Copied contracts: 20/20 verbatim**, each compared byte for byte with its member source at the pinned
+  sha (`git cat-file blob`).
+
+### 5.4 Index, trace, coverage, parity — § 7
+
+- `nen spec index --write` exit `0` and `nen spec trace --family <family> --write` exit `0`, both
+  `current · action none`: **byte-identical on regeneration**, before and after round 1. The trace counts
+  78 requirements.
+- **Inventories** (`nen.spec.inventory/v0.1`): member A 3,617 rows, verdict **`partial`** (one build-config
+  file that two targets list is not a file at the sha); member B 11,222 rows, `read`; member C 1,165 rows,
+  `read`.
+- `nen spec coverage` over the three inventories, exit `0`, covered/total per kind:
+
+| Kind | Member A (`partial`) | Member B | Member C |
+|---|---|---|---|
+| screen | 0/44 | 0/29 | 0/35 |
+| state | 0/48 | 0/19 | 0/25 |
+| event | 0/unknown | 0/unknown | 0/0 |
+| shifter | 0/48 | 0/19 | 0/33 |
+| selector | 0/48 | 0/20 | 0/34 |
+| producer | 0/56 | 0/21 | 1/34 |
+| service | 0/39 | 0/22 | 0/43 |
+| model | 0/8 | 0/31 | 0/6 |
+| flag · strings · analytics | 0/unknown · 0/unknown · 0/unknown | 0/unknown · 0/unknown · 0/unknown | 0/unknown · 0/1 · 0/unknown |
+| navigation | 0/unknown | 0/unknown | 0/0 |
+| test | 6/3209 | 18/10850 | 9/927 |
+| snapshot | 0/117 | 0/211 | 0/27 |
+| requirements cited · tested · tasked | 7/78 · 2/78 · 64/78 | 6/78 · 6/78 · 64/78 | 5/78 · 2/78 · 64/78 |
+| tasks traced | 149/149 | 149/149 | 149/149 |
+
+  Coverage is reported for **all three members** (100% of the family), with member A's denominators from a
+  `partial` inventory; **nothing here is complete**, and the numbers say so.
+- `nen spec parity --family <family>` **exit `1`**, stated as such: unhandled rows are present, as expected
+  before the rulings. **102/189 handled** — 59 present · 43 mirror · 0 map · 0 drop-with-note · 0
+  target-only · 55 differs · 32 absent · 0 open · 0 malformed. Per folder: 001 38/75 · 002 26/48 · 003
+  17/33 · 004 21/33.
+
+### 5.5 Scans and other local checks
+
+| Scan or check | Verdict |
+|---|---|
+| private-name guard, `--target` the spec repository, over the branch diff | exit `0`, **skipped by the script's rule: the target is `PRIVATE`** — not a content pass |
+| secrets, range: gitleaks `8.30.1` (release asset SHA-256-verified, installed binary byte-identical), `detect --log-opts base..HEAD --redact --exit-code 1` | no leaks, exit `0`: 10 commits (~6.51 MB) first, then all 13 (~6.52 MB) after round 1 |
+| secrets, staged: `protect --staged --redact --exit-code 1` | no leaks, exit `0`, before each of today's 3 commits. **Not evidenced for the earlier run's 10 commits**: nothing shows they were scanned staged, as § 4 requires; the range scan covers those bytes after the fact |
+| secrets, tree: `detect --no-git` over the spec, capture and constitution directories | 3 × no leaks, exit `0` |
+| forbidden trailers (the CI-pinned reader, digest-verified, `--forbidden-only`) | 13/13 commits, exit `0` |
+| `nen schema check` | exit `0`, one warning: the spec repository's `gates.json` `delivery.head_ref_prefixes` does not cover the branch's `claude/` prefix, so a PR from it is not a CON-40 delivery PR |
+| `nen shu lint`, `build`, `test` | exit `4` each: declared unsupported on the spec lane, nen's reasons quoted |
+
+**§ 6's challenge**: two settlement commits amend every folder's spec, plan, data model, parity and tasks;
+round 1 names Lippo, Buhara, Bisky and Satotz, round 2 Lippo, Satotz and Buhara. Settlement was by
+amendment: no folder's Clarifications section carries a reason line, and **the reviewer-owned
+`checklists/capture.md` rows are all unticked** — they are the reviewers', not the author's, to tick.
+
+### 5.6 The wave pull request
+
+The body is drafted and checked, not opened: process kind, jobs `schema` + `parity`; `nen pr body-check`
+exit `0` (11/11), the section, Delivery, evidence and Development-link guards exit `0` (prose-budget
+warnings only). Gate forecast **G2**, by role. Review routing: `nen review scopes --base origin/main` raises
+one scope, `code` (Nobunaga, budget 2), claiming all 63 changed paths, 0 unclaimed.
+
+**wave PR: <pending — ordinal, head and the `nen pr ready` line land here>**
+
+**AC-3**: index and trace regenerated byte-identical, coverage per member reported, the constitution
+merged (spec PR 2) — **met once the wave PR stands at its prompt**, the line above.
+
+**AC-4**: every requirement line in the four folders ends in a citation at a member sha with a tier or in
+exactly one marker (`nen spec check` exit `0` on each; 788/788 citations resolve with their excerpts). Its
+public half holds for this record: every file this change writes passes the private-name guard
+(`scripts/private_name_check.sh`) and the product-term guard (`scripts/product_term_check.sh`, over a
+scratch list of the family's names and codes; the maintainer's default list is absent on this machine, so
+the default form exits `2`).
 
 ## 6. SC-2 — an open point for the maintainer
 
@@ -187,6 +299,10 @@ placeholder's.
 constitution and one wave carrying four folders, which is also what AC-3 asks for (*the constitution plus
 one wave of folders*). SC-2's *4 pull requests* matches neither, unless it counts folders.
 
+What this capture shows against SC-2: coverage is reported for all three members (§ 5.4, member A's from a
+`partial` inventory), and its pull requests are the constitution (spec PR 2, merged) and one wave PR
+carrying folders 001 … 004 (§ 5.6's line, still owed).
+
 This record does not choose a reading and the issue is not edited. **The maintainer's call:** (a) SC-2
 means four *folders* in one wave pull request, and is met with AC-3; (b) SC-2 means four pull requests,
 and needs `foldersPerPr: 1` or four waves, against § 7's design; (c) SC-2 is amended to *the constitution
@@ -194,9 +310,13 @@ and one wave pull request*.
 
 ## 7. What is left
 
-- **The wave pull request's G2 merge** — the maintainer's, after its `nen pr ready` verdict (§ 5).
-- **The clarification answers** — the wave's open markers, asked under row `spec-clarify` within
+- **The wave pull request** — being opened after review round 2 came back clean of blockers, then its G2 merge, the
+  maintainer's, after its `nen pr ready` verdict (§ 5.6).
+- **The run record's rewrite** at the § 7 boundary (§ 5.2).
+- **The clarification answers** — the 97 open markers (§ 5.3), asked under row `spec-clarify` within
   `spec.clarify.maxRounds` × `maxQuestions` (§ 5 of the skill); each answer lands verbatim as a `CL-nnn`.
+- **The parity rows** — 87 of 189 unhandled (§ 5.4), most waiting on those rulings.
+- **Member A's full inventory** — its `partial` verdict (§ 5.4) bounds its coverage denominators.
 - **Later waves** — the remaining capabilities in waves of four, each its own pull request at G2.
 - **Dispatch** — `hatsu:dowsing-chain dispatch <family>` after a folder merges: the picker, then the
   filings (skill § 8). Nothing is filed before it.
@@ -206,4 +326,7 @@ and one wave pull request*.
 
 - A capture session refusing a drifted member end to end (§ 3: the comparison is proved, the session
   around it is not).
-- Everything in § 5's placeholder.
+- Staged secret scans before the earlier run's ten commits (§ 5.5: the range scan covers their bytes after
+  the fact).
+- The private-name scan of the spec repository's content: skipped by rule on a `PRIVATE` target (§ 5.5).
+- The § 6 examiner checklists: unticked, the reviewers' to tick (§ 5.5).
