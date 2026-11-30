@@ -121,7 +121,7 @@
       "checksLine": "5/6 green · 1 red · 0 pending",
       "threadsLine": "1/1 unresolved",
       "linkedLine": "",
-      "ledgerLine": ""
+      "ledgerLine": "could-not-read: zheref/hatsu#251 carries no ledger comment for effort 'opus/kurapika/example-two' by zheref."
     },
     {
       "kind": "issue",

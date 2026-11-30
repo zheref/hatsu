@@ -104,6 +104,7 @@ One row per issue and pull request in scope. Open a row for its gate, its verdic
 - Checks: 5/6 green · 1 red · 0 pending
 - Threads: 1/1 unresolved
 - Linked: 
+- Ledger: could-not-read: zheref/hatsu#251 carries no ledger comment for effort &#39;opus/kurapika/example-two&#39; by zheref.
 - Needs: a trim
 - Driving: kurapika · lane plugin
 - Head: 4567def4567def4567def4567def4567def4567d
