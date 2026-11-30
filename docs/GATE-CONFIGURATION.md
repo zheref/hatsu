@@ -701,3 +701,22 @@ its entries in `scripts/plugin_bump_check.sh` and `CONTRIBUTING.md` and its case
 `scripts/plugin_bump_check_fixture.sh` are gone. `NOTAFILE` stays, with
 its fixture cases at a listed name: a directory, and a FIFO under `--headroom`. The next rename of a
 diet-list skill brings the pair back the same way, from HA-PR-#613's diff.
+
+**2026-11-30. The release notifier, step one (zheref/hatsu#595).** `notify-site.yml` is the first
+workflow that runs on a release: on `release: published`, when the release is neither a draft nor a
+prerelease, it mints a token from the Jiraiya GitHub App for `zheref/bankai-site` alone (contents write
+alone) and sends one `source-released` `repository_dispatch` there, so the site's sources refresh starts
+at once instead of at its next poll. It checks out nothing and holds no `GITHUB_TOKEN` permission. Step
+one registers it in `PENDING_RELEASE_WORKFLOWS` and stages it at `templates/notify-site.yml`; the
+validator's `validate_release_workflow` names the trigger, the empty permissions, the non-cancelling
+group, the hosted runner, the SHA-pinned actions and the expression-free runs before it compares the
+file to its reviewed digest (`RELEASE_WORKFLOW_SHA256`). The self-test judges the staged file as if
+installed, refuses thirteen hostile edits of it (a dropped draft or prerelease guard, a token for every
+repository or for another, a floating action, event text in a run among them), and runs its two scripts
+under bash: a missing `JIRAIYA_APP_ID` or `JIRAIYA_APP_PRIVATE_KEY` fails by name, saying the site was
+not notified; the dispatch sends the tag as inert data and fails when refused. Step two, once `main`
+trusts this validator, copies the file byte for byte to `.github/workflows/` and moves its name to
+`REQUIRED_RELEASE_WORKFLOWS`. The maintainer's part (ruling R-2026-11-17-03): create the App, install
+it on `zheref/bankai-site` only, add the two secrets here, and set the site's `SOURCE_RELEASE_ACTOR`
+variable to the App's `<app-slug>[bot]` login. A prerelease promoted later fires `released`, not
+`published`, and is left to the site's daily poll.
