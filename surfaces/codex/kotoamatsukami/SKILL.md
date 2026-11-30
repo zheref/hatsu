@@ -109,7 +109,8 @@ nen parse kotoamatsukami --grammar "on [<lane>] against [<base>]" --line "<the i
 
 Two optional anchored clauses in one grammar, observed live, by 2026-09-18 with no evidence file kept, at nen `0.10.0`: `on shell against
 origin/main` → `lane: shell`, `base: origin/main`; `against origin/main` alone → the lane absent and
-the base set; an empty line → both absent. Every one exit `0`.
+the base set. Both exit `0`. An empty line is never parsed: from zheref/nen#366 it exits `2` against
+this leading literal, so the bare form is decided first (below).
 
 **`against <base>` names the base every delta in this skill is read from.** With no clause the base
 is **the latest state of `nen/workflow.json` → `branch.base`** — `git fetch origin` first, then

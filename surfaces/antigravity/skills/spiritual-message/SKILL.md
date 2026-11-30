@@ -28,11 +28,12 @@ evidence-sourced or **marked unavailable**.
 /spiritual-message [as <turn | landing>] [against <base>]
 ```
 
-`nen parse spiritual-message --grammar "as [<variant:turn|landing>] against [<base>]"`. Default **`turn`**. No `against`
-clause: `origin/<branch.base>` after `git fetch origin`, named on the page with its short SHA. **A
-local branch name is never the base**: a stale local `main` hands over somebody else's delta. A
-missing argument or configuration item is asked for and set up inline (`missing-argument`,
-`missing-configuration`; [`WORKFLOW.md`](../../../../docs/WORKFLOW.md) § 4 *Ask, set up, continue*).
+`nen parse spiritual-message --grammar "as [<variant:turn|landing>] against [<base>]"`. Bare is
+never parsed (zheref/nen#366). Default **`turn`**. No `against` clause: `origin/<branch.base>` after
+`git fetch origin`, named on the page with its short SHA. **A local branch name is never the
+base**: a stale local `main` hands over somebody else's delta. A missing argument or configuration
+item is asked for and set up inline (`missing-argument`, `missing-configuration`; WORKFLOW § 4
+*Ask, set up, continue*).
 
 ## 2. The variants
 

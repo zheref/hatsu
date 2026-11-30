@@ -25,8 +25,8 @@ Typed into a checkout ([STANDALONE-ENTRY](../../../docs/STANDALONE-ENTRY.md)): *
 nen parse cleanup --grammar "for [<scope>]" --line "<the arguments>"
 ```
 
-**No clause means this sitting** ([`third-hand`](../third-hand/SKILL.md) § 0) **plus prior leftovers**
-(§ 4). `for <CODE>#<N>` or `for <branch>` names one effort; `for all` every leftover; a missing item is
+**Bare (never parsed, zheref/nen#366): this sitting** (third-hand § 0) **plus prior leftovers** (§ 4).
+`for <CODE>#<N>` or `for <branch>` names one effort; `for all` every leftover; a missing item is
 asked inline (`missing-argument`).
 
 ## 2. When it runs — wrap-up, both prerequisites

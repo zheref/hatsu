@@ -47,12 +47,13 @@ $limbo [for <path>] [to <tag>] [as <check|sync>]
 nen parse limbo --grammar "for [<path>] to [<tag>] as [<mode:check|sync>]" --line "<the line, minus the prefix>"
 ```
 
-Verified live, by 2026-09-29: every clause is optional, the empty line parses each `(clause absent)`, and
-`as verify` is refused naming `check | sync`. `<path>` defaults to the session's checkout; `<tag>` is
-a **repin** (§ 4); with no `as` the run diagnoses, then asks in the picker —
+Verified live, by 2026-09-29: every clause is optional and `as verify` is refused naming `check |
+sync`. Bare is never parsed (an empty line exits `2` from zheref/nen#366). `<path>` defaults to
+the session's checkout; `<tag>` is a **repin** (§ 4); with no `as` the run diagnoses, then asks in
+the picker —
 ⭐ **Sync** · **Report only** · **Stop** — `as sync` supplies that answer, `as check` never asks and
 never writes. A missing argument or configuration item is asked and set up inline
-(`missing-argument`, `missing-configuration`; [`WORKFLOW.md`](../../../docs/WORKFLOW.md) § 4).
+(`missing-argument`, `missing-configuration`; WORKFLOW.md § 4).
 
 ## 2. The run, in order
 

@@ -33,8 +33,8 @@ nen repo resolve <token> --repo <checkout>
 
 `<repo>` resolves as [`senkei`](../senkei/SKILL.md) § 1's does, never guessed; `--target` names a key of
 the consumer's `project.launch` ([`amaterasu`](../amaterasu/SKILL.md) § 1). A missing or unresolved
-`<repo>`, a `--target` naming no key, or a bare trailing `--target` (which nen parses as absent) asks
-through row `missing-argument`; with no `--target`, § 3 picks.
+`<repo>`, a `--target` naming no key, or a bare trailing `--target` (exit `2` from zheref/nen#366; an
+older pin parsed it as absent) asks through row `missing-argument`; with no `--target`, § 3 picks.
 
 ## 2. The queue — shown before anything moves (AC-1)
 

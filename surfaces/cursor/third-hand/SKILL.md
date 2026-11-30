@@ -107,7 +107,8 @@ nen parse third-hand --grammar "on [<ref>]" --line "<the invocation, minus the /
 ```
 
 Verified live, by 2026-09-15, at nen `0.10.0` (`docs/ab/third-hand.md` § 2.1): `on HA#62` → `ref: HA#62` at exit
-`0`; a bare `on` and an empty line both parse with the clause absent, also exit `0`. **No clause
+`0`; a bare `on` parses with the clause absent, also exit `0`. **A bare invocation is not parsed** —
+from zheref/nen#366 an empty line against this leading literal exits `2`. **No clause
 means this sitting** — the PR En is holding, or the branch this session cut, named out loud.
 
 A missing argument or configuration item is asked for and set up inline (`missing-argument`,
