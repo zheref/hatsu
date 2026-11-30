@@ -840,13 +840,17 @@ whose section names none is said here too: `pr-state`, whose § 2 is `nen pr rea
   The `swift` row's OSV route
   (`contracts/scans.json` → `dependencyAudit.swift`) has no owner at all: no nen verb carries out its
   `$comment`, and it is owed to the same verb.
-- **`kido`.** The invocation's `ruling` tail is split off at its first whole-word `ruling` in shell
-  before the head goes through `nen parse` (nen anchors a literal on its last occurrence; a first-anchored
-  trailing clause is **owed to nen**, zheref/nen#458); the id reservation's open-PR reads (`gh pr list`,
+- **`kido`.** The `ruling` clause is nen's since 0.31 (`[ruling <text>]{first}`, zheref/nen#458 shipped):
+  `nen parse` anchors it on its first whole-word occurrence and keeps the text verbatim. Two shell steps
+  stay before the parse, each a refusal probed on 2026-11-30 (`docs/ab/kido.md` § 8). The last-token
+  `--dry-run` strip is owed: a `{first}` clause must be the template's last and so swallows a trailing
+  flag into the text, and a flag clause beside a `{first}` clause is **owed to nen** (unfiled). The
+  bare form is kept by design, not owed: a line with no pair takes the clause-only grammar by its first
+  token, as `kamui` and `hiraishin` pick a template, because nen refuses an unintroduced optional leading
+  pair. The id reservation's open-PR reads (`gh pr list`,
   `gh api --paginate repos/<t>/pulls/<n>/files`, `gh pr diff`, `gh api search/issues` in `scripts/port_rule_reserve.sh`) are
   **owed to nen**, zheref/nen#456; the authoring clone is `git clone` at the cache path (`bankai-handbooks` § 0's
-  carve-out); the `--dry-run` strip before that split is the same first-anchored clause (zheref/nen#458); the
-  product-term guard (`scripts/product_term_check.mts` behind its shim, BC-11) is a three-way verdict **owed to nen**
+  carve-out); the product-term guard (`scripts/product_term_check.mts` behind its shim, BC-11) is a three-way verdict **owed to nen**
   beside the private-name one (unfiled).
 - **Ruling record HR inventory.** `scripts/ruling_id_inventory.mts` reads the fresh base and counts
   the open PRs, changed files, and roster diff rows for `ruling_record.mts next-id` and `render`.
