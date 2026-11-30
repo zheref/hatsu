@@ -718,7 +718,15 @@ acceptance criteria rest on:
   `repositories: bankai-site`, `permission-contents: write`, no `skip-token-revoke`);
 - a credential check that fails the job;
 - exactly one `gh api` call, to `RELEASE_DISPATCH_TARGET` with event type `source-released`;
-- expression-free runs.
+- expression-free runs;
+- the frozen structure: the top-level and job keys exactly (no `env:`, no `defaults:`), the four
+  steps in order with their exact keys, each step's `env:` map and `shell: bash`, the mint action's
+  exact pin (`RELEASE_MINT_ACTION_PIN`), and each `run:` script by its own sha256 (`RELEASE_STEPS`),
+  so a `GH_HOST`, an extra step handed the token, a `curl` send or a neutered credential check is
+  refused by name.
+
+What the whole-file digest alone holds: comments, the workflow `name`, the concurrency group's text,
+the timeout's value and the runner label's spelling.
 
 Only then does it compare the whole file to its reviewed digest (`RELEASE_WORKFLOW_SHA256`), the outer
 pin. **A reviewed edit is admitted by adding the new file's sha256, which the refusal prints, to
@@ -726,10 +734,12 @@ pin. **A reviewed edit is admitted by adding the new file's sha256, which the re
 digest reaches `main` in one pull request, and the edit follows in the next, because `main`'s trusted
 copy judges every pull request.
 
-The self-test judges the staged file as if installed and refuses 23 hostile edits of it, each by its
+The self-test judges the staged file as if installed and refuses 36 hostile edits of it, each by its
 named message. Among them: a dropped repository, draft or prerelease guard; a guard widened with
 `|| true`; a second job; another owner; a token for every repository or for another; `skip-token-revoke`;
-another dispatch target; a second send; event text in a run. It also runs two of its three scripts under
+another dispatch target; a second send; event text in a run; a `GH_HOST`; a top-level `env:` or
+`defaults:`; an extra step handing the token to an action or to `curl`; a neutered credential script;
+another pin of the mint action; `shell: sh`. It also runs two of its three scripts under
 bash, the credential check and the dispatch (which needs `jq`): a missing `JIRAIYA_APP_ID` or
 `JIRAIYA_APP_PRIVATE_KEY` fails by name, saying the site was not notified; the dispatch sends the tag as
 inert data and fails when refused.
@@ -739,8 +749,9 @@ its name to `REQUIRED_RELEASE_WORKFLOWS` and removes `templates/notify-site.yml`
 installed. Until the maintainer provisions the App, each published release then leaves a red
 `Bankai site not notified` run. The maintainer's part (ruling R-2026-11-17-03): create the App, install
 it on `zheref/bankai-site` only, add the two secrets here, and set the site's `SOURCE_RELEASE_ACTOR`
-variable to the App's `<app-slug>[bot]` login. A repository secret is readable by any workflow run in
-this repository, including one added on any pushed branch, and this key mints contents-write tokens on
-the site, whose default branch deploys on push; keeping the secrets in a GitHub Environment restricted
-to release tags is an open question on HA-PR-#644. A prerelease promoted later fires `released`, not
+variable to the App's `<app-slug>[bot]` login. This workflow gives the repository a credential that
+can write to the site repository's contents; anyone who can run a workflow with that secret can write
+there, and a repository secret is readable by any workflow run in this repository. Hardening options
+(the secrets in a GitHub Environment restricted to release tags; protecting the receiving repository's
+default branch against direct writes by the App) are put to the maintainer on HA-PR-#644. A prerelease promoted later fires `released`, not
 `published`, and is left to the site's daily poll.
