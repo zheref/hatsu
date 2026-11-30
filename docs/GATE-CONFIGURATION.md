@@ -712,11 +712,11 @@ validator's `validate_release_workflow` names the trigger, the empty permissions
 group, the hosted runner, the SHA-pinned actions and the expression-free runs before it compares the
 file to its reviewed digest (`RELEASE_WORKFLOW_SHA256`). The self-test judges the staged file as if
 installed, refuses thirteen hostile edits of it (a dropped draft or prerelease guard, a token for every
-repository or for another, a floating action, event text in a run among them), and runs its two scripts
-under bash: a missing `JIRAIYA_APP_ID` or `JIRAIYA_APP_PRIVATE_KEY` fails by name, saying the site was
+repository or for another, a floating action, event text in a run among them), and runs two of its three
+scripts under bash, the credential check and the dispatch: a missing `JIRAIYA_APP_ID` or `JIRAIYA_APP_PRIVATE_KEY` fails by name, saying the site was
 not notified; the dispatch sends the tag as inert data and fails when refused. Step two, once `main`
-trusts this validator, copies the file byte for byte to `.github/workflows/` and moves its name to
-`REQUIRED_RELEASE_WORKFLOWS`. The maintainer's part (ruling R-2026-11-17-03): create the App, install
+trusts this validator, copies the file byte for byte to `.github/workflows/`, moves its name to
+`REQUIRED_RELEASE_WORKFLOWS` and removes `templates/notify-site.yml`, which nothing reads once installed. The maintainer's part (ruling R-2026-11-17-03): create the App, install
 it on `zheref/bankai-site` only, add the two secrets here, and set the site's `SOURCE_RELEASE_ACTOR`
 variable to the App's `<app-slug>[bot]` login. A prerelease promoted later fires `released`, not
 `published`, and is left to the site's daily poll.

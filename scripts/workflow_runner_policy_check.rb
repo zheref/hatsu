@@ -114,14 +114,15 @@ UNIT_TESTS_WORKFLOW_SHA256_BY_TRIGGERS = {
 # credential is the App's token. The two-PR order is unit-tests.yml's: step one
 # registers it in PENDING_RELEASE_WORKFLOWS and stages it at templates/<name>,
 # where the self-test judges it as if installed; step two copies that file byte
-# for byte to .github/workflows/ and moves its name to
-# REQUIRED_RELEASE_WORKFLOWS, which makes its absence a refusal. Frozen to
+# for byte to .github/workflows/, moves its name to REQUIRED_RELEASE_WORKFLOWS,
+# which makes its absence a refusal, and removes templates/<name>, which
+# nothing reads once the file is installed. Frozen to
 # reviewed full-file digests: an edit is a new digest reviewed here first.
 PENDING_RELEASE_WORKFLOWS = %w[notify-site.yml].freeze
 REQUIRED_RELEASE_WORKFLOWS = %w[].freeze
 RELEASE_WORKFLOW_SHA256 = {
   "notify-site.yml" => %w[
-    a37e106b623e93173bd635e22ea5dfcc65678b9f7c410ec59ef232571e28f0ae
+    1cd47d12442dfdd821f8823a63b0ceff53ed8c1389eb1fe386d84d035f896536
   ].freeze
 }.freeze
 RELEASE_WORKFLOWS = (PENDING_RELEASE_WORKFLOWS + REQUIRED_RELEASE_WORKFLOWS).freeze
@@ -1466,6 +1467,7 @@ PR_WORKFLOWS = (PORTABLE_HOSTED_WORKFLOWS + PENDING_HOSTED_WORKFLOWS).freeze
   "CHECK_CREATION" => [CHECK_CREATION.keys, PR_WORKFLOWS],
   "BUILDER_TRIGGERS" => [BUILDER_TRIGGERS.keys, BUILDER_WORKFLOWS],
   "BUILDER_PERMISSIONS" => [BUILDER_PERMISSIONS.keys, BUILDER_WORKFLOWS],
+  "RELEASE_WORKFLOW_SHA256" => [RELEASE_WORKFLOW_SHA256.keys, RELEASE_WORKFLOWS],
   "concurrency policies" => [CANCEL_IN_PROGRESS_REQUIRED + CANCEL_IN_PROGRESS_FORBIDDEN + ["pr-readiness.yml"], PRIVILEGED_WORKFLOWS]
 }.each do |table, (have, want)|
   next if have.sort == want.sort
@@ -2973,7 +2975,7 @@ def self_test(root)
       [%w[false true JIRAIYA_APP_ID], %w[true false JIRAIYA_APP_PRIVATE_KEY],
        ["false", "false", "JIRAIYA_APP_ID and JIRAIYA_APP_PRIVATE_KEY"]].each do |id, key, named|
         out, status = Open3.capture2e({ "HAS_APP_ID" => id, "HAS_APP_PRIVATE_KEY" => key }, "bash", "-c", credential_run)
-        next if status.exitstatus == 1 && out.include?("::error title=Bankai site not notified::The repository secret #{named} is not set")
+        next if status.exitstatus == 1 && out.include?("::error title=Bankai site not notified::Not set in this repository: #{named}.")
         fail_policy("self-test: #{name} credential check with HAS_APP_ID=#{id} HAS_APP_PRIVATE_KEY=#{key} exited #{status.exitstatus}, printing #{out.strip.inspect}")
       end
       out, status = Open3.capture2e({ "HAS_APP_ID" => "true", "HAS_APP_PRIVATE_KEY" => "true" }, "bash", "-c", credential_run)
