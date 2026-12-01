@@ -104,18 +104,18 @@ nen report data --repo <path> --base origin/<branch.base> --target <owner/name> 
 
 `<desk>` is the judgement half you compose and nothing else (for a futon run: `legendRows` list every decision taken for the maintainer, rows every skipped issue with its open `OQ-{n}` rows, and one ask offers the open-question flow — WORKFLOW § *Idle batches* rules 8–9); its shape is `nen report data --help`'s
 (`--register`), its rules and a minimal example in [`PROCESS.md`](../../../docs/PROCESS.md) § *The report data document*. **Every fact is nen's**: each row gains its `notation`, `verdict`,
-`labelsLine`, `checksLine`, `threadsLine`, `linkedLine` and `head`; the tallies, `footerCount`,
+`labelsLine`, `checksLine`, `threadsLine`, `linkedLine`, `ledgerLine` (`""` off a PR) and `head`; the tallies, `footerCount`,
 `spendEfforts[]` and the empty graph keys are added after `objects[]`. **A verdict is quoted, never
 written**: a desk carrying a `verdict` at any level — or any key nen does not read — is refused at exit
 `2`. A gate-filtered page passes its gate-matched objects as `--prs`/`--issues`, so the tallies count
-only them; nen's tallies never read a gate. The five tallies, as nen 0.22.0 counts them: **`tallyScope`** — the objects in scope;
+only them; nen's tallies never read a gate. The five tallies, as nen counts them: **`tallyScope`** — the objects in scope;
 **`tallyNeedsYou`** — the asks across every gate; **`tallyBlockers`** — open PRs with a red check, an
 unresolved thread or a `DIRTY` merge state; **`tallyReady`** — open PRs whose verdict is `ready` and that
 are not blockers; **`tallyInFlight`** — the remaining open PRs. The keys the template reads are the
-document's; `nen report render --dry-run` lists every token a template names.
+document's; `nen report render --dry-run` lists a template's tokens.
 
 Keys and values follow [`PROCESS.md`](../../../docs/PROCESS.md) § *Escaping and validation of report
-data* — **every `url` field** included. The four `…Line` strings are
+data* — **every `url` field** included. The five `…Line` strings are
 flattened for display, so an issue row and a PR row carry the same keys; `notes` is the row's free
 lines and is `[]`, never absent, when there are none. The desk builds no spend row: `spendEfforts[]` is nen's,
 from the ledgers and the desk's `efforts?`/`spendNotes?`. `notation` and `footerNote` follow [`PROCESS.md`](../../../docs/PROCESS.md) § *Publishing a

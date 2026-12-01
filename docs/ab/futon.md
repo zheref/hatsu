@@ -1188,3 +1188,61 @@ Published: 2 PRs for 2 issues, 1 slice comment each, 0 labels; `nen run verify`:
    This is the harness's kill semantics, recorded here, not fixed.
 3. **Usage:** 1 entry for two sessions (`nen usage show --effort sonnet/kurapika/sb4-fixture-doc-4 --repo <clone> --json`),
    so the restarted session's spend is not its own entry (HA#444/AS-2 not met).
+
+## Dated verification, 2026-11-30 — an unattended run's register lists its PR's ledger comment (zheref/hatsu#445)
+
+AC-4 run live. Host `darwin` (arm64), nen `0.31.0` (the contract pin). One background Claude Code session
+(an Agent-tool subagent, `claude-opus-5-5`, dial high) typed `hatsu:futon SB@job/evals --idle` in a fresh
+clone of the sandbox fixture (registry code `SB`, the fixture repository the maintainer approved on
+2026-11-25; its name is private and stays out of this file) at main `bfc6963`. The selector matched exactly SB#14 and SB#15, two fixture issues filed for this
+proof through `nen issue file`. Its brief limited every write to the sandbox: never a merge into main, a tag,
+a release, a bot reviewer or a notification.
+
+**What the run did** (`nen run verify --id 3445b4795fc8f1b112d8bcd36994c26d --target <SB> --json`,
+exit `0`). It built each issue in its own effort worktree (`opus/kurapika/sb-14-fixture-seven`,
+`…/sb-15-fixture-eight`), with Nobunaga reviewing each with no findings. It merged both locally into the
+non-main integration branch `opus/kurapika/futon-sb-job-evals-integration` (futon § 5), and opened **one** pull
+request, SB-PR-#16, into main. The manifest records `open [16]`, `parked: []`. The run ended Ready at the G2
+prompt and nothing was merged:
+
+```text
+SB-PR-#16: ready
+  judged head: bb56c6f079305ee8266801f6258c58300cb94d87
+```
+
+**The PR carries one valid slice.** It has one comment, and `nen pr ledger read --target <SB>
+--pr 16 --effort opus/kurapika/futon-sb-job-evals-integration` answers:
+
+```text
+ok: <SB-PR-#16>#issuecomment-7291706375 by zheref -- effort 'opus/kurapika/futon-sb-job-evals-integration', 4 phase entries, recorded at head bb56c6f07930; foreign: 0
+```
+
+**The register's data lists it; the rendered register did not.** The run's terminal register data
+(saved by the run as `register.json`) carries the slice on the PR's row, and nothing on
+the two issue rows:
+
+```text
+SB-IS-#14  ledgerLine ""
+SB-IS-#15  ledgerLine ""
+SB-PR-#16  ledgerLine "ok: <SB-PR-#16>#issuecomment-7291706375 by zheref -- … 4 phase entries, recorded at head bb56c6f07930; foreign: 0"
+```
+
+But the page the maintainer reads never showed it. `templates/rikugan.html` and `templates/rikugan.md`
+rendered each row's `labelsLine`, `checksLine`, `threadsLine` and `linkedLine`, and not the `ledgerLine` nen
+`0.31.0` added. **Fixed in this change:** both templates render a *Ledger* row when the line is set. Rendering
+that same `register.json` (`nen report render --variant register --template templates/rikugan.<html|md>`)
+gives:
+
+| Template | Times the PR's slice URL appears | Ledger rows |
+|---|---|---|
+| before (main) | 0 | 0 |
+| after, `.html` | 1 | 1 (SB-PR-#16 only; the empty issue rows are skipped) |
+| after, `.md` | 1 | 1 |
+
+**Verdict for AC-4: met for this run.** The one PR the unattended run opened carries one valid ledger
+comment, and the register now lists it, both in its data and in its rendered page. SC-1 holds: 1 of 1 PR
+carries a slice that validates.
+
+**Notes from the run, not changed here.** One integration ledger entry was opened as `mukai` and closed,
+before the session continued under `pr`; both entries are in the slice. `nen run show` does not exist at
+`0.31.0` (`nen run verify` reads the manifest). `nen report data` needs `--base` on a repository scope.
