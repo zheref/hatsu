@@ -59,10 +59,10 @@ target, a go, a cap, a device, the request) is **typed, never picked and never d
 
 **An optional bracketed clause and an empty line are different inputs to `nen parse`.** **Bare is
 never parsed where the grammar opens with an unbracketed literal and the bare form is a no-clause
-default** (`ao`, `byakugan`, `cleanup`, `direct`, `great-hiker`, `hanten`, `jutaisho`,
-`kotoamatsukami`, `limbo`, `rikugan`, `spiritual-message`, `third-hand`, `tsukuyomi`): a bare
-invocation (nothing after the skill's name) is never handed to `nen parse`, and the skill applies its
-own default. A fully bracketed grammar (`bakuryuha`, `kido`) and a grammar carrying a required slot
+default or an ask** (`ao`, `byakugan`, `cleanup`, `direct`, `en`, `great-hiker`, `gyo`, `hanten`,
+`jutaisho`, `kokusen`, `kotoamatsukami`, `limbo`, `murasaki`, `rikugan`, `spiritual-message`,
+`third-hand`, `tsukuyomi`): a bare invocation (nothing after the skill's name) is never handed to
+`nen parse`, and the skill applies its own default or asks. A fully bracketed grammar (`bakuryuha`, `kido`) and a grammar carrying a required slot
 (`backlog-loop`, `emperor-time`, `ren`) keep parsing it. From
 the nen release carrying zheref/nen#366 (the 0.31 pin still parses it at exit `0`), an empty
 `--line` against a grammar that opens with an unbracketed literal (`at [<gate>]`, `for [<scope>]`)

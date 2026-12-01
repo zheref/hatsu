@@ -18,6 +18,12 @@
   ],
   "$exemptions": "One entry per skill that may lack a section: {\"skill\": \"<claude/skills directory name>\", \"sections\": [\"<a requirement name above>\", ...], \"reason\": \"<why this skill has no such section>\"}. An entry with no reason, an empty reason, an unknown skill or section, or a section the skill in fact carries when it is checked fails the check by name. An empty list is a decision: no skill is exempt.",
   "exemptions": [
-  {"skill": "spiritual-message", "sections": ["residue"], "reason": "A renderer over nen report data and nen report render: it carries no interim step owed to a Nen verb, so there is no residue to record (none found when it was first touched under this check, 2026-11-30, zheref/nen#366 adoption). Its authority is section 8."}
+  {
+   "skill": "spiritual-message",
+   "sections": [
+    "residue"
+   ],
+   "reason": "Its residue is recorded in docs/PROCESS.md section Residue and owned dependencies, not in the skill: the Markdown report's interim escaping and scripts/report_markdown_check.sh (zheref/hatsu#215), the report data document's caller defaults (zheref/hatsu#291); its section 4 actions-timing read through scripts/gh_api_read.mts has no Nen verb either. The skill sits at the 12,288-byte ceiling, so it carries no local Residue section; its authority is section 8."
+  }
  ]
 }
