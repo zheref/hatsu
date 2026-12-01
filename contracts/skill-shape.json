@@ -23,7 +23,7 @@
    "sections": [
     "residue"
    ],
-   "reason": "Its residue is recorded in docs/PROCESS.md section Residue and owned dependencies, not in the skill: the Markdown report's interim escaping and scripts/report_markdown_check.sh (zheref/hatsu#215), the report data document's caller defaults (zheref/hatsu#291); its section 4 actions-timing read through scripts/gh_api_read.mts has no Nen verb either. The skill sits at the 12,288-byte ceiling, so it carries no local Residue section; its authority is section 8."
+   "reason": "Its residue is recorded centrally in docs/PROCESS.md section Residue and owned dependencies, not in the skill: the Markdown report's interim escaping and scripts/report_markdown_check.sh (zheref/hatsu#215) and the report data document's caller defaults (zheref/hatsu#291). The skill sits at the 12,288-byte ceiling, so it carries no local Residue section that would restate those rows; its authority is section 8."
   }
  ]
 }
