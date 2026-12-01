@@ -51,19 +51,19 @@ const segment = (key: string): string => (IDENTIFIER.test(key) ? `.${key}` : `["
 
 // Every leaf where the two values part, in a stable order: array items by index, object keys sorted.
 // Key order is not a difference; array order is; a missing key or item is, shown as (absent) on its side.
-export function differences(spec: Json | typeof ABSENT, member: Json | typeof ABSENT, path = 'families', depth = 0): Difference[] {
-  if (depth > MAX_DEPTH) throw new InputError(`families[] is nested deeper than ${MAX_DEPTH} levels at ${path}`);
+export function differences(spec: Json | typeof ABSENT, member: Json | typeof ABSENT, path = 'families'): Difference[] {
+  // Inputs reach here bounded by families()'s depth check, so the recursion is at most MAX_DEPTH deep.
   if (Array.isArray(spec) && Array.isArray(member)) {
     const out: Difference[] = [];
     for (let i = 0; i < Math.max(spec.length, member.length); i++) {
-      out.push(...differences(i < spec.length ? spec[i] : ABSENT, i < member.length ? member[i] : ABSENT, `${path}[${i}]`, depth + 1));
+      out.push(...differences(i < spec.length ? spec[i] : ABSENT, i < member.length ? member[i] : ABSENT, `${path}[${i}]`));
     }
     return out;
   }
   if (isObject(spec) && isObject(member)) {
     const keys = [...new Set([...Object.keys(spec), ...Object.keys(member)])].sort();
     return keys.flatMap((k) =>
-      differences(Object.hasOwn(spec, k) ? spec[k] : ABSENT, Object.hasOwn(member, k) ? member[k] : ABSENT, `${path}${segment(k)}`, depth + 1));
+      differences(Object.hasOwn(spec, k) ? spec[k] : ABSENT, Object.hasOwn(member, k) ? member[k] : ABSENT, `${path}${segment(k)}`));
   }
   return spec !== ABSENT && member !== ABSENT && JSON.stringify(spec) === JSON.stringify(member) ? [] : [{ path, spec, member }];
 }
@@ -88,7 +88,17 @@ function families(path: string): Json | typeof ABSENT {
       : error instanceof RangeError ? `${named} is nested too deeply to read` : `${named} could not be read`);
   }
   if (!isObject(parsed)) throw new InputError(`${named} is not a JSON object`);
-  return Object.hasOwn(parsed, 'families') ? parsed.families : ABSENT;
+  if (!Object.hasOwn(parsed, 'families')) return ABSENT;
+  // Each input's own depth, before any comparison: a deep subtree whose counterpart is absent or of
+  // another type is never walked by differences(), and must still be the wiring fault, not a refusal.
+  const stack: Array<[unknown, number]> = [[parsed.families, 0]];
+  while (stack.length) {
+    const [value, depth] = stack.pop()!;
+    if (typeof value !== 'object' || value === null || RAW.isRawJSON(value)) continue;
+    if (depth >= MAX_DEPTH) throw new InputError(`${named}: families[] is nested deeper than ${MAX_DEPTH} levels`);
+    for (const child of Object.values(value as object)) stack.push([child, depth + 1]);
+  }
+  return parsed.families;
 }
 
 function usage(why: string): number {

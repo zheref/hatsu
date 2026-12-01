@@ -152,7 +152,7 @@ The script's own cases are lane `spec-family-agree-guard` (`nen shu test --lane 
 --repo <checkout>`, exit `0`): agreement, the named refusal, array order, numbers by source text, inert
 output, and every wiring fault at exit `2` — including a member that cannot be read, a bad or duplicate
 label, and the script reached through a symlink of another name. Its coverage capture reads
-`scripts/spec_family_agree.mts` at 100% of lines (154/154) and 94.12% of branches (64/68).
+`scripts/spec_family_agree.mts` at 100% of lines (164/164) and 94.81% of branches (73/77).
 
 ## 4. The repin — the spec verbs released and pinned
 

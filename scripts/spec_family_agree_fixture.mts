@@ -91,6 +91,8 @@ try {
   wiring('a non-object member', run('--spec', spec, '--member', `FI=${file('array.json', [])}`), /is not a JSON object/);
   const deep = (n: number) => `{"families":${'['.repeat(n)}${']'.repeat(n)}}`;
   wiring('a pair nested past MAX_DEPTH', run('--spec', file('deep1.json', deep(100)), '--member', `FI=${file('deep2.json', deep(100))}`), /nested deeper than 64 levels/);
+  wiring('a deep member against a spec with no such subtree', run('--spec', spec, '--member', `FI=${file('deep4.json', `{"families":${'['.repeat(100)}${']'.repeat(100)}}`)}`), /nested deeper than 64 levels/);
+  wiring('a deep subtree whose counterpart has another type', run('--spec', file('deep5.json', '{"families":[{"x":1}]}'), '--member', `FI=${file('deep6.json', `{"families":[{"x":${'['.repeat(100)}${']'.repeat(100)}}]}`)}`), /nested deeper than 64 levels/);
   wiring('a file nested past what the parser reads', run('--spec', spec, '--member', `FI=${file('deep3.json', deep(20000))}`), /is nested too deeply to read/);
 
   // Wiring faults in the arguments and the spec copy.
