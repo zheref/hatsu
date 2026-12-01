@@ -33,7 +33,7 @@ $spiritual-message [as <turn | landing>] [against <base>]
 never parsed (zheref/nen#366). Default **`turn`**. No `against` clause: `origin/<branch.base>` after
 `git fetch origin`, named on the page with its short SHA. **A local branch name is never the
 base**: a stale local `main` hands over somebody else's delta. A missing argument or configuration
-item is asked for and set up inline (`missing-argument`, `missing-configuration`; WORKFLOW § 4
+item is asked and set up inline (`missing-argument`, `missing-configuration`; WORKFLOW § 4
 *Ask, set up, continue*).
 
 ## 2. The variants
@@ -169,7 +169,7 @@ Template language, exit codes and `--dry-run`: [`docs/WORKFLOW.md`](../../../doc
 
 **Say one line in chat and stop** — variant, worktree, branch, link or path.
 
-## 8. Not a gate event
+## 8. Authority — not a gate event
 
 Rendering, its one line and its gaps follow [`PROCESS.md`](../../../docs/PROCESS.md) § *Reporting a
 phase*. The bell is [`jutaisho`](../jutaisho/SKILL.md)'s, runs *after* this skill in `ren`'s order and takes this

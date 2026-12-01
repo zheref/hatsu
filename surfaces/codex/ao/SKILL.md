@@ -61,9 +61,8 @@ Verified live, by 2026-09-10, at `v0.3.0` (`docs/ab/ao.md` § 2.1): `from releas
 `from` parses with the clause absent, exit `0`. The clause is anchored behind a literal for the
 reason [`$spiritual-message`](../spiritual-message/SKILL.md) § 1 records.
 
-**The bare form is decided before parsing:** a bare invocation is never handed to `nen parse` — from
-zheref/nen#366 an empty line against this leading literal exits `2` — and takes the no-clause base
-below. The parse runs only on a typed clause; its exit `2` asks, never drops the clause.
+Bare is never parsed (zheref/nen#366; PROCESS.md): a bare invocation takes the no-clause base below,
+since from the nen release carrying it an empty line against this leading literal exits `2`. The parse runs only on a typed clause; its exit `2` asks, never drops the clause.
 
 **With no clause the base is `nen/workflow.json` → `branch.base`, default `main`** when the key or
 the file is absent. Name the base out loud before fetching it — a branch quietly caught up against

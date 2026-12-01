@@ -26,7 +26,7 @@ hatsu:jutaisho [at <G1 | G1-M | G2 | G3 | G4 | G5>]
 nen parse jutaisho --grammar "at [<gate:G1|G1-M|G2|G3|G4|G5>]" --line "<the invocation, minus the prefix>"
 ```
 
-Bare is never parsed (an empty `--line` exits `2` from zheref/nen#366); a bare `at` parses
+Bare is never parsed (zheref/nen#366); a bare `at` parses
 `gate: (clause absent)`, exit `0`. Both are **meaningful, not a gap**: no `at <gate>` is a
 **turn bell**, nothing asked and no banner; with a gate it is a **stop** and § 4's whole shape is
 owed. An unparseable line or an absent `notifications` item is asked and set up inline

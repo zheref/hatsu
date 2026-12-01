@@ -48,7 +48,7 @@ nen parse limbo --grammar "for [<path>] to [<tag>] as [<mode:check|sync>]" --lin
 ```
 
 Verified live, by 2026-09-29: every clause is optional and `as verify` is refused naming `check |
-sync`. Bare is never parsed (an empty line exits `2` from zheref/nen#366). `<path>` defaults to
+sync`. Bare is never parsed (zheref/nen#366). `<path>` defaults to
 the session's checkout; `<tag>` is a **repin** (§ 4); with no `as` the run diagnoses, then asks in
 the picker —
 ⭐ **Sync** · **Report only** · **Stop** — `as sync` supplies that answer, `as check` never asks and

@@ -57,11 +57,16 @@ set up, continue*, rows `missing-argument` and `missing-configuration`); the mai
 target, a go, a cap, a device, the request) is **typed, never picked and never derived**
 (`missing-maintainer-choice`).
 
-**An optional bracketed clause and an empty line are different inputs to `nen parse`.** **The bare
-form is decided before parsing:** a bare invocation (nothing after the skill's name) is never handed to
-`nen parse`; the skill applies its own no-clause default. From zheref/nen#366 an empty `--line`
-against a grammar that opens with an unbracketed literal (`at [<gate>]`, `for [<scope>]`) exits `2`,
-while a bare anchor (`at`) and a line supplying a later clause (`against main`) still parse at exit
+**An optional bracketed clause and an empty line are different inputs to `nen parse`.** **Bare is
+never parsed where the grammar opens with an unbracketed literal and the bare form is a no-clause
+default** (`ao`, `byakugan`, `cleanup`, `direct`, `great-hiker`, `hanten`, `jutaisho`,
+`kotoamatsukami`, `limbo`, `rikugan`, `spiritual-message`, `third-hand`, `tsukuyomi`): a bare
+invocation (nothing after the skill's name) is never handed to `nen parse`, and the skill applies its
+own default. A fully bracketed grammar (`bakuryuha`, `kido`) and a grammar carrying a required slot
+(`backlog-loop`, `emperor-time`, `ren`) keep parsing it. From
+the nen release carrying zheref/nen#366 (the 0.31 pin still parses it at exit `0`), an empty
+`--line` against a grammar that opens with an unbracketed literal (`at [<gate>]`, `for [<scope>]`)
+exits `2`, while a bare anchor (`at`) and a line supplying a later clause (`against main`) still parse at exit
 `0`; a bracketed introducer typed with no value (`FI-PR-#42 to`) exits `2` naming the slot. A grammar
 carrying a **required** slot refuses an empty line at exit `2` — **and that exit is the trigger to
 ask**, never the end of the run. An optional clause whose absence the skill defines (a turn bell, a default base) is

@@ -12,7 +12,7 @@ description: As Shizuku, clean up what a finished effort and prior sessions left
 
 ## 0. Standalone entry
 
-Typed into a checkout ([STANDALONE-ENTRY](../../../docs/STANDALONE-ENTRY.md)): **P1**
+Typed into a checkout (STANDALONE-ENTRY): **P1**
 `hatsu:ten cleanup`; **P1b declined**; **P2** orient line; **P3** § 4 read; **P4** scope (§ 1);
 **P5**: no build, PR, filing. Skipped under composite wrap-up (§ 2).
 
@@ -23,9 +23,9 @@ hatsu:cleanup [for <scope>]
 nen parse cleanup --grammar "for [<scope>]" --line "<the arguments>"
 ```
 
-**Bare (never parsed, zheref/nen#366): this sitting** (third-hand § 0) **plus prior leftovers** (§ 4).
-`for <CODE>#<N>` or `for <branch>` names one effort; `for all` every leftover; a missing item is
-asked inline (`missing-argument`).
+Bare is never parsed (zheref/nen#366). **Bare, or `for` alone: this sitting** (third-hand § 0)
+**plus prior leftovers** (§ 4). `for <CODE>#<N>`/`for <branch>`: one effort; `for all`: every
+leftover; a missing item is asked inline (`missing-argument`).
 
 ## 2. When it runs — wrap-up, both prerequisites
 

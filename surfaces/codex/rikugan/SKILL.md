@@ -42,9 +42,9 @@ nen parse rikugan --grammar "for [<scope>] as [<variant:final|register>]" --line
 ```
 
 Verified at nen `0.18.1`: `for HA#171,HA#172 as final` → `scope: HA#171,HA#172 ·
-variant: final`; bare is never parsed (an empty line exits `2` from zheref/nen#366);
+variant: final`;
 `for zheref/hatsu as register` → the repo scope; `for HA#171 as bogus` → exit `2`, *`<variant> is
-one of final | register`*; a bare `HA#171` → exit `2`, *the line must open with 'for' to supply <scope>*. Exit `2`
+one of final | register`*; a bare `HA#171` → exit `2` naming `for` and `<scope>`. Bare is never parsed (zheref/nen#366). Exit `2`
 **asks, never ends**: the corrected line goes to the picker and the answer is re-parsed. A missing
 argument or configuration item is asked for and set up inline (`missing-argument`,
 `missing-configuration`; WORKFLOW § 4 *Ask, set up, continue*).
