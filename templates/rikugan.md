@@ -60,7 +60,8 @@ One row per issue and pull request in scope. Open a row for its gate, its verdic
 - Checks: {{checksLine}}
 - Threads: {{threadsLine}}
 - Linked: {{linkedLine}}
-- Needs: {{needs}}
+{{#if ledgerLine}}- Ledger: {{ledgerLine}}
+{{/if}}- Needs: {{needs}}
 - Driving: {{session}} · lane {{lane}}
 - Head: {{head}}
 - Thought: {{thought}}
