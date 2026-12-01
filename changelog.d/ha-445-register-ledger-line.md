@@ -1,0 +1,4 @@
+### The register shows each PR's ledger comment (zheref/hatsu#445)
+
+- **`templates/rikugan.html` and `templates/rikugan.md` render a *Ledger* row** on every register and final row whose `ledgerLine` is set: nen `0.31.0`'s read-back of the PR's durable slice, its link and verdict. Before, the register's data carried the line, but the page the maintainer reads never showed it. An issue row carries no ledger line and shows nothing new; a PR with no slice yet shows nen's `could-not-read: … carries no ledger comment`, so a PR missing its slice is named, never silent. The report examples carry both cases: one `ok` line and one `could-not-read` line.
+- **`docs/ab/futon.md` records AC-4 live**: an unattended `hatsu:futon SB@job/evals --idle` run on the sandbox opened one integration PR whose one valid slice the register now lists, both in its data and on its page.
