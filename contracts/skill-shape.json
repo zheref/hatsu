@@ -17,5 +17,13 @@
     }
   ],
   "$exemptions": "One entry per skill that may lack a section: {\"skill\": \"<claude/skills directory name>\", \"sections\": [\"<a requirement name above>\", ...], \"reason\": \"<why this skill has no such section>\"}. An entry with no reason, an empty reason, an unknown skill or section, or a section the skill in fact carries when it is checked fails the check by name. An empty list is a decision: no skill is exempt.",
-  "exemptions": []
+  "exemptions": [
+  {
+   "skill": "spiritual-message",
+   "sections": [
+    "residue"
+   ],
+   "reason": "Its residue is recorded centrally in docs/PROCESS.md section Residue and owned dependencies, not in the skill: the Markdown report's interim escaping and scripts/report_markdown_check.sh (zheref/hatsu#215) and the report data document's caller defaults (zheref/hatsu#291). The skill sits at the 12,288-byte ceiling, so it carries no local Residue section that would restate those rows; its authority is section 8."
+  }
+ ]
 }
