@@ -19,7 +19,7 @@ nen parse hanten \
   --line "<the invocation minus hatsu:hanten>"
 ```
 
-`against <base>` overrides P3 (STANDALONE-ENTRY.md § 3). `all` raises every scope; `for` narrows.
+Bare is never parsed (zheref/nen#366). `against <base>` overrides P3 (STANDALONE-ENTRY.md § 3). `all` raises every scope; `for` narrows.
 Unknown scope (exit `2`): ask with the nine. Missing input: WORKFLOW § 4.
 
 **Fail-closed cycle ledger:** `.nen/hanten/<branch-slug>.cycle.json`; `decide`/`record`/`show` refuse its absence.
