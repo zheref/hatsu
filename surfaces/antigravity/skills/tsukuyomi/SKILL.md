@@ -117,8 +117,9 @@ This run only executed tests; nothing is staged.*
 nen parse tsukuyomi --grammar "against [<base>]" --line "<the invocation, minus the /tsukuyomi prefix and the flags>"
 ```
 
-Observed live, by 2026-09-18 with no evidence file kept, at nen `0.10.0`: `against origin/main` → `base: origin/main`, exit `0`; an empty line
-parses with the clause absent, also exit `0`. The parse runs only when the maintainer typed a clause.
+Observed live, by 2026-09-18 with no evidence file kept, at nen `0.10.0`: `against origin/main` → `base: origin/main`, exit `0`. The parse runs only when the maintainer typed a
+clause. Bare is never parsed (zheref/nen#366; PROCESS.md): from the nen release carrying it an
+empty line against this leading literal exits `2`.
 
 **`against <base>` names the base every delta in this skill is read from.** With no clause the base
 is **the latest state of `nen/workflow.json` → `branch.base`** — `git fetch origin` first, then
