@@ -33,14 +33,14 @@ no write outside the spec checkout's worktree and the scratch directory, no prod
 Five templates by the literal first token, each a `nen parse dowsing-chain --grammar` line, flags in
 template order (*conventions*, the grammar table and each flag's range). A parse exit `2`, a non-slug family, a
 free value holding whitespace or starting `--`, a flag out of range, or a member token unresolved by `nen repo
-resolve <token> --repo .` (this checkout's registry, first) is `missing-argument`, the corrected line quoted.
+resolve <token> --repo .` (*conventions*) is `missing-argument`, the corrected line quoted.
 Then, per missing item (`missing-configuration`, each a declaration PR at **G2**, `next: setup`, resumed once
 merged): the checkouts file (ports.md); the spec repository and its `product_codes` from `families[]` on its
-own `origin/<base>` — the truth, a member's differing copy refused (HR-16) — read `PRIVATE` by `gh repo view
+own `origin/<base>`, the truth, read `PRIVATE` by `gh repo view
 --json visibility`, a declared repository absent a **G5 hand-over** line, `gh repo create <owner>/<spec> --private`; no `nen/workflow.json` → [`tenkai`](../tenkai/SKILL.md),
 kind `process`, itself under `consumers[]` (G2); `nen schema check`; `scripts/config_values.sh diagnose
 --domain port`; the `spec.*` keys from the file, nen-validated (*conventions*). Members are typed
-(`missing-maintainer-choice`); a `PUBLIC` member is dropped, said.
+(`missing-maintainer-choice`), then *The family agreement* (*conventions*, HR-16).
 
 ## 2. Inventory — build-system membership, rows only
 
@@ -132,14 +132,15 @@ quoted, the spec desk above the fold: epics awaiting their mode label first, fol
 open markers, stops with their resume line, SCs unmet, parity gaps, the merge order, one `$black-voice`
 line per merged PR (offered, never run). The record (*conventions*) is rewritten at
 every boundary by `nen run record write --schema hatsu.spec.run/v0.1`; `resume` recomputes the step from live state. Then the wrap-up once, if cleanup § 2's prerequisites hold (row `wrap-up`).
-**`--dry-run`**, every template, runnable today: § 1's reads and report; per member `nen wc worktree
+**`--dry-run`**, every template: § 1's reads and report; per member `nen wc worktree
 --dry-run`, `nen repo scenario` and `nen shu detect` with the inventory plan, no delegate raised; then every
 planned folder, PR, filing and build — written only to scratch, no record.
 
 ## Residue
 
 Judgement and prose: the capability map, the spec text, the settlements. The verbs are *conventions*'
-§ *The verbs that read it* (zheref/nen#493), all shipped at the pin.
+§ *The verbs that read it* (zheref/nen#493), all shipped at the pin; the family agreement,
+`"$hatsu_root/scripts/spec_family_agree.mts"`, is owed to nen (unfiled).
 
 ## Authority
 
