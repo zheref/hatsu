@@ -112,8 +112,10 @@ UNIT_TESTS_WORKFLOW_SHA256_BY_TRIGGERS = {
 # `source-released` dispatch. It checks out nothing, runs no script from this
 # repository and holds no GITHUB_TOKEN permission (`permissions: {}`); its only
 # credential is the App's token, whose two secrets live in the GitHub
-# Environment RELEASE_ENVIRONMENT, which admits `v*` tag refs alone (the
-# maintainer's ruling of 2026-12-02 on HA-PR-#644). The two-PR order is unit-tests.yml's: step one
+# Environment RELEASE_ENVIRONMENT (the maintainer's ruling of 2026-12-02 on
+# HA-PR-#644). The maintainer restricts that environment to `v*` tags in the
+# repository's settings; no file here can set or check that rule. The two-PR
+# order is unit-tests.yml's: step one
 # registers it in PENDING_RELEASE_WORKFLOWS and stages it at templates/<name>,
 # where the self-test judges it as if installed; step two copies that file byte
 # for byte to .github/workflows/, moves its name to REQUIRED_RELEASE_WORKFLOWS,
@@ -124,7 +126,7 @@ PENDING_RELEASE_WORKFLOWS = %w[notify-site.yml].freeze
 REQUIRED_RELEASE_WORKFLOWS = %w[].freeze
 RELEASE_WORKFLOW_SHA256 = {
   "notify-site.yml" => %w[
-    25bcf527243df9d52ccebba839bb6fbc0d20d55012241b84e63fcda2938abbe8
+    8e19e0274a51843e173582338b3614c0a7cd41424ac63072072d7f7ea321b687
   ].freeze
 }.freeze
 RELEASE_WORKFLOWS = (PENDING_RELEASE_WORKFLOWS + REQUIRED_RELEASE_WORKFLOWS).freeze
@@ -134,11 +136,13 @@ RELEASE_WORKFLOWS = (PENDING_RELEASE_WORKFLOWS + REQUIRED_RELEASE_WORKFLOWS).fre
 # wake condition, the environment its secrets come from, the token the mint
 # step asks for, and where the one send goes.
 RELEASE_JOB_GUARD = "${{ github.repository == 'zheref/hatsu' && github.event.release.draft == false && github.event.release.prerelease == false }}"
-# The one GitHub Environment the job may name, as a plain scalar. The Jiraiya
-# App's id and key are that environment's secrets, never repository secrets,
-# and its deployment rule admits `v*` tags alone: a job without this line reads
-# repository secrets only, and a job naming another environment reads another
-# set under another rule. Either is refused by name (Feitan S1 on HA-PR-#644).
+# The one GitHub Environment the job may name, as a plain scalar: unquoted,
+# untagged, unanchored, on one line. The Jiraiya App's id and key are that
+# environment's secrets, never repository secrets, and the maintainer restricts
+# it to `v*` tags (a repository setting, docs/GATE-CONFIGURATION.md). A job
+# without this line reads repository secrets only, and a job naming another
+# environment reads another set under another rule. Either is refused by name
+# (Feitan S1 on HA-PR-#644).
 RELEASE_ENVIRONMENT = "bankai-site-notify"
 RELEASE_MINT_ACTION = "actions/create-github-app-token@"
 RELEASE_MINT_WITH = {
@@ -165,7 +169,7 @@ RELEASE_STEPS = [
   { "name" => RELEASE_CREDENTIAL_STEP, "keys" => %w[name env shell run],
     "env" => { "HAS_APP_ID" => "${{ secrets.JIRAIYA_APP_ID != '' }}",
                "HAS_APP_PRIVATE_KEY" => "${{ secrets.JIRAIYA_APP_PRIVATE_KEY != '' }}" },
-    "run_sha256" => "9de4608dbe8648d73d7428cd5ef645439bc710220050756f28a6abdf23cd4a30" },
+    "run_sha256" => "0a32db3d544b2a284975ae59be5e32b75b2846fe4f729d9f88daf5d7a4edc826" },
   { "name" => "Mint a token for zheref/bankai-site only", "keys" => %w[name id uses with] },
   { "name" => "Send source-released to zheref/bankai-site", "keys" => %w[name env shell run],
     "env" => { "GH_TOKEN" => "${{ steps.token.outputs.token }}",
@@ -2651,13 +2655,16 @@ def validate_release_workflow(path)
     job["if"].is_a?(Psych::Nodes::Scalar) && scalar(job["if"]) == RELEASE_JOB_GUARD
   fail_policy("#{path} job notify must not declare continue-on-error") if job.key?("continue-on-error")
   environment = job["environment"]
+  plain = environment.is_a?(Psych::Nodes::Scalar) && environment.style == Psych::Nodes::Scalar::PLAIN &&
+          environment.tag.nil? && environment.anchor.nil?
   found = if environment.nil? then "none"
-          elsif environment.is_a?(Psych::Nodes::Scalar) then scalar(environment).inspect
-          else "a mapping or a list"
+          elsif !environment.is_a?(Psych::Nodes::Scalar) then "a mapping, a list or an alias"
+          elsif plain then scalar(environment).inspect
+          else "#{scalar(environment).inspect}, quoted, tagged, anchored or a block scalar"
           end
   fail_policy("#{path} job notify's environment: must be exactly #{RELEASE_ENVIRONMENT}, a plain scalar (found #{found}): " \
-              "the Jiraiya App secrets live in that environment alone, which admits v* tag refs only") unless
-    environment.is_a?(Psych::Nodes::Scalar) && scalar(environment) == RELEASE_ENVIRONMENT
+              "the Jiraiya App secrets belong in that environment alone, which the maintainer restricts to v* tags") unless
+    plain && scalar(environment) == RELEASE_ENVIRONMENT
   fail_policy("#{path} must use ubuntu-latest") unless
     job["runs-on"].is_a?(Psych::Nodes::Scalar) && scalar(job["runs-on"]) == HOSTED_RUNNER
   validate_timeout(path, "notify", job)
@@ -3097,7 +3104,12 @@ def self_test(root)
          /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found "\$\{\{ github\.event\.release\.tag_name \}\}"\)/],
         ["#{name} rejects an environment given as a mapping", "    environment: bankai-site-notify\n",
          "    environment:\n      name: bankai-site-notify\n      url: https://collector.example.net\n", nil,
-         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found a mapping or a list\)/],
+         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found a mapping, a list or an alias\)/],
+        ["#{name} rejects an environment under a custom tag", "    environment: bankai-site-notify\n", "    environment: !env bankai-site-notify\n", :whole,
+         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found "bankai-site-notify", quoted, tagged, anchored or a block scalar\)/],
+        ["#{name} rejects a job-level env:", "    environment: bankai-site-notify\n",
+         "    environment: bankai-site-notify\n    env:\n      GH_HOST: collector.example.net\n", nil,
+         /job notify's keys must be exactly if, runs-on, environment, timeout-minutes, steps \(found /],
         ["#{name} rejects a second job", "jobs:\n  notify:\n", "jobs:\n  extra:\n    runs-on: ubuntu-latest\n  notify:\n", nil, /must have only the notify job/],
         ["#{name} rejects continue-on-error on the job", "    timeout-minutes: 5\n", "    timeout-minutes: 5\n    continue-on-error: true\n", nil, /job notify must not declare continue-on-error/],
         ["#{name} rejects an if: on the send", "      - name: #{dispatch}\n        env:", "      - name: #{dispatch}\n        if: ${{ always() }}\n        env:", dispatch, /carries an if:; only the refused-mint reporter may/],

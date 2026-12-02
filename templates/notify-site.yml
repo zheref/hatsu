@@ -14,12 +14,14 @@
 # zheref/bankai-site ONLY. Its id and key are the secrets JIRAIYA_APP_ID and
 # JIRAIYA_APP_PRIVATE_KEY of this repository's ENVIRONMENT `bankai-site-notify`
 # (the maintainer's ruling of 2026-12-02 on HA-PR-#644), never repository
-# secrets: the environment admits `v*` tag refs alone, so a workflow run on a
-# branch or a pull request cannot read them. The job names that environment
-# below; a release whose tag is not `v*` is refused by the environment before
-# any step runs. Until the secrets exist there, every published release fails
-# this run on purpose, saying the site was not notified; the release itself is
-# never touched (no GITHUB_TOKEN permission at all).
+# secrets. The maintainer creates that environment and restricts it to `v*`
+# tags (docs/GATE-CONFIGURATION.md, the release notifier); nothing in this file
+# can set or check that rule. With it, a workflow run on a branch or a pull
+# request is not handed the secrets, and a release whose tag is not `v*` is not
+# admitted, so no step runs. The job names the environment below. Until the
+# secrets exist, every published release fails this run on purpose, saying the
+# site was not notified; the release itself is never touched (no GITHUB_TOKEN
+# permission at all).
 #
 # PRERELEASES AND DRAFTS: GitHub fires `published` for a prerelease too, so the
 # job is skipped unless the release is neither a draft nor a prerelease.
@@ -49,12 +51,14 @@ jobs:
   notify:
     if: ${{ github.repository == 'zheref/hatsu' && github.event.release.draft == false && github.event.release.prerelease == false }}
     runs-on: ubuntu-latest
-    # Where the two secrets live, and the only place: v* tag refs alone.
+    # The two secrets belong in this environment only; the maintainer
+    # restricts it to v* tags.
     environment: bankai-site-notify
     timeout-minutes: 5
     steps:
       # The secrets' VALUES never enter this script: each expression is "true"
-      # or "false".
+      # or "false". It cannot tell an environment secret from a repository
+      # secret of the same name, so it says only that they are set.
       - name: Require the Jiraiya App credential
         env:
           HAS_APP_ID: ${{ secrets.JIRAIYA_APP_ID != '' }}
@@ -68,7 +72,7 @@ jobs:
             echo "::error title=Bankai site not notified::Not set in this repository's bankai-site-notify environment: $missing. So the Bankai site was NOT notified of this release; the release itself stays published."
             exit 1
           fi
-          echo "JIRAIYA_APP_ID and JIRAIYA_APP_PRIVATE_KEY are set in the bankai-site-notify environment."
+          echo "JIRAIYA_APP_ID and JIRAIYA_APP_PRIVATE_KEY are set."
 
       # One repository of one owner, contents write only: all a dispatch needs.
       - name: Mint a token for zheref/bankai-site only

@@ -713,8 +713,9 @@ acceptance criteria rest on:
 - the `published` trigger alone, the empty permissions and the non-cancelling group;
 - one hosted job with a bound, whose `if:` is exactly `RELEASE_JOB_GUARD` (repository, not draft, not
   prerelease; no `|| true`);
-- the job's `environment:`, exactly `RELEASE_ENVIRONMENT` (`bankai-site-notify`) as a plain scalar: its
-  absence, another name, an expression or the mapping form is refused by name;
+- the job's `environment:`, exactly `RELEASE_ENVIRONMENT` (`bankai-site-notify`) as a plain scalar
+  (unquoted, untagged, unanchored): its absence, another name, an expression, a tagged or quoted value
+  or the mapping form is refused by name;
 - no `continue-on-error`, and no step `if:` but the refused-mint reporter's;
 - one SHA-pinned mint step whose `with:` is exactly `RELEASE_MINT_WITH` (`owner: zheref`,
   `repositories: bankai-site`, `permission-contents: write`, no `skip-token-revoke`);
@@ -736,10 +737,10 @@ pin. **A reviewed edit is admitted by adding the new file's sha256, which the re
 digest reaches `main` in one pull request, and the edit follows in the next, because `main`'s trusted
 copy judges every pull request.
 
-The self-test judges the staged file as if installed and refuses 40 hostile edits of it, each by its
+The self-test judges the staged file as if installed and refuses 42 hostile edits of it, each by its
 named message. Among them: a dropped repository, draft or prerelease guard; a guard widened with
-`|| true`; a dropped environment, another one, one chosen by the event or one given as a mapping; a
-second job; another owner; a token for every repository or for another; `skip-token-revoke`;
+`|| true`; a dropped environment, another one, one chosen by the event, one under a custom tag or one
+given as a mapping; a job-level `env:`; a second job; another owner; a token for every repository or for another; `skip-token-revoke`;
 another dispatch target; a second send; event text in a run; a `GH_HOST`; a top-level `env:` or
 `defaults:`; an extra step handing the token to an action or to `curl`; a neutered credential script;
 another pin of the mint action; `shell: sh`. It also runs two of its three scripts under
@@ -749,17 +750,19 @@ inert data and fails when refused.
 
 Step two, once `main` trusts this validator, copies the file byte for byte to `.github/workflows/`, moves
 its name to `REQUIRED_RELEASE_WORKFLOWS` and removes `templates/notify-site.yml`, which nothing reads once
-installed. Until the maintainer provisions the App, each published release then leaves a red
-`Bankai site not notified` run. A prerelease promoted later fires `released`, not `published`, and is
-left to the site's daily poll.
+installed. Until the maintainer has done the steps below (the App, and its two secrets in the
+`bankai-site-notify` environment), each published release then leaves a red `Bankai site not notified`
+run. A prerelease promoted later fires `released`, not `published`, and is left to the site's daily poll.
 
 **Where the credential lives (the maintainer's ruling of 2026-12-02 on HA-PR-#644).** The two secrets
-live in this repository's GitHub Environment `bankai-site-notify`, which is restricted to `v*` tags, and
-never among the repository secrets. The `notify` job names that environment, and the validator refuses
-any other form of that line. This workflow gives the repository a credential that can write to the site
-repository's contents, and a repository secret is readable by any workflow run in this repository. An
-environment secret is handed only to a job that names the environment on a ref the environment admits,
-so a workflow run on a branch or a pull request cannot read the key.
+live in this repository's GitHub Environment `bankai-site-notify`, which the maintainer restricts to
+`v*` tags, and never among the repository secrets. The `notify` job names that environment, and the
+validator refuses any other form of that line. The restriction and the place of the secrets are
+repository settings: no file here can set or check them. This workflow gives the repository a
+credential that can write to the site repository's contents, and a repository secret is readable by any
+workflow run in this repository. An environment secret is handed only to a job that names the
+environment on a ref the environment admits, so with the `v*` rule in place a workflow run on a branch
+or a pull request cannot read the key.
 
 The maintainer's part (ruling R-2026-11-17-03), in this order:
 1. Create the Jiraiya App and install it on `zheref/bankai-site` only.
@@ -769,19 +772,28 @@ The maintainer's part (ruling R-2026-11-17-03), in this order:
    restriction at all, so an environment left to that default restricts nothing.
 3. Add `JIRAIYA_APP_ID` and `JIRAIYA_APP_PRIVATE_KEY` as secrets of that environment. Do not add them
    as repository secrets: a repository secret of the same name is handed to every workflow run in this
-   repository, and no workflow file or validator can see which of the two a run was given.
+   repository, and no workflow file or validator can see which of the two a run was given. A green
+   `notify-site` run therefore proves only that they are set. What settles it:
+   `gh api repos/zheref/hatsu/actions/secrets --jq '.secrets[].name'` lists no `JIRAIYA_*` name.
 4. Set the site's `SOURCE_RELEASE_ACTOR` variable to the App's `<app-slug>[bot]` login.
 
 What the environment changes for a release: its tag must match `v*`, as every Hatsu tag does. A release
-published on any other tag is refused by the environment before a step runs, so that run fails without
-the `Bankai site not notified` message. Each run on an admitted tag is also recorded as a deployment to
-`bankai-site-notify`.
+published on any other tag is not admitted by the environment, so no step runs and the run carries no
+`Bankai site not notified` message. Each run on an admitted tag is also recorded as a deployment to
+`bankai-site-notify`. Two things GitHub's current documentation does not state, which the first release
+after step two will show: that a job on a tag outside the rule fails rather than waits, and that the
+deployment record needs no `GITHUB_TOKEN` permission under `permissions: {}`.
 
-What is still open: whoever can push a `v*` tag here can run a workflow at that tag that names the
-environment. A tag ruleset on `v*` narrows that to the maintainer, and protecting the receiving
-repository's default branch against direct writes by the App bounds what a leaked token could do; both
-are the maintainer's to set and neither is in this repository's files.
+What is left after it. The key is handed to any workflow run on a `v*` tag that names the environment,
+whatever commit the tag points at. A tag ruleset on `refs/tags/v*` is already active here (creation,
+update and deletion; only the repository's admin role bypasses it), so on this personal repository such
+a tag takes the owner's credentials. A local agent session that runs on those credentials is inside that
+boundary: it could tag an unmerged commit carrying another workflow, and no pull-request check would
+see it. A required reviewer on the environment would not change that, because the same credentials can
+approve it. What bounds a leaked token is on the receiving side: protecting that repository's default
+branch against direct writes by the App (BS#9), which is the maintainer's to set there.
 
-This sender now differs from its two siblings by the `environment:` line and by the credential check's
-wording, which names the environment: the nen sender (NN-PR-#714) and the handbooks sender (BH-PR-#32)
-still read repository secrets. Bringing them to the same shape is a change in those repositories.
+Both sibling senders lack the `environment:` line and still read repository secrets: the handbooks
+sender (BH-PR-#32) differs from this one by that line and by the credential check's failure wording,
+which names the environment here, and the nen sender (NN-PR-#714) also places its draft and prerelease
+guards on its steps. Bringing them to the same shape is a change in those repositories.
