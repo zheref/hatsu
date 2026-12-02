@@ -3107,6 +3107,10 @@ def self_test(root)
          /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found a mapping, a list or an alias\)/],
         ["#{name} rejects an environment under a custom tag", "    environment: bankai-site-notify\n", "    environment: !env bankai-site-notify\n", :whole,
          /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found "bankai-site-notify", quoted, tagged, anchored or a block scalar\)/],
+        ["#{name} rejects an anchored environment", "    environment: bankai-site-notify\n", "    environment: &env bankai-site-notify\n", :whole,
+         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found "bankai-site-notify", quoted, tagged, anchored or a block scalar\)/],
+        ["#{name} rejects a quoted environment", "    environment: bankai-site-notify\n", "    environment: \"bankai-site-notify\"\n", :verbatim,
+         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found "bankai-site-notify", quoted, tagged, anchored or a block scalar\)/],
         ["#{name} rejects a job-level env:", "    environment: bankai-site-notify\n",
          "    environment: bankai-site-notify\n    env:\n      GH_HOST: collector.example.net\n", nil,
          /job notify's keys must be exactly if, runs-on, environment, timeout-minutes, steps \(found /],
@@ -3141,7 +3145,13 @@ def self_test(root)
       ].each do |label, from, to, step, reason|
         # An added step cannot go through fixture_sub, which admits only edits that
         # keep the step list; it is built whole and must still change what runs.
-        text = if step == :whole
+        # A quoted value (:verbatim) moves no node fixture_view compares, which
+        # ignores a scalar's style, so it cannot pass fixture_changed!; it is
+        # still another file, and the named check must be what refuses it.
+        text = if step == :verbatim
+                 fail_policy("self-test: BROKEN FIXTURE #{label.inspect}: #{from.inspect} not found") unless reviewed.include?(from)
+                 reviewed.sub(from) { to }.tap { |whole| fail_policy("self-test: BROKEN FIXTURE #{label.inspect}: it changes nothing") if whole == reviewed }
+               elsif step == :whole
                  fail_policy("self-test: BROKEN FIXTURE #{label.inspect}: #{from.inspect} not found") unless reviewed.include?(from)
                  reviewed.sub(from) { to }.tap { |whole| fixture_changed!(label, reviewed, whole) }
                else

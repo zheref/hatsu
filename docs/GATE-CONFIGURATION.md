@@ -737,10 +737,10 @@ pin. **A reviewed edit is admitted by adding the new file's sha256, which the re
 digest reaches `main` in one pull request, and the edit follows in the next, because `main`'s trusted
 copy judges every pull request.
 
-The self-test judges the staged file as if installed and refuses 42 hostile edits of it, each by its
+The self-test judges the staged file as if installed and refuses 44 hostile edits of it, each by its
 named message. Among them: a dropped repository, draft or prerelease guard; a guard widened with
-`|| true`; a dropped environment, another one, one chosen by the event, one under a custom tag or one
-given as a mapping; a job-level `env:`; a second job; another owner; a token for every repository or for another; `skip-token-revoke`;
+`|| true`; a dropped environment, another one, one chosen by the event, one quoted, anchored or under
+a custom tag, or one given as a mapping; a job-level `env:`; a second job; another owner; a token for every repository or for another; `skip-token-revoke`;
 another dispatch target; a second send; event text in a run; a `GH_HOST`; a top-level `env:` or
 `defaults:`; an extra step handing the token to an action or to `curl`; a neutered credential script;
 another pin of the mint action; `shell: sh`. It also runs two of its three scripts under
@@ -791,7 +791,7 @@ a tag takes the owner's credentials. A local agent session that runs on those cr
 boundary: it could tag an unmerged commit carrying another workflow, and no pull-request check would
 see it. A required reviewer on the environment would not change that, because the same credentials can
 approve it. What bounds a leaked token is on the receiving side: protecting that repository's default
-branch against direct writes by the App (BS#9), which is the maintainer's to set there.
+branch against direct writes by the App, which is the maintainer's to set there.
 
 Both sibling senders lack the `environment:` line and still read repository secrets: the handbooks
 sender (BH-PR-#32) differs from this one by that line and by the credential check's failure wording,
