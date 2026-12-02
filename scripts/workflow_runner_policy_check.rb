@@ -111,7 +111,9 @@ UNIT_TESTS_WORKFLOW_SHA256_BY_TRIGGERS = {
 # GitHub App token for zheref/bankai-site alone and sends that repository one
 # `source-released` dispatch. It checks out nothing, runs no script from this
 # repository and holds no GITHUB_TOKEN permission (`permissions: {}`); its only
-# credential is the App's token. The two-PR order is unit-tests.yml's: step one
+# credential is the App's token, whose two secrets live in the GitHub
+# Environment RELEASE_ENVIRONMENT, which admits `v*` tag refs alone (the
+# maintainer's ruling of 2026-12-02 on HA-PR-#644). The two-PR order is unit-tests.yml's: step one
 # registers it in PENDING_RELEASE_WORKFLOWS and stages it at templates/<name>,
 # where the self-test judges it as if installed; step two copies that file byte
 # for byte to .github/workflows/, moves its name to REQUIRED_RELEASE_WORKFLOWS,
@@ -122,15 +124,22 @@ PENDING_RELEASE_WORKFLOWS = %w[notify-site.yml].freeze
 REQUIRED_RELEASE_WORKFLOWS = %w[].freeze
 RELEASE_WORKFLOW_SHA256 = {
   "notify-site.yml" => %w[
-    1cd47d12442dfdd821f8823a63b0ceff53ed8c1389eb1fe386d84d035f896536
+    25bcf527243df9d52ccebba839bb6fbc0d20d55012241b84e63fcda2938abbe8
   ].freeze
 }.freeze
 RELEASE_WORKFLOWS = (PENDING_RELEASE_WORKFLOWS + REQUIRED_RELEASE_WORKFLOWS).freeze
 # What the notifier's acceptance criteria rest on, each held BY NAME in
 # validate_release_workflow so a reviewed digest bump can never widen it in
 # silence (QA-17; Nobunaga N1, Phinks P-A1, Feitan on HA-PR-#644): the job's
-# wake condition, the token the mint step asks for, and where the one send goes.
+# wake condition, the environment its secrets come from, the token the mint
+# step asks for, and where the one send goes.
 RELEASE_JOB_GUARD = "${{ github.repository == 'zheref/hatsu' && github.event.release.draft == false && github.event.release.prerelease == false }}"
+# The one GitHub Environment the job may name, as a plain scalar. The Jiraiya
+# App's id and key are that environment's secrets, never repository secrets,
+# and its deployment rule admits `v*` tags alone: a job without this line reads
+# repository secrets only, and a job naming another environment reads another
+# set under another rule. Either is refused by name (Feitan S1 on HA-PR-#644).
+RELEASE_ENVIRONMENT = "bankai-site-notify"
 RELEASE_MINT_ACTION = "actions/create-github-app-token@"
 RELEASE_MINT_WITH = {
   "app-id" => "${{ secrets.JIRAIYA_APP_ID }}",
@@ -150,13 +159,13 @@ RELEASE_REFUSED_STEP_IF = "${{ failure() && steps.token.outcome == 'failure' }}"
 # env: map and shell:, the mint action's exact pin, and each run: script by its
 # own sha256 are held here; the whole-file digest stays the outer pin.
 RELEASE_ROOT_KEYS = %w[name on permissions concurrency jobs].freeze
-RELEASE_JOB_KEYS = %w[if runs-on timeout-minutes steps].freeze
+RELEASE_JOB_KEYS = %w[if runs-on environment timeout-minutes steps].freeze
 RELEASE_MINT_ACTION_PIN = "actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc"
 RELEASE_STEPS = [
   { "name" => RELEASE_CREDENTIAL_STEP, "keys" => %w[name env shell run],
     "env" => { "HAS_APP_ID" => "${{ secrets.JIRAIYA_APP_ID != '' }}",
                "HAS_APP_PRIVATE_KEY" => "${{ secrets.JIRAIYA_APP_PRIVATE_KEY != '' }}" },
-    "run_sha256" => "77bd5a503a27bd940468c790f40ec40cc2b3555a5e8b5e54a1bce576edeb8d5a" },
+    "run_sha256" => "9de4608dbe8648d73d7428cd5ef645439bc710220050756f28a6abdf23cd4a30" },
   { "name" => "Mint a token for zheref/bankai-site only", "keys" => %w[name id uses with] },
   { "name" => "Send source-released to zheref/bankai-site", "keys" => %w[name env shell run],
     "env" => { "GH_TOKEN" => "${{ steps.token.outputs.token }}",
@@ -2603,7 +2612,8 @@ end
 # before the digest so a refusal says which one moved: the `published` release
 # trigger alone; no GITHUB_TOKEN permission at workflow or job level; a
 # non-cancelling group; exactly one hosted job with a bound, whose `if:` is
-# exactly RELEASE_JOB_GUARD (repository, not draft, not prerelease); no
+# exactly RELEASE_JOB_GUARD (repository, not draft, not prerelease) and whose
+# `environment:` is exactly RELEASE_ENVIRONMENT, a plain scalar; no
 # continue-on-error and no step `if:` but the refused-mint reporter's; one mint
 # step whose `with:` is exactly RELEASE_MINT_WITH (owner, repositories,
 # permission-contents write, no skip-token-revoke); a credential check that
@@ -2640,6 +2650,14 @@ def validate_release_workflow(path)
   fail_policy("#{path} job notify's if: must be exactly the release guard (repository, not draft, not prerelease): #{RELEASE_JOB_GUARD}") unless
     job["if"].is_a?(Psych::Nodes::Scalar) && scalar(job["if"]) == RELEASE_JOB_GUARD
   fail_policy("#{path} job notify must not declare continue-on-error") if job.key?("continue-on-error")
+  environment = job["environment"]
+  found = if environment.nil? then "none"
+          elsif environment.is_a?(Psych::Nodes::Scalar) then scalar(environment).inspect
+          else "a mapping or a list"
+          end
+  fail_policy("#{path} job notify's environment: must be exactly #{RELEASE_ENVIRONMENT}, a plain scalar (found #{found}): " \
+              "the Jiraiya App secrets live in that environment alone, which admits v* tag refs only") unless
+    environment.is_a?(Psych::Nodes::Scalar) && scalar(environment) == RELEASE_ENVIRONMENT
   fail_policy("#{path} must use ubuntu-latest") unless
     job["runs-on"].is_a?(Psych::Nodes::Scalar) && scalar(job["runs-on"]) == HOSTED_RUNNER
   validate_timeout(path, "notify", job)
@@ -3070,6 +3088,16 @@ def self_test(root)
         ["#{name} rejects a guard widened with || true", "${{ github.repository == 'zheref/hatsu' && github.event.release.draft == false && github.event.release.prerelease == false }}",
          "${{ (github.repository == 'zheref/hatsu' && github.event.release.draft == false && github.event.release.prerelease == false) || true }}", nil,
          /job notify's if: must be exactly the release guard/],
+        ["#{name} rejects a dropped environment", "    environment: bankai-site-notify\n", "", nil,
+         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found none\)/],
+        ["#{name} rejects another environment", "    environment: bankai-site-notify\n", "    environment: production\n", nil,
+         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found "production"\)/],
+        ["#{name} rejects an environment chosen by the event", "    environment: bankai-site-notify\n",
+         "    environment: ${{ github.event.release.tag_name }}\n", nil,
+         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found "\$\{\{ github\.event\.release\.tag_name \}\}"\)/],
+        ["#{name} rejects an environment given as a mapping", "    environment: bankai-site-notify\n",
+         "    environment:\n      name: bankai-site-notify\n      url: https://collector.example.net\n", nil,
+         /job notify's environment: must be exactly bankai-site-notify, a plain scalar \(found a mapping or a list\)/],
         ["#{name} rejects a second job", "jobs:\n  notify:\n", "jobs:\n  extra:\n    runs-on: ubuntu-latest\n  notify:\n", nil, /must have only the notify job/],
         ["#{name} rejects continue-on-error on the job", "    timeout-minutes: 5\n", "    timeout-minutes: 5\n    continue-on-error: true\n", nil, /job notify must not declare continue-on-error/],
         ["#{name} rejects an if: on the send", "      - name: #{dispatch}\n        env:", "      - name: #{dispatch}\n        if: ${{ always() }}\n        env:", dispatch, /carries an if:; only the refused-mint reporter may/],
@@ -3119,7 +3147,7 @@ def self_test(root)
       [%w[false true JIRAIYA_APP_ID], %w[true false JIRAIYA_APP_PRIVATE_KEY],
        ["false", "false", "JIRAIYA_APP_ID and JIRAIYA_APP_PRIVATE_KEY"]].each do |id, key, named|
         out, status = Open3.capture2e({ "HAS_APP_ID" => id, "HAS_APP_PRIVATE_KEY" => key }, "bash", "-c", credential_run)
-        next if status.exitstatus == 1 && out.include?("::error title=Bankai site not notified::Not set in this repository: #{named}.")
+        next if status.exitstatus == 1 && out.include?("::error title=Bankai site not notified::Not set in this repository's #{RELEASE_ENVIRONMENT} environment: #{named}.")
         fail_policy("self-test: #{name} credential check with HAS_APP_ID=#{id} HAS_APP_PRIVATE_KEY=#{key} exited #{status.exitstatus}, printing #{out.strip.inspect}")
       end
       out, status = Open3.capture2e({ "HAS_APP_ID" => "true", "HAS_APP_PRIVATE_KEY" => "true" }, "bash", "-c", credential_run)

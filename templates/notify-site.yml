@@ -11,10 +11,15 @@
 # declares `repository_dispatch: types: [source-released]`. The credential is
 # the maintainer's ruling R-2026-11-17-03: a dedicated GitHub App under the
 # persona Jiraiya, Contents read and write and nothing else, installed on
-# zheref/bankai-site ONLY, with its id and key in this repository's secrets
-# JIRAIYA_APP_ID and JIRAIYA_APP_PRIVATE_KEY. Until they exist, every published
-# release fails this run on purpose, saying the site was not notified; the
-# release itself is never touched (no GITHUB_TOKEN permission at all).
+# zheref/bankai-site ONLY. Its id and key are the secrets JIRAIYA_APP_ID and
+# JIRAIYA_APP_PRIVATE_KEY of this repository's ENVIRONMENT `bankai-site-notify`
+# (the maintainer's ruling of 2026-12-02 on HA-PR-#644), never repository
+# secrets: the environment admits `v*` tag refs alone, so a workflow run on a
+# branch or a pull request cannot read them. The job names that environment
+# below; a release whose tag is not `v*` is refused by the environment before
+# any step runs. Until the secrets exist there, every published release fails
+# this run on purpose, saying the site was not notified; the release itself is
+# never touched (no GITHUB_TOKEN permission at all).
 #
 # PRERELEASES AND DRAFTS: GitHub fires `published` for a prerelease too, so the
 # job is skipped unless the release is neither a draft nor a prerelease.
@@ -44,6 +49,8 @@ jobs:
   notify:
     if: ${{ github.repository == 'zheref/hatsu' && github.event.release.draft == false && github.event.release.prerelease == false }}
     runs-on: ubuntu-latest
+    # Where the two secrets live, and the only place: v* tag refs alone.
+    environment: bankai-site-notify
     timeout-minutes: 5
     steps:
       # The secrets' VALUES never enter this script: each expression is "true"
@@ -58,10 +65,10 @@ jobs:
           [ "$HAS_APP_ID" = true ] || missing="JIRAIYA_APP_ID"
           [ "$HAS_APP_PRIVATE_KEY" = true ] || missing="${missing:+$missing and }JIRAIYA_APP_PRIVATE_KEY"
           if [ -n "$missing" ]; then
-            echo "::error title=Bankai site not notified::Not set in this repository: $missing. So the Bankai site was NOT notified of this release; the release itself stays published."
+            echo "::error title=Bankai site not notified::Not set in this repository's bankai-site-notify environment: $missing. So the Bankai site was NOT notified of this release; the release itself stays published."
             exit 1
           fi
-          echo "JIRAIYA_APP_ID and JIRAIYA_APP_PRIVATE_KEY are set."
+          echo "JIRAIYA_APP_ID and JIRAIYA_APP_PRIVATE_KEY are set in the bankai-site-notify environment."
 
       # One repository of one owner, contents write only: all a dispatch needs.
       - name: Mint a token for zheref/bankai-site only
