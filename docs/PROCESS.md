@@ -861,6 +861,12 @@ whose section names none is said here too: `pr-state`, whose § 2 is `nen pr rea
   **owed to nen**, zheref/nen#456; the authoring clone is `git clone` at the cache path (`bankai-handbooks` § 0's
   carve-out); the product-term guard (`scripts/product_term_check.mts` behind its shim, BC-11) is a three-way verdict **owed to nen**
   beside the private-name one (unfiled).
+- **`dowsing-chain` § 1, the family agreement.** `scripts/spec_family_agree.mts` is an interim TypeScript
+  verdict (zheref/hatsu#446): it compares each private member's `families[]` with the spec repository's and
+  refuses a member that differs, naming the member and every differing path (lane `spec-family-agree-guard`;
+  [`spec-repo.md`](config/spec-repo.md), the paragraph *The family agreement*). No nen verb compares two registries —
+  `nen repo family` reads one — so the comparison is **owed to nen** (unfiled); the script retires at the
+  repin that carries it.
 - **Ruling record HR inventory.** `scripts/ruling_id_inventory.mts` reads the fresh base and counts
   the open PRs, changed files, and roster diff rows for `ruling_record.mts next-id` and `render`.
   Git and GitHub must read the same repository. When a PR changes the roster, the inventory checks

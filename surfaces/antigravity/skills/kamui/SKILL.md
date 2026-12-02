@@ -61,7 +61,8 @@ run asks nothing. **`--dry-run` lists what is missing, writes nothing.**
    lane (zheref/nen#450), listing **itself under its own `consumers[]`** so it derives **G2**
    (repos.json.md). **`<base>` below is its default branch.**
 3. **The family** — `families[]`, read with `git -C <checkout> show origin/<base>:nen/repos.json` after a
-   fetch; **the spec repository's copy is the truth**, a member's differing copy `missing-configuration`.
+   fetch; **the spec repository's copy is the truth**, a member's differing copy `missing-configuration`
+   (spec-repo.md, *The family agreement*).
    Chosen by the source's membership; none or several → asked. Members by code and platform are **typed**
    (`missing-maintainer-choice`) and land on each member's and the spec repository's own declaration PR —
    **never Hatsu's registry**, and **never a member whose `visibility` reads `PUBLIC`** (asked: drop it).
