@@ -109,7 +109,9 @@ nen parse kotoamatsukami --grammar "on [<lane>] against [<base>]" --line "<the i
 
 Two optional anchored clauses in one grammar, observed live, by 2026-09-18 with no evidence file kept, at nen `0.10.0`: `on shell against
 origin/main` → `lane: shell`, `base: origin/main`; `against origin/main` alone → the lane absent and
-the base set; an empty line → both absent. Every one exit `0`.
+the base set. Both exit `0`. Bare is never parsed (zheref/nen#366; PROCESS.md): from the nen
+release carrying it an empty line exits `2` against this leading literal, so the bare form is
+decided first (below).
 
 **`against <base>` names the base every delta in this skill is read from.** With no clause the base
 is **the latest state of `nen/workflow.json` → `branch.base`** — `git fetch origin` first, then
@@ -297,7 +299,7 @@ plain call per selected row, never a loop over lanes**, and a duration is the re
 `durationMs`, never `$(date)` arithmetic (shape (5) of
 [WORKFLOW.md](../../../docs/WORKFLOW.md) § *Writing a skill block*, zheref/hatsu#218).
 
-**Reactions, by exit code** (`claude/agents/kurapika.md` § *The `shu` verbs* is the authority):
+**Reactions, by exit code** (`docs/personas/kurapika.md` § *The `shu` verbs* is the authority):
 
 | Exit | Fact | Reaction |
 |---|---|---|
@@ -354,7 +356,7 @@ before [`$byakugan`](../byakugan/SKILL.md) captures coverage from the replacemen
 
 The images the suite re-recorded **are** the evidence: `UZF-26`'s rule is that the recorded test
 images are the screenshots, never separately-staged captures, so the evidence cannot drift from what
-the tests assert (`claude/agents/hisoka.md` § *The evidence set*). Kotoamatsukami's last act on a
+the tests assert (`docs/personas/hisoka.md` § *The evidence set*). Kotoamatsukami's last act on a
 selected UI row is to hand that set on:
 
 - to [`$spiritual-message`](../spiritual-message/SKILL.md) § 4's `{{#each screenshots}}` — one table per screen, the

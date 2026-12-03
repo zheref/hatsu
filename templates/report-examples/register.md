@@ -87,6 +87,7 @@ One row per issue and pull request in scope. Open a row for its gate, its verdic
 - Checks: 6/6 green · 0 red · 0 pending
 - Threads: 0/3 unresolved
 - Linked: HA-IS-#215
+- Ledger: ok: https://github.com/zheref/hatsu/pull/250#issuecomment-1 by zheref -- effort &#39;opus/kurapika/example&#39;, 4 phase entries, recorded at head 0123abc; foreign: 0
 - Needs: your merge
 - Driving: kurapika · lane plugin
 - Head: 0123abc0123abc0123abc0123abc0123abc0123a
@@ -103,6 +104,7 @@ One row per issue and pull request in scope. Open a row for its gate, its verdic
 - Checks: 5/6 green · 1 red · 0 pending
 - Threads: 1/1 unresolved
 - Linked: 
+- Ledger: could-not-read: zheref/hatsu#251 carries no ledger comment for effort &#39;opus/kurapika/example-two&#39; by zheref.
 - Needs: a trim
 - Driving: kurapika · lane plugin
 - Head: 4567def4567def4567def4567def4567def4567d

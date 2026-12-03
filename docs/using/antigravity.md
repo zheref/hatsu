@@ -103,8 +103,13 @@ Argon is not routed; do not select it.
 
 **Models.** A persona's `model:` is documented to accept only `inherit`, `flash` or `pro` on this surface. That is a
 host constraint and not Gemini 3.1 Pro, which is retired from the matrix. `models.antigravity` maps `economy` to `flash`,
-and its deep and fast slugs are written into the personas as they stand ([ROSTER](../ROSTER.md#hr-408) HR-408: untested on the host). Which model `hatsu:direct` recommends for a job, and
+and its deep and fast slugs are written into the personas as they stand ([ROSTER](../ROSTER.md#hr-421) HR-421: untested on the host). Which model `hatsu:direct` recommends for a job, and
 when this surface is the recommended one, is [`../DIRECT-MATRIX.md`](../DIRECT-MATRIX.md).
+
+**Porting between sibling repositories.** `/kamui` specs one issue or shipped PR for the whole product
+family, `/hiraishin` ports one merged PR to one sibling, and `/kido` records the port rulings both of
+them ask for. They are described in [the hub's *Porting work between sibling
+repositories*](README.md#porting-work-between-sibling-repositories); run each with `--dry-run` first.
 
 ## 4 · Maintenance
 

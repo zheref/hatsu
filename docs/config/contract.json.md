@@ -135,6 +135,7 @@ Every key of `project.lanes` in Hatsu's own file is named here, with the scripts
 | `product-term-guard` | test: `scripts/product_term_check_fixture.sh` |
 | `dependency-audit-guard` | test: `scripts/dependency_audit_resolve_fixture.mts` |
 | `spec-family-guard` | test: `scripts/spec_family_fixture_check.sh` |
+| `spec-family-agree-guard` | test: `scripts/spec_family_agree_fixture.test.mts` |
 | `schedule-printer` | test: `scripts/schedule_install_fixture.mts` |
 | `release-lag-guard` | test: `scripts/release_lag_check_fixture.mts` |
 | `consumer-trailer-guard` | test: `scripts/tenkai_trailer_guard_fixture.test.mts` |
@@ -145,6 +146,7 @@ Every key of `project.lanes` in Hatsu's own file is named here, with the scripts
 | `ledger-findings-guard` | test: `scripts/ledger_findings_prepare_fixture.mts` |
 | `resume-proof` | test: `scripts/resume_proof.mts` |
 | `skill-shape-guard` | test: `scripts/skill_shape_check_fixture.mts` |
+| `amaterasu-preview-guard` | test: `scripts/amaterasu_preview_fixture.test.mts`, `scripts/amaterasu_preview_coverage.test.mts` |
 
 ### `project.verbs`
 

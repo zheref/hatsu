@@ -60,12 +60,17 @@ read_resolve() {
 }
 read_port() { "$port_guard" diagnose --repo "$1" --domain port >"$work/out" 2>&1; }
 read_families() {
-  # HR-16: a member's families[] must equal the spec repository's copy (else missing-configuration).
-  node -e '
-    const fs = require("fs");
-    const [a, b] = process.argv.slice(1).map((p) => JSON.stringify(JSON.parse(fs.readFileSync(p, "utf8")).families));
-    process.exit(a !== undefined && a === b ? 0 : 1);
-  ' "$1/nen/repos.json" "$2/nen/repos.json" >"$work/out" 2>&1
+  # HR-16: a member's families[] must equal the spec repository's copy (else missing-configuration),
+  # through the script dowsing-chain § 1 runs (scripts/spec_family_agree.mts, zheref/hatsu#446 AC-2).
+  node "$root/scripts/spec_family_agree.mts" --spec "$1/nen/repos.json" --member "FI=$2/nen/repos.json" >"$work/out" 2>&1
+}
+# The refusal names the member and the difference: exit 1, the member's label, the differing path and
+# both values. Exit 2 (a wiring fault) is not a refusal.
+read_families_refusal() {
+  node "$root/scripts/spec_family_agree.mts" --spec "$1/nen/repos.json" --member "FI=$2/nen/repos.json" >"$work/out" 2>&1
+  [ $? -eq 1 ] &&
+    grep -q '^refused  FI: families\[\] differs from the spec repository'"'"'s in 1 place(s)$' "$work/out" &&
+    grep -qF 'families[0].members[0].platform: spec "ios" · member "watch"' "$work/out"
 }
 read_check() {
   "$nen" spec check --repo "$1" --folder specs/001-fixture-capability >"$work/out" 2>&1 || return 1
@@ -145,6 +150,30 @@ mkdir -p "$work/red-member/nen" && node -e '
   d.families[0].members[0].platform = "watch"; fs.writeFileSync(to, JSON.stringify(d, null, 2));
 ' "$fixtures/member/nen/repos.json" "$work/red-member/nen/repos.json"
 red $? "a member copy whose families[] differs is caught" read_families "$work/green" "$work/red-member"
+if read_families_refusal "$work/green" "$work/red-member"; then pass "the refusal names the member (FI) and the difference (members[0].platform, both values)"
+else fail "the refusal does not name the member and the difference"; show; fi
+# Key order is not a difference; a member with no families[] is one (refused, not a wiring fault); a
+# spec repository copy with no families[] is a wiring fault (exit 2), never a refusal or a pass.
+node -e '
+  const fs = require("fs"); const [from, to] = process.argv.slice(1); const d = JSON.parse(fs.readFileSync(from, "utf8"));
+  d.families = d.families.map((f) => Object.fromEntries(Object.entries(f).reverse())); fs.writeFileSync(to, JSON.stringify(d, null, 2));
+' "$fixtures/member/nen/repos.json" "$work/red-member/nen/reordered.json"
+if node "$root/scripts/spec_family_agree.mts" --spec "$work/green/nen/repos.json" --member "FI=$work/red-member/nen/reordered.json" >"$work/out" 2>&1; then
+  pass "a member copy whose keys are reordered still agrees"
+else fail "key order read as a difference"; show; fi
+node -e '
+  const fs = require("fs"); const [from, to] = process.argv.slice(1); const d = JSON.parse(fs.readFileSync(from, "utf8"));
+  delete d.families; fs.writeFileSync(to, JSON.stringify(d, null, 2));
+' "$fixtures/member/nen/repos.json" "$work/red-member/nen/undeclared.json"
+node "$root/scripts/spec_family_agree.mts" --spec "$work/green/nen/repos.json" --member "FI=$work/red-member/nen/undeclared.json" >"$work/out" 2>&1
+code=$?
+if [ "$code" -eq 1 ] && grep -qF 'families: spec [' "$work/out" && grep -qF '· member (absent)' "$work/out"; then
+  pass "red path caught: a member with no families[] is refused, the absence named"
+else fail "red path not caught: a member with no families[] read exit $code"; show; fi
+node "$root/scripts/spec_family_agree.mts" --spec "$work/red-member/nen/undeclared.json" --member "FI=$fixtures/member/nen/repos.json" >"$work/out" 2>&1
+code=$?
+if [ "$code" -eq 2 ]; then pass "red path caught: a spec repository copy with no families[] is a wiring fault (exit 2)"
+else fail "red path not caught: a spec copy with no families[] read exit $code"; show; fi
 mkdir -p "$work/red-check/specs" && cp -R "$fixtures/specs/." "$work/red-check/specs/" && node -e '
   const fs = require("fs"); const p = process.argv[1];
   fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/\[NEEDS RULING\]/, ""));
