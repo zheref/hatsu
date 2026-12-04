@@ -11,9 +11,6 @@ description: Deliver a repository's surface-matched backlog through futon then g
 **Nature: Manipulator** while the queue, the delegates and the PRs are driven; the mode
 [`build`](../build/SKILL.md) § 2 confirms per issue inside each delegate; **Emitter** at the cut.
 
-> **Name a repository; I give it back with every issue this surface's model can build merged or
-> standing at your merge prompt, a merge plan, then the tag — and one question about publishing.**
-
 Kazaana is **one [`futon`](../futon/SKILL.md) run** — `/futon <repo>@model/<line> then getsuga` —
 plus the **six differences** this file owns (the maintainer's ruling of 2026-10-13,
 [`ROSTER.md`](../../../../docs/ROSTER.md) § *Rulings of 2026-10-13*): the selector read from the surface
@@ -86,7 +83,7 @@ Futon §§ 3–6 hold. This file adds:
 effort** by the surface's native tool, `--idle` alike — [`WORKFLOW.md`](../../../../docs/WORKFLOW.md) § *Where worktrees live* and its surface adapter — titled `kazaana · kurapika · <alias>`, bound to
 `<core>/.nen/worktrees/<surface>/<name>`, handed the path, issue, stack base and aka § 0's five-fact push record (HR-20, HA#529), and WORKFLOW § *Delegate briefs*' wait block and § *The host block a delegate brief carries* verbatim, with one `Heavy turn:` line. **Its model is `direct`'s primary pick** — `.nen/direct/<effort>.json`,
 else `nen direct resolve … --record` again — spelled through `models.<surface>.<tier>` and passed as the
-raise's model; pass the dial where exposed (Claude Code Agent-tool has none). The delegate records `--dial` on phase/usage calls
+raise's model; pass the dial where exposed (Claude Code Agent-tool has none). The delegate records `author` and `publish` as `nen phase` rows (build § 4), `--dial` on phase/usage calls
 and title/id at its first phase when exposed; shibari reads its ledgers. The primary
 is never frontier. **The delegate runs
 `ren` then `aka`** — on a canon repository (`nen repo classify` → `role: canon`)
@@ -101,7 +98,7 @@ Kazaana's own clause (attended; `--idle` opens no per-effort PR, WORKFLOW § *Ba
 opened against it; efforts sharing a path form one stack (rule 1), cut in order from the
 previous effort's published branch (rule 2), so a stacked delegate starts once that `aka` has run. The
 plan — what stacks, in what order, what stands alone — is stated at § 2's queue and is § 4's merge plan;
-a slot frees per rule 4.
+a slot frees per rule 4. Futon § 6's adapter passes `--prompt-gate`; nen verifies en's receipt before releasing slots.
 
 ## 4. The register, and the merge plan
 

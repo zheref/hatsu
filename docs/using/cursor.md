@@ -97,14 +97,14 @@ contract pin in the Build's disk state with this committed `.cursor/environment.
 
 ```json
 {
-  "install": "set -eu; d=\"$(mktemp -d)\"; trap 'rm -rf \"$d\"' EXIT; printf '%s\\n' 'abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70' | grep -Eq '^[0-9a-f]{64}$'; printf '%s\\n' '91e8bc2b32fa589ba1bb01966a8b2f6c19e9e0a4f0ddbfd3446fc8e04c73da86' | grep -Eq '^[0-9a-f]{64}$'; curl -fsSL https://raw.githubusercontent.com/zheref/nen/v0.30.0/bootstrap/nen.sh -o \"$d/nen-bootstrap.sh\"; printf '%s  %s\\n' \"abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70\" \"$d/nen-bootstrap.sh\" | sha256sum -c -; nen_path=\"$(bash \"$d/nen-bootstrap.sh\" --ref v0.30.0 --source zheref/nen)\"; test -x \"$nen_path\"; printf '%s  %s\\n' \"91e8bc2b32fa589ba1bb01966a8b2f6c19e9e0a4f0ddbfd3446fc8e04c73da86\" \"$nen_path\" | sha256sum -c -; mkdir -p \"$HOME/.local/bin\"; if [ -e \"$HOME/.local/bin/nen\" ] && [ ! -L \"$HOME/.local/bin/nen\" ]; then echo 'refusing to replace non-link $HOME/.local/bin/nen' >&2; exit 1; fi; ln -sfn \"$nen_path\" \"$HOME/.local/bin/nen\"; \"$HOME/.local/bin/nen\" --version"
+  "install": "set -eu; d=\"$(mktemp -d)\"; trap 'rm -rf \"$d\"' EXIT; printf '%s\\n' 'abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70' | grep -Eq '^[0-9a-f]{64}$'; printf '%s\\n' '242cf2d0c1dd49844fbccfde4769151b361341de6a8143f5952c6e1217da8d46' | grep -Eq '^[0-9a-f]{64}$'; curl -fsSL https://raw.githubusercontent.com/zheref/nen/v0.31.0/bootstrap/nen.sh -o \"$d/nen-bootstrap.sh\"; printf '%s  %s\\n' \"abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70\" \"$d/nen-bootstrap.sh\" | sha256sum -c -; nen_path=\"$(bash \"$d/nen-bootstrap.sh\" --ref v0.31.0 --source zheref/nen)\"; test -x \"$nen_path\"; printf '%s  %s\\n' \"242cf2d0c1dd49844fbccfde4769151b361341de6a8143f5952c6e1217da8d46\" \"$nen_path\" | sha256sum -c -; mkdir -p \"$HOME/.local/bin\"; if [ -e \"$HOME/.local/bin/nen\" ] && [ ! -L \"$HOME/.local/bin/nen\" ]; then echo 'refusing to replace non-link $HOME/.local/bin/nen' >&2; exit 1; fi; ln -sfn \"$nen_path\" \"$HOME/.local/bin/nen\"; \"$HOME/.local/bin/nen\" --version"
 }
 ```
 
-Those literals are the current `nen/contract.json` values: `zheref/nen@v0.30.0`. Keep the ref, `bootstrap.scriptSha256` and `bootstrap.sha256["linux-x64"]` together
+Those literals are the current `nen/contract.json` values: `zheref/nen@v0.31.0`. Keep the ref, `bootstrap.scriptSha256` and `bootstrap.sha256["linux-x64"]` together
 when the contract repins. The Build verifies the downloaded script against the independently reviewed
 contract digest before Bash runs, then verifies the binary against the contract before linking or executing it. On Cursor's Linux host, the bootstrap caches the verified binary at
-`${XDG_CACHE_HOME:-$HOME/.cache}/nen/zheref_nen/v0.30.0/nen-linux-x64`; the stable link is
+`${XDG_CACHE_HOME:-$HOME/.cache}/nen/zheref_nen/v0.31.0/nen-linux-x64`; the stable link is
 `$HOME/.local/bin/nen`. The bootstrap fetches `SHA256SUMS` before the binary, verifies the manifest's
 digest, deletes rejected bytes, and prints a path only after verification. The command is idempotent:
 an already-valid cache entry is rechecked and reused, while a real file at the link path is refused.
@@ -293,6 +293,11 @@ cd <repo> && cursor-agent -p --output-format text --model "$grok" -f "<prompt>"
    still document no switch. The IDE and `cursor-agent`
    have a documented *Attribution* toggle, but it is documented for `Made with Cursor` only: turn it off,
    and if a `Co-authored-by` still reads back, that path stops on the same read-back before any push.
+
+**Porting between sibling repositories.** `/kamui` specs one issue or shipped PR for the whole product
+family, `/hiraishin` ports one merged PR to one sibling, and `/kido` records the port rulings both of
+them ask for. They are described in [the hub's *Porting work between sibling
+repositories*](README.md#porting-work-between-sibling-repositories); run each with `--dry-run` first.
 
 ---
 

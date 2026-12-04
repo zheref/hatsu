@@ -18,7 +18,10 @@
 //   * a phase that ended non-zero is refused by name on resume, never begun a second time (one entry).
 // The futon run manifest (futon and kazaana, which composes it) is proved the same way: a re-`start`
 // with the same idle answers is `existing`, a re-`park` is `unchanged`, and the manifest's bytes do not
-// move. Instants are the only thing two runs cannot share, so they are the only thing elided. That case
+// move. A resumed session's spend is proved apart (HR-398): the session killed after its usage entry and
+// before the reporting phase's end records an entry of its own on resume, the first one unchanged, while
+// the phase projection still equals the uninterrupted run's — the usage ledger is never compared with an
+// uninterrupted run's, only the steps are. Instants are the only thing two runs cannot share, so they are the only thing elided. That case
 // reads the verb's `--json` ANSWER rather than its prose — `outcome` and `path` as fields — and how it
 // reads it is proved too, on a payload: every other key is ignored, and an answer missing a field is
 // refused by name with a bounded, path-free excerpt instead of read as a path that is then missing
@@ -26,8 +29,9 @@
 //
 // WHAT IT DOES NOT PROVE. The publishing steps (a PR, a comment, a label) need GitHub: they are proved
 // live in the docs/ab sections against a real pull request (`nen pr open` → `existing`, `nen pr ledger
-// post` → `unchanged`). A composite that writes no ledger of its own (getsuga, kamui, hiraishin) has
-// nothing here to resume from; its section records that as the finding it is.
+// post` → `unchanged`). getsuga keeps no ledger: its resume record is its GitHub state, the tag and the
+// release-proposal PR, read before any write (HR-400), so it has no row here and its docs/ab section
+// records what it reads.
 //
 // exit 0  every case converged · exit 1  a case diverged, each named · exit 2  wiring (no nen, a bad
 // flag, no writable temp root)
@@ -36,7 +40,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-type Entry = { phase: string; endedAt: string | null; exitCode: number | null; steps: unknown[]; resumedAt?: string[] };
+type Entry = { phase: string; endedAt: string | null; exitCode: number | null; steps: unknown[]; resumedAt?: string[]; note?: string | null };
 type Ledger = { phases: Entry[] };
 
 const args = process.argv.slice(2);
@@ -51,10 +55,17 @@ for (let i = 0; i < args.length; i++) {
 
 // The phase vocabulary each composite records, read from its own skill: ren § 2a (one entry per step of
 // § 2's table), build § 4 (its four phases; mukai runs inside build's `pr` phase and records none of its
-// own). A composite not listed here writes no phase ledger (the docs/ab sections say which).
-const COMPOSITES: Record<string, { source: string; phases: string[] }> = {
-  ren: { source: 'claude/skills/ren/SKILL.md § 2a', phases: ['breath', 'rasengan', 'kokusen', 'amaterasu', 'spiritual-message', 'jutaisho'] },
-  build: { source: 'claude/skills/build/SKILL.md § 4', phases: ['author', 'publish', 'pr', 'readiness'] },
+// own), kamui § 6 and hiraishin § 3 (one entry per top-level step, HR-400; kamui's §§ 2–4 run inside
+// hiraishin's `spec` and record none of their own). The effort is the key each skill names: the branch
+// for ren and build (WORKFLOW § The effort's ledgers), the run id for a port run, which has no branch
+// (docs/config/ports.md § The run record's pattern). A composite not listed here writes no phase ledger
+// (the docs/ab sections say which).
+const BRANCH = 'opus/kurapika/resume-proof';
+const COMPOSITES: Record<string, { source: string; effort: string; phases: string[] }> = {
+  ren: { source: 'claude/skills/ren/SKILL.md § 2a', effort: BRANCH, phases: ['breath', 'rasengan', 'kokusen', 'amaterasu', 'spiritual-message', 'jutaisho'] },
+  build: { source: 'claude/skills/build/SKILL.md § 4', effort: BRANCH, phases: ['author', 'publish', 'pr', 'readiness'] },
+  kamui: { source: 'claude/skills/kamui/SKILL.md § 6', effort: 'kamui-fi-is-7-20261123', phases: ['setup', 'spec', 'wait', 'siblings', 'start', 'ending'] },
+  hiraishin: { source: 'claude/skills/hiraishin/SKILL.md § 3', effort: 'hiraishin-fi-pr-42-20261123', phases: ['precondition', 'spec', 'brief', 'drift', 'issue', 'build'] },
 };
 
 function call(repo: string, argv: string[]): { status: number; out: string; stdout: string } {
@@ -121,8 +132,8 @@ function freshRepo(): string {
   if (init.status !== 0) { console.error('resume-proof: git init failed'); process.exit(2); }
   return repo;
 }
-// Hatsu keys the phase ledger by the branch (WORKFLOW § The effort's ledgers).
-const EFFORT = 'opus/kurapika/resume-proof';
+// The effort in play: each composite's own key (COMPOSITES above), set before its cases run.
+let EFFORT = BRANCH;
 function show(repo: string): Ledger {
   return JSON.parse(must(repo, ['phase', 'show', '--effort', EFFORT, '--repo', repo, '--json'])) as Ledger;
 }
@@ -131,33 +142,47 @@ function ledgerBytes(repo: string): string {
   try { return readFileSync(path, 'utf8'); } catch { return readFileSync(join(repo, '.nen/phases', `${encodeURIComponent(EFFORT)}.json`), 'utf8'); }
 }
 function project(ledger: Ledger): string {
-  return JSON.stringify(ledger.phases.map((e) => ({ phase: e.phase, ended: e.endedAt !== null, exit: e.exitCode, steps: e.steps })));
+  // A recorded step carries its own durationMs, a clock value: elided with the instants (HR-398).
+  const steps = (list: unknown[]): unknown[] => list.map((step) => {
+    if (step === null || typeof step !== 'object') return step;
+    const { durationMs: _clock, ...kept } = step as Record<string, unknown>;
+    return kept;
+  });
+  return JSON.stringify(ledger.phases.map((e) => ({ phase: e.phase, ended: e.endedAt !== null, exit: e.exitCode, steps: steps(e.steps ?? []) })));
 }
 const begin = (repo: string, phase: string, resume = false): string[] => ['phase', 'begin', '--effort', EFFORT, '--phase', phase, ...(resume ? ['--resume'] : []), '--surface', 'claude-code', '--dial', 'medium', '--repo', repo];
 const end = (repo: string, phase: string): string[] => ['phase', 'end', '--effort', EFFORT, '--phase', phase, '--exit', '0', '--repo', repo];
 
-// The resume rule, as a composite re-invoked with the same line applies it.
-function resume(repo: string, phases: string[]): string[] {
+// The resume rule, as a composite re-invoked with the same line applies it. `during` is what the
+// restarted session does inside a phase it runs (the usage case records its own entry there).
+// `aliases` names an older entry name a step may carry (ren § 2a: `launch`, `report`, `bell` for steps 4–6).
+function resume(repo: string, phases: string[], during?: (phase: string) => void, aliases: Record<string, string[]> = {}): string[] {
   const said: string[] = [];
   // Read once, as the composite does at its entry; what it then writes is its own.
   const recorded = (() => { try { return show(repo).phases; } catch { return []; } })();
   for (const phase of phases) {
-    const entries = recorded.filter((e) => e.phase === phase);
-    if (entries.some((e) => e.endedAt !== null && e.exitCode === 0)) { said.push(`skipped ${phase}`); continue; }
+    const entries = recorded.filter((e) => e.phase === phase || (aliases[phase] ?? []).includes(e.phase));
+    // Every line names the entry as recorded (ren § 2a), so a reader finds it in the ledger.
+    const done = entries.find((e) => e.endedAt !== null && e.exitCode === 0);
+    if (done !== undefined) { said.push(`skipped ${done.phase}`); continue; }
     const open = entries.some((e) => e.endedAt === null);
     // A phase that ended non-zero was a refused step: the resume neither re-begins it (a second entry) nor
     // passes it; it refuses by name and writes nothing, so the stop that step raised is answered first.
     const failed = entries.find((e) => e.endedAt !== null && e.exitCode !== 0);
-    if (!open && failed !== undefined) { said.push(`refused ${phase}: ended at exit ${failed.exitCode}`); return said; }
-    must(repo, begin(repo, phase, open));
-    said.push(open ? `resumed ${phase}` : `began ${phase}`);
-    must(repo, end(repo, phase));
+    if (!open && failed !== undefined) { said.push(`refused ${failed.phase}: ended at exit ${failed.exitCode}`); return said; }
+    // An open entry is continued under the name it was begun with, never re-begun under the new one.
+    const name = open ? (entries.find((e) => e.endedAt === null) as Entry).phase : phase;
+    must(repo, begin(repo, name, open));
+    said.push(open ? `resumed ${name}` : `began ${phase}`);
+    during?.(phase);   // the step, whatever name its entry was begun under
+    must(repo, end(repo, name));
   }
   return said;
 }
 
 const results: Array<{ composite: string; case: string; verdict: 'converged' | 'diverged'; detail: string }> = [];
-for (const [name, { phases }] of Object.entries(COMPOSITES)) {
+for (const [name, { effort, phases }] of Object.entries(COMPOSITES)) {
+  EFFORT = effort;
   const clean = freshRepo();
   for (const phase of phases) { must(clean, begin(clean, phase)); must(clean, end(clean, phase)); }
   const reference = project(show(clean));
@@ -195,7 +220,8 @@ for (const [name, { phases }] of Object.entries(COMPOSITES)) {
 }
 
 // A phase that ended non-zero: the resume refuses by name and the ledger does not move (one entry).
-for (const [name, { phases }] of Object.entries(COMPOSITES)) {
+for (const [name, { effort, phases }] of Object.entries(COMPOSITES)) {
+  EFFORT = effort;
   for (let k = 0; k < phases.length; k++) {
     const repo = freshRepo();
     let ok = true; let detail = '';
@@ -215,8 +241,136 @@ for (const [name, { phases }] of Object.entries(COMPOSITES)) {
   }
 }
 
+// A resumed session's spend is an entry of its own (HR-398). ren records usage at its reporting step
+// (§ 2a, step 5); the uninterrupted run leaves one entry. The interrupted run dies after that entry and
+// before the step's end; the restarted session resumes the open step and records its own entry, marked
+// `--note "resumed session"`. The first entry must be unchanged, the second the restarted session's, and
+// the phase projection equal to the uninterrupted run's: the steps are compared, the spend is not.
+type UsageEntry = { note: string | null; source: string | null };
+type UsageLedger = { entries: UsageEntry[] };
+{
+  EFFORT = COMPOSITES.ren!.effort;
+  const phases = COMPOSITES.ren!.phases;
+  const reporting = 'spiritual-message';
+  const usage = (repo: string, resumed: boolean): string[] => ['usage', 'record', '--effort', EFFORT, '--surface', 'claude-code', '--dial', 'medium', '--input', resumed ? '50' : '100', '--output', resumed ? '5' : '10', '--source', 'resume-proof: the reporting step', ...(resumed ? ['--note', 'resumed session'] : []), '--repo', repo];
+  const ledger = (repo: string): UsageLedger => JSON.parse(must(repo, ['usage', 'show', '--effort', EFFORT, '--repo', repo, '--json'])) as UsageLedger;
+  let ok = true; let detail = '';
+  const clean = freshRepo();
+  const repo = freshRepo();
+  try {
+    for (const phase of phases) { must(clean, begin(clean, phase)); if (phase === reporting) must(clean, usage(clean, false)); must(clean, end(clean, phase)); }
+    const reference = project(show(clean));
+    const uninterrupted = ledger(clean).entries;
+    for (const phase of phases.slice(0, phases.indexOf(reporting))) { must(repo, begin(repo, phase)); must(repo, end(repo, phase)); }
+    must(repo, begin(repo, reporting));
+    must(repo, usage(repo, false));
+    const first = JSON.stringify(ledger(repo).entries[0]);
+    // ← the session dies here, after its usage entry and before the step's end; the same line again.
+    const said = resume(repo, phases, (phase) => { if (phase === reporting) must(repo, usage(repo, true)); });
+    const entries = ledger(repo).entries;
+    const checks: Array<[string, boolean]> = [
+      ['the uninterrupted run left one entry', uninterrupted.length === 1],
+      [`${reporting} was resumed`, said.includes(`resumed ${reporting}`)],
+      ['the resumed run left two entries', entries.length === 2],
+      ['the first entry unchanged', JSON.stringify(entries[0]) === first],
+      ['the second marked resumed session', entries[1]?.note === 'resumed session' && entries[0]?.note === null],
+      ['the phase projection equals the uninterrupted run', project(show(repo)) === reference],
+    ];
+    const failed = checks.find((check) => !check[1]);
+    ok = failed === undefined;
+    detail = failed ? `${failed[0]} is FALSE (${entries.length} entries; ${said.join('; ')})` : 'uninterrupted 1 entry; resumed 2, the first unchanged, the second marked; projection equal';
+  } catch (error) { ok = false; detail = (error as Error).message; }
+  results.push({ composite: 'ren', case: 'a resumed session\'s own usage', verdict: ok ? 'converged' : 'diverged', detail });
+  rmSync(clean, { recursive: true, force: true });
+  rmSync(repo, { recursive: true, force: true });
+}
+
+// hiraishin's no-spec route (*spec step: none configured*): docs/config/ports.md § The phase ledger
+// writes `spec` all the same, begun with a note and ended at exit 0, so the run keeps its six entries and
+// a re-invocation skips it like any finished phase (HR-400).
+{
+  EFFORT = COMPOSITES.hiraishin!.effort;
+  const phases = COMPOSITES.hiraishin!.phases;
+  const repo = freshRepo();
+  let ok = true; let detail = '';
+  try {
+    for (const phase of phases) {
+      must(repo, [...begin(repo, phase), ...(phase === 'spec' ? ['--note', 'no spec repository'] : [])]);
+      must(repo, end(repo, phase));
+    }
+    const ledger = show(repo).phases;
+    const spec = ledger.find((e) => e.phase === 'spec');
+    const before = ledgerBytes(repo);
+    const said = resume(repo, phases);
+    const checks: Array<[string, boolean]> = [
+      ['six entries', ledger.length === phases.length],
+      ['spec ended at exit 0', spec?.endedAt !== null && spec?.exitCode === 0],
+      ['spec carries its note', spec?.note === 'no spec repository'],
+      ['a re-invocation skips all six, bytes unchanged', said.every((x) => x.startsWith('skipped')) && said.length === phases.length && ledgerBytes(repo) === before],
+    ];
+    const failed = checks.find((check) => !check[1]);
+    ok = failed === undefined;
+    detail = failed ? `${failed[0]} is FALSE` : 'six entries, spec noted and ended at exit 0, re-invocation 6 skipped';
+  } catch (error) { ok = false; detail = (error as Error).message; }
+  results.push({ composite: 'hiraishin', case: 'the no-spec route', verdict: ok ? 'converged' : 'diverged', detail });
+  rmSync(repo, { recursive: true, force: true });
+}
+
+// A ren ledger written before § 2a pinned the step names (zheref/hatsu#444, the live run of 2026-11-25):
+// steps 4–6 named by their table labels. The resume reads each label as its row's step: `launch` ended is
+// skipped, `report` open is continued under its own name, `jutaisho` begun; no step gets a second entry.
+// Without the alias reading the same ledger gains a second launch entry, the defect the rule closes.
+{
+  EFFORT = COMPOSITES.ren!.effort;
+  const phases = COMPOSITES.ren!.phases;
+  const aliases = { amaterasu: ['launch'], 'spiritual-message': ['report'], jutaisho: ['bell'] };
+  const written = ['breath', 'rasengan', 'kokusen', 'launch'];
+  const seed = (repo: string): void => {
+    for (const phase of written) { must(repo, begin(repo, phase)); must(repo, end(repo, phase)); }
+    must(repo, begin(repo, 'report'));
+  };
+  let ok = true; let detail = '';
+  const repo = freshRepo();
+  const bare = freshRepo();
+  const failedRepo = freshRepo();
+  try {
+    seed(repo);
+    const inside: string[] = [];
+    const said = resume(repo, phases, (phase) => { inside.push(phase); }, aliases);
+    const ledger = show(repo);
+    const names = ledger.phases.map((e) => e.phase);
+    const report = ledger.phases.find((e) => e.phase === 'report');
+    seed(bare);
+    resume(bare, phases);
+    const bareLaunch = show(bare).phases.filter((e) => e.phase === 'launch' || e.phase === 'amaterasu').length;
+    // The refuse branch through a label: `launch` ended at exit 1 is refused by its recorded name, nothing written.
+    for (const phase of ['breath', 'rasengan', 'kokusen']) { must(failedRepo, begin(failedRepo, phase)); must(failedRepo, end(failedRepo, phase)); }
+    must(failedRepo, begin(failedRepo, 'launch'));
+    must(failedRepo, ['phase', 'end', '--effort', EFFORT, '--phase', 'launch', '--exit', '1', '--repo', failedRepo]);
+    const failedBefore = ledgerBytes(failedRepo);
+    const refusedSaid = resume(failedRepo, phases, undefined, aliases);
+    const checks: Array<[string, boolean]> = [
+      ['six entries, named as written', JSON.stringify(names) === JSON.stringify([...written, 'report', 'jutaisho'])],
+      ['every entry ended at exit 0', ledger.phases.every((e) => e.endedAt !== null && e.exitCode === 0)],
+      ['report continued once', (report?.resumedAt?.length ?? 0) === 1],
+      ['the work inside a step sees the step, not the label', JSON.stringify(inside) === JSON.stringify(['spiritual-message', 'jutaisho'])],
+      ['the resume said it, naming each entry as recorded', JSON.stringify(said) === JSON.stringify(['skipped breath', 'skipped rasengan', 'skipped kokusen', 'skipped launch', 'resumed report', 'began jutaisho'])],
+      ['the bare-name read doubles the launch step', bareLaunch === 2],
+      ['a label ended non-zero is refused by name, ledger unchanged', refusedSaid[refusedSaid.length - 1] === 'refused launch: ended at exit 1' && ledgerBytes(failedRepo) === failedBefore],
+    ];
+    const failed = checks.find((check) => !check[1]);
+    ok = failed === undefined;
+    detail = failed ? `${failed[0]} is FALSE (${said.join('; ')})` : '4 skipped, report resumed under its own name, a failed launch refused by name; by bare name the launch step gets 2 entries';
+  } catch (error) { ok = false; detail = (error as Error).message; }
+  results.push({ composite: 'ren', case: 'a ledger naming steps 4-6 by label', verdict: ok ? 'converged' : 'diverged', detail });
+  rmSync(repo, { recursive: true, force: true });
+  rmSync(bare, { recursive: true, force: true });
+  rmSync(failedRepo, { recursive: true, force: true });
+}
+
 // begin --resume while another phase is open: refused, exit 2.
 {
+  EFFORT = BRANCH;
   const repo = freshRepo();
   must(repo, begin(repo, 'author'));
   const refused = call(repo, begin(repo, 'publish', true));

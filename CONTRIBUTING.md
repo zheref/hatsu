@@ -32,7 +32,7 @@ surface is `.claude-plugin/**`, `.codex-plugin/**`, `claude/**`, `nen/**`, `cont
 `.mcp.json`, the shipped docs (`docs/ROSTER.md`, `docs/delegation-grammar-DRAFT.md`, `docs/WORKFLOW.md`,
 `docs/DISCOVERY.md`, `docs/LAUNCH-MIGRATION.md`, `docs/AGENT-ATTRIBUTION.md`, `docs/STANDALONE-ENTRY.md`,
 `docs/GATE-CONFIGURATION.md`, `docs/PROCESS.md`, `docs/SURFACES.md`, `docs/using/README.md`, `docs/using/mirrors.md`,
-`docs/PUBLIC-REDACTION.md`) and every
+`docs/PUBLIC-REDACTION.md`, `docs/personas/**`) and every
 runtime script an installed copy executes (`scripts/surface_bootstrap.sh`, `scripts/surface_marker.sh`, `scripts/nen_global.sh`,
 `scripts/branch_authorship_check.sh`, `scripts/hatsu_plugin_update.sh`,
 `scripts/hatsu_root.sh`, `scripts/surface_mirror_check.sh`, `scripts/permissions_pack.sh`, `scripts/dist_tag.sh`,
@@ -56,7 +56,7 @@ runtime script an installed copy executes (`scripts/surface_bootstrap.sh`, `scri
 `scripts/tenkai_adopt_legacy.sh`, `scripts/tenkai_fixes.ts`, `scripts/tenkai_trailer_guard.mts`, `scripts/consumer_trailer_ci.mts`,
 `scripts/pr_sections_history.ts`, `scripts/config_values_refresh.ts`,
 `scripts/idle_permissions_check.mts`, `scripts/ledger_findings_prepare.mts`,
-`scripts/amaterasu_preview.mts`)
+`scripts/amaterasu_preview.mts`, `scripts/en_push_guard.mts`, `scripts/cleanup_plan_guard.mts`)
 — the one list is `PLUGIN_SURFACE_GLOBS` in the
 script, from which the refusal message is generated; this paragraph is a copy of it — everything an
 installed runtime reads, the generated Codex and Cursor mirrors included: the warm-up reads plugin resources
