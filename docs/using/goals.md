@@ -9,7 +9,7 @@ sections *`nen goal freeze`* and *`nen goal check`*). Where this page and that r
 reference is right.
 
 > **Availability.** The verbs are on nen's `main` through zheref/nen#666. The latest nen release at the
-> time of writing, `v0.31.0` (2026-12-04), predates it: its `nen goal --help` answers `unknown command
+> time of writing (2026-12-04), `v0.31.0`, predates it: its `nen goal --help` answers `unknown command
 > 'goal'`. Run `nen goal --help` first; a nen that prints the usage has the verbs, one that does not
 > needs the release that carries zheref/nen#666. Hatsu enables no goal hook on any surface (the ruling
 > on HA#551 is recipe only), so everything below is something you install in your own repository.
@@ -62,8 +62,9 @@ nen goal freeze \
 ```
 
 The snapshot records the definition's hash, the session id, the capture time and each item's state.
-Freeze exits `0` when it captured and `2` when it could not (a search past 1000 results, an incomplete
-page, a missing item); a partial scope is never written.
+Freeze exits `0` when it captured and `2` when it could not (a malformed definition, an existing output
+file, a search past 1000 results, an incomplete page or a count that changed during pagination, a missing
+item); a partial scope is never written.
 
 ## 3 · Make it checkable
 
@@ -112,8 +113,9 @@ Numbers are unique positive integers. An explicitly empty fixed list is met.
 { "kind": "prs-closed", "numbers": [610] }
 ```
 
-**`prs-merged`**: a PR must have landed. A Hatsu session never merges `main`, so a goal over a merge
-names a state you reach in GitHub yourself; use `prs-closed` where the session itself must finish the work.
+**`prs-merged`**: a PR must have landed. A delivery session does not merge its own PR, so a hook-gated
+`prs-merged` goal over one waits on the maintainer and ends through the unchanged-evidence guard (§ 5).
+`prs-closed` is also met by closing a PR without merging it, so it names a different goal.
 
 ```json
 { "kind": "prs-merged", "numbers": [612] }
@@ -126,8 +128,8 @@ integer; the query is GitHub issue-search syntax for the target repository only.
 { "kind": "query-count", "query": "is:issue is:open label:p1", "op": "==", "value": 0 }
 ```
 
-A query may not carry `repo:`, `org:`, `user:` or `OR`; the check refuses them rather than count a
-different repository or a second search.
+A query may not carry `repo:`, `org:`, `user:` or `OR` (in any case, so a bare word `or` is refused too);
+the check refuses them rather than count a different repository or a second search.
 
 **A frozen `query-count` is stricter than its threshold.** Live, `op` and `value` decide. Frozen, the
 check requires **every item the query returned at freeze time** to be closed, whatever `value` says, so
@@ -145,7 +147,7 @@ reader acts on.
 | Verdict | CLI exit | Meaning | What the reader sees |
 |---|---|---|---|
 | `met` | `0` | every condition holds | the object, with empty `unmet` lists |
-| `not-met` | `1` | at least one condition does not hold | the object, `unmet` naming each open item |
+| `not-met` | `1` | at least one condition does not hold | the object, each failing condition's `unmet` names the items holding it open: open items, PRs not merged for `prs-merged`, and for a live `query-count` every item the query returned |
 | `error` | `2` | the check could not evaluate: a malformed definition, a changed definition, a missing snapshot, a session mismatch, an unreadable or partial tracker result | an object with `contract`, `verdict` `error`, `readAt` and `error` (the reason); there is no `scope` or `conditions` |
 
 `error` is never `met`. A check that could not read the tracker says so; it does not pass.
@@ -166,9 +168,12 @@ Hatsu enable none, and `hooks/hooks.json` in this plugin is unchanged. Hatsu's o
 where it is, beside yours.
 
 For a **frozen** goal, a session-start step reads the host's session id, runs `nen goal freeze` once
-with that id and a session-specific output file, and the `Stop` command passes the same file with
-`--frozen <file> --session-id <id>`. Hook checks always verify the session identity; a definition that
-changed since the freeze, or a snapshot from another session, is an `error`. For a **live or fixed**
+with that id and a session-specific output file. The `Stop` command is then a small wrapper that reads
+the session id from the hook's stdin, derives the same session-specific file, and runs
+`nen goal check --spec <spec> --frozen <file> --hook <mode>` with that stdin. In hook mode the adapter
+takes the session from stdin (`session_id`, or `conversation_id` on Cursor), not from `--session-id`;
+a snapshot from another session, or a definition that changed since the freeze, is an `error`. A static
+command string cannot name a per-session file, which is why the wrapper exists. For a **live or fixed**
 goal, the `Stop` command needs only `--spec`.
 
 ### Claude Code
@@ -193,7 +198,9 @@ A not-met goal returns `decision: block` with the reason, and Claude Code contin
 
 ### Codex
 
-Add the same shape to `.codex/hooks.json` with `--hook codex`:
+Add the same shape to `.codex/hooks.json` with `--hook codex` (the nesting is the one Hatsu's own
+generated Codex hooks file uses; the nen reference gives the file name and the protocol only, so the
+shape is unverified on a live host):
 
 ```json
 {
@@ -208,7 +215,7 @@ Add the same shape to `.codex/hooks.json` with `--hook codex`:
 ```
 
 Review and trust the new command once in `/hooks`; Codex never trusts a hook by itself, and an untrusted
-project skips every `.codex/` layer ([Codex](codex.md) § 6). Reference:
+project skips every `.codex/` layer ([Codex](codex.md) § 3). Reference:
 [Codex hooks](https://learn.chatgpt.com/docs/hooks).
 
 ### Cursor
@@ -251,7 +258,7 @@ A hook-driven goal ends in one of four ways, and each leaves something to read.
 | **the goal is met** | the verdict is `met`; the adapter returns `{}` | the session stops; the evidence file holds the final record |
 | **no progress** | the same evidence on consecutive checks | on the third consecutive check with unchanged evidence (`--unchanged-limit <n>` changes the limit) the adapter allows the stop and says so: `Goal remains not met. Stopping after 3 unchanged checks.` plus the unmet items. Claude Code and Codex receive it as `systemMessage`; Cursor receives it on stderr |
 | **the check errors** | the verdict is `error` | the session stops with a visible *could not evaluate* message and the reason; the goal is never reported met |
-| **the surface's own cap** | the host stops continuing | the host's hook reference sets its own limit on consecutive continuations; read it in the links above. The unchanged-evidence guard is nen's, the cap is the host's, and whichever comes first ends the loop |
+| **the surface's own cap** | the host stops continuing | a host may cap consecutive continuations on its own (Cursor documents `loop_limit`; Claude Code and Codex are unverified here); read the host's hook reference in the links above. Whichever limit comes first ends the loop |
 
 A goal that cannot be satisfied (an item that needs a human, a closed set that includes a PR no session
 may merge) ends through the second row: the agent works, the evidence does not change, and the third
@@ -268,20 +275,21 @@ unwritable state file is an evaluation error, so the session stops visibly inste
 A deterministic check judges what the tracker can say: items closed, PRs merged, a count. It cannot say
 whether the closed issues were solved well. Write the part a command can verify as the check and keep
 the rest as a model-judged condition: `/goal` on Claude Code can sit beside the `Stop` hook, and the
-hook gates only on the checkable part. The nen reference does not describe how a host combines the two, so run both on a throwaway goal first and read what your surface does.
+hook gates only on the checkable part. The nen reference does not describe how a host combines the two,
+so run both on a throwaway goal first and read what your surface does.
 
 ## Checklist
 
 - [ ] The goal names numbers, or a frozen query, and says when the scope is captured.
 - [ ] Each condition is one of `issues-closed`, `prs-closed`, `prs-merged`, `query-count`, with the item type its kind accepts.
 - [ ] `nen goal freeze` runs once per session with that session's id and a new output path.
-- [ ] The `Stop` hook passes `--hook <mode>` for its surface and `--frozen` plus `--session-id` for a frozen goal.
+- [ ] The `Stop` hook passes `--hook <mode>` for its surface and `--frozen <session-specific file>` (through a wrapper that reads the session id from stdin) for a frozen goal.
 - [ ] `nen goal --help` prints the usage on the nen you run.
 - [ ] You have read what the surface does at its own continuation cap.
 
 ## Sources
 
-- [nen `goal` reference at `da985d21`](https://github.com/zheref/nen/blob/da985d21089d8d89cda36b96103482c255237963/docs/USAGE.md): *`nen goal freeze`*, *`nen goal check`*; the condition kinds, verdicts, exits and adapter behaviour above are read from it, and from `src/goal/model.ts` at the same commit
+- [nen `goal` reference at `da985d21`](https://github.com/zheref/nen/blob/da985d21089d8d89cda36b96103482c255237963/docs/USAGE.md): *`nen goal freeze`*, *`nen goal check`*; the condition kinds, verdicts, exits and adapter behaviour above are read from it, and from `src/goal/model.ts` and `src/goal/command.ts` at the same commit
 - [`../../hooks/hooks.json`](../../hooks/hooks.json), the plugin's own `Stop` bell, which a goal hook sits beside
 - [The hub](README.md), [Claude Code](claude-code.md), [Codex](codex.md), [Cursor](cursor.md), [Antigravity](antigravity.md)
 - [Claude Code `/goal`](https://code.claude.com/docs/en/goal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stop) · [Codex hooks](https://learn.chatgpt.com/docs/hooks) · [Cursor hooks](https://cursor.com/docs/hooks#stop)

@@ -101,7 +101,10 @@ product family, `/hatsu:hiraishin` ports one merged PR to one sibling, and `/hat
 rulings both of them ask for. They are described in [the hub's *Porting work between sibling
 repositories*](README.md#porting-work-between-sibling-repositories); run each with `--dry-run` first.
 
-**Ending a session on a checkable goal.** `/goal` judges the conversation and runs no command. To stop an unattended loop only when the tracker says so, pair it with a `Stop` hook running `nen goal check --hook claude-code`; [`goals.md`](goals.md) has the fixed-scope rules, the worked examples and this surface's `.claude/settings.json` wiring.
+**Ending a session on a checkable goal.** `/goal` judges the conversation and runs no command. To stop an
+unattended loop only when the tracker says so, pair it with a `Stop` hook running `nen goal check --hook
+claude-code`; [`goals.md`](goals.md) has the fixed-scope rules, the worked examples and this surface's
+`.claude/settings.json` wiring.
 
 ## 4 · Maintenance
 
