@@ -94,7 +94,8 @@ before it touches anything: `state.branch`, `state.isTrunk`, `state.dirty`, `sta
 > rebase --show-current-patch` exiting `0` (a rebase stopped on a patch: a conflict, or an `edit`
 > stop), means a previous operation stopped here, and this run **reports that state and starts
 > nothing** — never a second operation on top of it, and never a re-run of `wc catch-up` from here,
-> which would commit a merge with git's default message and no re-proved build (§ 5). The probe's
+> which would commit the merge (git's default message on nen 0.31.0, `Merge origin/<base>` with the
+> `--trailer` on a nen carrying nn-445) with no re-proved build (§ 5). The probe's
 > other answers: `1` (a rebase paused with no current patch, at a `break` or a failed `exec`) is not
 > ao's, so the run **reports it with git's own `--continue` / `--abort` and stops here**, never relying
 > on catch-up to refuse it, which a host still on nen 0.18.0 or 0.18.1 does not (zheref/hatsu#182);
@@ -107,8 +108,21 @@ commit somebody else may already have fetched is the one git operation that cost
 work, and the local plane never does it.
 
 ```bash
-nen wc catch-up --repo <path> --base <base> [--strategy rebase|merge|auto] [--dry-run] [--json]
+nen wc catch-up --repo <path> --base <base> [--strategy rebase|merge|auto] --trailer "Hatsu-Agent: <responsible-persona>" [--dry-run] [--json]
 ```
+
+**`--trailer` names who made the merge (zheref/nen#445, #617), and whether to pass it is read off the
+binary, never guessed.** Read `nen wc --help` once per run: where its catch-up usage prints
+`[--trailer "Key: alias"]` (every nen after v0.31.0 that carries nn-445, the nen 1.0 floor included),
+pass it on **every** call that can merge — `auto` on a published branch, `--strategy merge`, a dry run
+of either, and the re-run after the harness switch in § 5 — because without it that nen exits `2`
+before anything is written. A rebase, a no-op and `--abort` need none, and passing it there is
+harmless. Where the usage line is absent — **nen 0.31.0, the current pin** — drop the flag: that
+binary refuses it as an unknown option at exit `2`. The form is `Key: alias`, a colon and one space
+(not `nen commit format`'s `Key=value`), and the key is the one the target repository's
+`commits.allowedAttributionTrailers` admits for this run: `Hatsu-Agent`, never `Akatsuki-Agent` (§ 5).
+The clean merge then reads `Merge origin/<base>`, a blank line and that trailer; on nen 0.31.0 it keeps
+git's own message and no trailer.
 
 **The verb fetches first, then decides, and the decision is made against what origin says now**,
 never against what this checkout last heard. `auto` (what ao passes) rebases when nothing of the
@@ -124,6 +138,8 @@ still reported with both SHAs**, never as "nothing to do". Every other exit, rea
 | `1`, **no** report | a fetch, status or HEAD read failed, a rebase or merge failed without a conflict, or a `--continue` failed | stop: quote nen's stderr sentence verbatim, say the tree is as git left it; never § 4 |
 | `2`, a rebase paused at a `break` or a failed `exec` (v0.18.2) | not ao's rebase | quote nen's sentence, which names `git rebase --continue` / `--abort`; never continue or abort it |
 | `2`, a rebase probe git did not answer (v0.18.2) | there may be no rebase at all | quote nen's sentence and stop, naming no git command |
+| `2`, *"--trailer <Key: alias> is required to attribute the catch-up merge"* (nn-445) | a merge with no attribution, refused before anything was written | re-run with the `--trailer` above; never switch a published branch to `--strategy rebase` to dodge it |
+| `2`, *"unknown option '--trailer'"* | a nen without nn-445 (0.31.0) was passed the flag | re-read `nen wc --help` and re-run without it |
 | `2`, anything else | a refusal before any mutation: a dirty tree, a `--base` git rejects, a `--strategy` that disagrees with the operation in progress, a git too old for `--end-of-options`, no repository root | quote it verbatim and stop |
 | any other exit | unexpected | stop and quote it |
 
@@ -275,7 +291,9 @@ layer that survives a forgotten flag.
 **Why ao shapes the message at all:** git's default is *"Merge remote-tracking branch 'origin/main'
 into <branch>"*, which is not Conventional Commits, and a repository whose own history uses
 `chore(merge): …` for a hand-made merge (nen's does) gets a stranger's commit in the middle of it
-otherwise. The trailer rule is `nen/workflow.json` → `commits`, exactly as anywhere else: one
+otherwise. This shapes only the merge ao resolved by hand; a clean merge is the verb's own (§ 3:
+`Merge origin/<base>` plus the `--trailer` on a nen carrying nn-445). Nothing in Hatsu matches either
+subject: the authorship check judges a merge by its trailer and its tree. The trailer rule is `nen/workflow.json` → `commits`, exactly as anywhere else: one
 `Hatsu-Agent`, no AI attribution trailer. **`Akatsuki-Agent` is the CI plane's key and ao never
 writes it** — policy admits both so one hook passes a commit from either plane, which is not
 permission ([`kokusen`](../kokusen/SKILL.md) § 5).
