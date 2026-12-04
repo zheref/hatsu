@@ -47,7 +47,10 @@ independently. A blocked source in one section does not hide verified answers in
    For handbook families read the pinned `handbooks/INDEX.md` following
    [bankai-handbooks](../bankai-handbooks/SKILL.md) §§ 1–2. Include applicable local
    extensions, workflow policy, decisions and skill hard limits. Keep separate authorities
-   labeled. Never substitute a default branch for a pin.
+   labeled. Never substitute a default branch for a pin. Before any local or remote read
+   by tag, compare its peeled commit with the registry's `pinnedSha` where declared.
+   Read that field directly even if `nen canon pin` returns a null commit. A moved tag
+   or unverifiable mapping blocks that source, its links and any absence claim.
 2. For HR and CON use the read-only resolver in a checkout verified at that revision:
    `nen ref resolve --citation 'HR-122' --root <source-checkout> --json` (replace the
    citation with the validated ID). Check the definition and surrounding text. For a
@@ -55,13 +58,16 @@ independently. A blocked source in one section does not hide verified answers in
    For other codes match the entire identifier at its declaration, including boundaries
    so HR-12 cannot select HR-122. Reject mere mentions, indexes and generated copies.
 3. For prose, separate the claims. Search each applicable source by concepts, synonyms,
-   headings and IDs, following references to definitions. Read scope, exceptions and
-   supersession history. Link the active replacement and identify the displaced text.
+   headings and IDs, following references to definitions.
+4. **For every result, including exact codes**, read scope, exceptions and supersession
+   history. Resolve each replacement until current. Link the original and its active
+   replacement, distinguishing displaced text from any surviving part. Stop at a cycle
+   or missing replacement and report the uncertainty without proposing a rule.
    Explain which claims hold and which do not. For the worktree example read WORKFLOW's
    *Select the effort checkout before any mutation*, including steps 2–3 and the explicit
    original-prompt waiver. Distinguish new authoring, resumed efforts and read-only observers.
    CON-27 alone does not require a new branch for every session.
-4. Lead with the declaration links (§ 4) and the answer. If competing interpretations remain,
+5. Lead with the declaration links (§ 4) and the answer. If competing interpretations remain,
    label the candidates and ask the smallest distinguishing question. Related or narrower
    coverage is a match. Only after checking every applicable source and finding **nothing
    related**, offer **Propose a rule**. Name the owning handbook and section, **Provisional
@@ -80,7 +86,11 @@ requirements, effects and hard limits of candidates. A catalog entry alone canno
 **Named skill.** Link the definition (§ 4). Give purpose and copyable host syntax first,
 then prerequisites, arguments, effects, stopping conditions and limits. Show **three**
 distinct examples with expected outcomes. Use the active host's documented spelling and
-grammar. For one fixed form vary the scenario, never add flags. If syntax cannot be verified,
+grammar. Select the prefix by active installation before rendering any example. Codex's
+native plugin uses `$hatsu:<name>` even when reading the shared Claude source. A legacy
+Codex placement uses `$<name>`, Claude Code uses `hatsu:<name>`, Cursor and Antigravity
+use `/<name>`. Replace the example prefixes below accordingly. For one fixed form vary
+the scenario, never add flags. If syntax cannot be verified,
 name the host limitation, give verified facts and omit unsupported examples. For example,
 the read-only watch skill accepts these inputs on this surface:
 
