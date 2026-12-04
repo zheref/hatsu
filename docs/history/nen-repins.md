@@ -104,7 +104,7 @@ Here the explicit acceptance check requires the published 0.31.0 binary for gene
 retaining an oversized appendix until after merge would leave every subsequent generation refused.
 No CI workflow is changed. The plugin-bump guard now includes `docs/personas/**`. The source split is compatible with the previous generator;
 both pins' mirror checks are compared before publication. The bankai-handbooks v0.12.0 pin stays
-outside this repin. Akatsuki-ai, bankai-handbooks and kro-spec still owe their own repin work.
+outside this repin. Akatsuki-ai, bankai-handbooks and the private product family's spec repository still owe their own repin work.
 
 
 ## v0.30.0
