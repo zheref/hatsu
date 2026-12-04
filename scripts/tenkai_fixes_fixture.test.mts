@@ -74,13 +74,14 @@ test('readiness inputs distinguish absent declarations from unsafe or malformed 
   // #554: a template renders only with the pin AND the linux-x64 bootstrap checksums.
   writeFileSync(join(templateRoot, 'nen/contract.json'), '{"dependency":{"pinned_ref":"v1"}}');
   const template = join(templateRoot, 'templates/pr-readiness.yml');
-  writeFileSync(template, 'name: readiness\r\n');
+  const readiness = readFileSync(join(source, 'templates/pr-readiness.yml'), 'utf8');
+  writeFileSync(template, readiness.replaceAll('\n', '\r\n'));
   expect(readReadinessTemplate(templateRoot)).toBeNull();
   const scriptSha256 = 'a'.repeat(64);
   const binarySha256 = 'b'.repeat(64);
   writeFileSync(join(templateRoot, 'nen/contract.json'), JSON.stringify({ dependency: { pinned_ref: 'v1',
     bootstrap: { scriptSha256, sha256: { 'linux-x64': binarySha256 } } } }));
-  expect(readReadinessTemplate(templateRoot)).toEqual({ ref: 'v1', scriptSha256, binarySha256, source: 'name: readiness\n' });
+  expect(readReadinessTemplate(templateRoot)).toEqual({ ref: 'v1', scriptSha256, binarySha256, source: readiness });
   writeFileSync(template, Buffer.from([0xff]));
   expect(() => readReadinessTemplate(templateRoot)).toThrow('must be UTF-8');
 });
@@ -372,3 +373,56 @@ test('HA#605 AC-1..AC-5: non-blocking adoption notices flag missing declarations
   expect(fixFor({ id: 'pr.sections', state: 'blocked', detail: 'pr.sections: stamp bbbbbbb is newer or unknown to this plugin' }, rows,
     { repo: '/tmp/r', root: source, slug: 'acme/widget' })).toMatchObject({ fill: 'route', edit: expect.stringMatching(/bakuryuha/) });
 });
+
+const readinessTemplate = 'templates/pr-readiness.yml';
+const readinessConcurrency = 'concurrency:\n  group: pr-readiness-${{ github.event.pull_request.number }}\n  cancel-in-progress: false\n';
+
+test.each([readinessTemplate, '.github/workflows/pr-readiness.yml'])(
+  'HA#594 and HA#648: %s preserves active readiness runs for the same PR',
+  (path) => {
+    const workflow = readFileSync(join(source, path), 'utf8');
+    const concurrency = workflow.match(/^concurrency:\n(?:^  [^\n]+\n)+/m)?.[0];
+    expect(concurrency).toBe(readinessConcurrency);
+  },
+);
+
+test('HA#594: the template header explains queuing and routes action_required to Nen', () => {
+  const header = readFileSync(join(source, readinessTemplate), 'utf8').split(/^on:/m)[0];
+  expect(header).toContain('NON-CANCELLING READINESS');
+  expect(header).toContain('pending');
+  expect(header).toContain('action_required');
+  expect(header).toContain('zheref/nen#659');
+});
+
+test.each([
+  ['active cancellation', (yaml: string) => yaml.replace(/^  cancel-in-progress:.+$/m, '  cancel-in-progress: true')],
+  ['duplicate cancellation key after a comment', (yaml: string) => yaml.replace(/^  cancel-in-progress:.+$/m,
+    '$&\n# Repeated policy\n  cancel-in-progress: true')],
+  ['second workflow group', (yaml: string) => yaml + '\nconcurrency: duplicate\n'],
+  ['job override', (yaml: string) => yaml.replace('  readiness:\n', '  readiness:\n    concurrency: duplicate\n')],
+])('HA#594: adoption refuses %s in the readiness template', (_label, mutate) => {
+  const root = temp();
+  mkdirSync(join(root, 'nen'));
+  mkdirSync(join(root, 'templates'));
+  cpSync(join(source, 'nen/contract.json'), join(root, 'nen/contract.json'));
+  writeFileSync(join(root, readinessTemplate), mutate(readFileSync(join(source, readinessTemplate), 'utf8')));
+  expect(() => readReadinessTemplate(root)).toThrow('HA#594');
+});
+
+test('HA#648: Tenkai repairs concurrency-only drift on an existing legacy consumer', () => {
+  const repo = scaffold();
+  const workflow = '.github/workflows/pr-readiness.yml';
+  const path = join(repo, workflow);
+  const state = (mode: string) => tenkai(repo, mode).items.find((item: { id: string }) => item.id === workflow);
+  expect(state('apply').state).toBe('repaired');
+  const current = readFileSync(path, 'utf8');
+  const cancelling = current.replace('cancel-in-progress: false', 'cancel-in-progress: true');
+  expect(cancelling).not.toBe(current);
+  writeFileSync(path, cancelling);
+
+  expect(state('diagnose')).toMatchObject({ state: 'drift', detail: expect.stringContaining('readiness concurrency') });
+  expect(readFileSync(path, 'utf8')).toBe(cancelling);
+  expect(state('apply').state).toBe('repaired');
+  expect(readFileSync(path, 'utf8')).toBe(current);
+  expect(state('apply').state).toBe('satisfied');
+}, 120_000);

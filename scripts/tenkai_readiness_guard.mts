@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  adoptionRole, adoptLegacyRequiredContext, adoptPortableReadiness, bootstrapPins, consumerPinsBlocked, DEFER_READINESS,
+  adoptionRole, adoptLegacyReadinessDrift, adoptPortableReadiness, bootstrapPins, consumerPinsBlocked, DEFER_READINESS,
   DEFERRED_READINESS, handlesPortableReadiness, LEGACY_READINESS, pinsBlocked, READINESS_CONTEXT_CHANGED,
   readinessRunnerBlocked, readReadinessTemplate, readinessTemplateDigest, registryText,
   type LegacyReadiness, type RenderInputs,
@@ -132,7 +132,7 @@ export function workflowGate(repo: string, hatsuRoot: string, expectedReadiness?
       return row("staged", "the current workflow guard does not admit the checksum-verified bootstrap step",
         "land the guard's exact READINESS_INTEGRITY_PIN and READINESS_INTEGRITY_BOOTSTRAP policy in its own PR before installing the workflow");
     }
-    // Match the frozen registration table slots when the public context repair owns the workflow.
+    // Match the frozen registration table slots when the public repair owns the workflow.
     if (expectedReadiness && ![/\bEXPECTED_JOBS\s*=[\s\S]*?pr-readiness\.yml/,
       /\b(?:EXPECTED_TYPES|HARDENED_TYPES|BASE_TYPES)\s*=[\s\S]*?pr-readiness\.yml/,
       /\bEXPECTED_STEPS\s*=[\s\S]*?pr-readiness\.yml/].every(pattern => pattern.test(live))) {
@@ -186,7 +186,7 @@ if (isEntrypoint()) {
       ? workflowGate(repo, hatsuRoot, { repo, role: input.role, slug: input.repository, registry: input.registry, templateDigest: input.templateDigest })
       : row("blocked", READINESS_CONTEXT_CHANGED, "re-run diagnose");
     const result = gate.state === "satisfied"
-      ? adoptLegacyRequiredContext(repo, hatsuRoot, input, mode === "apply-legacy-context" ? "apply" : "diagnose")
+      ? adoptLegacyReadinessDrift(repo, hatsuRoot, input, mode === "apply-legacy-context" ? "apply" : "diagnose")
       : gate;
     process.stdout.write(JSON.stringify(result) + "\n");
   } else {

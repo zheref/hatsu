@@ -12,6 +12,13 @@
 #   runs-on      : @@RUNS_ON@@
 #   runner reason: @@RUNNER_REASON@@
 #
+# NON-CANCELLING READINESS (zheref/hatsu#594, zheref/hatsu#648): keep the
+# active per-PR run when a reviewer request or review arrives. The next run
+# waits its turn, so readiness may take longer during a burst. GitHub can
+# replace a pending workflow before it starts a job, as on hatsu#647.
+# On a private repository, Copilot can still trigger an action_required run
+# before any job executes. See zheref/nen#659 for that recovery path.
+#
 # For a process repository without a Ruby guard, Tenkai derives a portable
 # variant from this template. Its trusted checkout uses the declared base
 # branch, and its admission covers the rendered job.
@@ -163,7 +170,7 @@ on:
 
 concurrency:
   group: pr-readiness-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   checks: write

@@ -10,7 +10,7 @@ import { adoptionNotices, fixFor, fixRows, guide, OUTSTANDING, quote, resolveAct
 import { diagnoseCheckoutPack } from './claude_pack_placement.mts';
 import { permissionSource } from './claude_routine_permissions.mts';
 import {
-  adoptionRole, adoptLegacyRequiredContext, DEFER_READINESS, DEFERRED_READINESS, handlesPortableReadiness, LEGACY_READINESS,
+  adoptionRole, adoptLegacyReadinessDrift, DEFER_READINESS, DEFERRED_READINESS, handlesPortableReadiness, LEGACY_READINESS,
   READINESS_CONTEXT_CHANGED, READINESS_WORKFLOW, readinessInputs, readReadinessTemplate, registryText,
   type AdoptionRunner, type LegacyReadiness, type ReadinessRole, type ReadinessRow, type ReadinessTemplate,
 } from './tenkai_readiness_policy.mts';
@@ -159,9 +159,9 @@ function run(): number {
   const template = observed.slug ? readReadinessTemplate(root) : null;
   const legacyReadiness = !routeFailure && !portable && observed.slug && role && digest
     ? { repo, slug: observed.slug, role, registry: digest } : undefined;
-  const legacyContext = legacyReadiness !== undefined && adoptLegacyRequiredContext(repo, root,
+  const legacyDrift = legacyReadiness !== undefined && adoptLegacyReadinessDrift(repo, root,
     readinessInputs(template, role, digest, observed.slug, observed.runner), 'probe') !== null;
-  const frozenReadiness = legacyContext ? undefined : legacyReadiness;
+  const frozenReadiness = legacyDrift ? undefined : legacyReadiness;
   // Use the same validated identity on subsequent frozen passes.
   const adoptedParameters = observed.slug ? [...parameters, '--slug', observed.slug] : parameters;
   let finding: any;
@@ -199,7 +199,7 @@ function run(): number {
   document.mode = mode;
   const readiness = readinessRow(document);
   if (routeFailure) Object.assign(readiness, routeFailure);
-  else if (portable || legacyContext) {
+  else if (portable || legacyDrift) {
     // The frozen apply installs the reader before this operation can admit a workflow.
     const verdict = document.slug === observed.slug && hasHandoff(readiness, role)
       ? applyReadiness(document, root, role, digest, template, applying ? 'apply' : 'diagnose', portable)
