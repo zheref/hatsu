@@ -16,7 +16,7 @@ The `$schema` is `nen.contract/v1`. Beside nen's two blocks, Hatsu's own file ca
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `$schema` | string | **`nen.contract/v1`** | Metadata naming the shape; nen echoes it and validates nothing against it | — (echoed by `nen schema check`) |
+| `$schema` | string | **`nen.contract/v1`** | Metadata naming the shape; nen 0.31 echoes it and validates nothing against it, and nen 1.0 refuses a `/v0.N` value | — (echoed by `nen schema check`) |
 | `dependency` | object | see below | The Nen CLI this repository depends on | `hatsu:ten`, `nen shu tools`, `nen bootstrap`, `scripts/nen_global.sh`, `hooks/session-start.sh` |
 | `project` | object | see below | What nen executes for this repository | every `nen shu` verb, `nen repo classify`, the skills named per key below |
 | `contract`, `contract_version`, `decision`, `authority`, `summary` | string, integer, string, string, string | Hatsu's own values | The contract's name (`hatsu-nen-dependency`), its revision, the decision it records (`D10`), the single-source-of-truth clause and the one-paragraph summary | nothing in nen; `hatsu:ten` quotes `authority` |

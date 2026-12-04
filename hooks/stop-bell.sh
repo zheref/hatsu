@@ -342,7 +342,8 @@ case "$listing" in
     ;;
 esac
 
-# --- the fallback: the single file only (a nen without `stop list`) ----------
+# --- the fallback: the single file only (a nen without `stop list`, or a ------
+# listing whose contract id this hook does not know: per-gate markers unread) -
 [ -f "$single" ] || exit 0
 consume() {
   if [ "$have_nen" -eq 1 ] && nen stop clear --repo "$cwd" >/dev/null 2>&1; then

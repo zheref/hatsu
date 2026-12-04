@@ -126,7 +126,7 @@ report*.
 same order, same letters the surface's own picker will show. **A gate with nothing owed is rendered
 cleared, not omitted.** The page briefs; the picker asks.
 
-**A drawing is optional.** Where the scope has a shape worth seeing (a PR graph, a child tree), pass a `nen.report.graph/v1` document as `--graph`; otherwise `graphNodes` stays
+**A drawing is optional.** Where the scope has a shape worth seeing (a PR graph, a child tree), pass a `nen.report.graph/v0.1` document as `--graph`; otherwise `graphNodes` stays
 empty and the block does not render.
 
 ### Other callers
