@@ -701,3 +701,99 @@ its entries in `scripts/plugin_bump_check.sh` and `CONTRIBUTING.md` and its case
 `scripts/plugin_bump_check_fixture.sh` are gone. `NOTAFILE` stays, with
 its fixture cases at a listed name: a directory, and a FIFO under `--headroom`. The next rename of a
 diet-list skill brings the pair back the same way, from HA-PR-#613's diff.
+
+**2026-11-30. The release notifier, step one (zheref/hatsu#595).** `notify-site.yml` is the first
+workflow that runs on a release: on `release: published`, when the release is neither a draft nor a
+prerelease, it mints a token from the Jiraiya GitHub App for `zheref/bankai-site` alone (contents write
+alone) and sends one `source-released` `repository_dispatch` there, so the site's sources refresh starts
+at once instead of at its next poll. It checks out nothing and holds no `GITHUB_TOKEN` permission. Step
+one registers it in `PENDING_RELEASE_WORKFLOWS` and stages it at `templates/notify-site.yml`. The
+validator's `validate_release_workflow` holds by name, each with its own refusal, everything the issue's
+acceptance criteria rest on:
+- the `published` trigger alone, the empty permissions and the non-cancelling group;
+- one hosted job with a bound, whose `if:` is exactly `RELEASE_JOB_GUARD` (repository, not draft, not
+  prerelease; no `|| true`);
+- the job's `environment:`, exactly `RELEASE_ENVIRONMENT` (`bankai-site-notify`) as a plain scalar
+  (unquoted, untagged, unanchored): its absence, another name, an expression, a tagged or quoted value
+  or the mapping form is refused by name;
+- no `continue-on-error`, and no step `if:` but the refused-mint reporter's;
+- one SHA-pinned mint step whose `with:` is exactly `RELEASE_MINT_WITH` (`owner: zheref`,
+  `repositories: bankai-site`, `permission-contents: write`, no `skip-token-revoke`);
+- a credential check that fails the job;
+- exactly one `gh api` call, to `RELEASE_DISPATCH_TARGET` with event type `source-released`;
+- expression-free runs;
+- the frozen structure: the top-level and job keys exactly (no `env:`, no `defaults:`), the four
+  steps in order with their exact keys, each step's `env:` map and `shell: bash`, the mint action's
+  exact pin (`RELEASE_MINT_ACTION_PIN`), and each `run:` script by its own sha256 (`RELEASE_STEPS`),
+  so a `GH_HOST`, an extra step handed the token, a `curl` send or a neutered credential check is
+  refused by name.
+
+What the whole-file digest alone holds: comments, the workflow `name`, the concurrency group's text,
+the timeout's value and the runner label's spelling.
+
+Only then does it compare the whole file to its reviewed digest (`RELEASE_WORKFLOW_SHA256`), the outer
+pin. **A reviewed edit is admitted by adding the new file's sha256, which the refusal prints, to
+`RELEASE_WORKFLOW_SHA256`.** Once step two has installed the file, that is itself a two-step landing: the
+digest reaches `main` in one pull request, and the edit follows in the next, because `main`'s trusted
+copy judges every pull request.
+
+The self-test judges the staged file as if installed and refuses 44 hostile edits of it, each by its
+named message. Among them: a dropped repository, draft or prerelease guard; a guard widened with
+`|| true`; a dropped environment, another one, one chosen by the event, one quoted, anchored or under
+a custom tag, or one given as a mapping; a job-level `env:`; a second job; another owner; a token for every repository or for another; `skip-token-revoke`;
+another dispatch target; a second send; event text in a run; a `GH_HOST`; a top-level `env:` or
+`defaults:`; an extra step handing the token to an action or to `curl`; a neutered credential script;
+another pin of the mint action; `shell: sh`. It also runs two of its three scripts under
+bash, the credential check and the dispatch (which needs `jq`): a missing `JIRAIYA_APP_ID` or
+`JIRAIYA_APP_PRIVATE_KEY` fails by name, saying the site was not notified; the dispatch sends the tag as
+inert data and fails when refused.
+
+Step two, once `main` trusts this validator, copies the file byte for byte to `.github/workflows/`, moves
+its name to `REQUIRED_RELEASE_WORKFLOWS` and removes `templates/notify-site.yml`, which nothing reads once
+installed. Until the maintainer has done the steps below (the App, and its two secrets in the
+`bankai-site-notify` environment), each published release then leaves a red `Bankai site not notified`
+run. A prerelease promoted later fires `released`, not `published`, and is left to the site's daily poll.
+
+**Where the credential lives (the maintainer's ruling of 2026-12-02 on HA-PR-#644).** The two secrets
+live in this repository's GitHub Environment `bankai-site-notify`, which the maintainer restricts to
+`v*` tags, and never among the repository secrets. The `notify` job names that environment, and the
+validator refuses any other form of that line. The restriction and the place of the secrets are
+repository settings: no file here can set or check them. This workflow gives the repository a
+credential that can write to the site repository's contents, and a repository secret is readable by any
+workflow run in this repository. An environment secret is handed only to a job that names the
+environment on a ref the environment admits, so with the `v*` rule in place a workflow run on a branch
+or a pull request cannot read the key.
+
+The maintainer's part (ruling R-2026-11-17-03), in this order:
+1. Create the Jiraiya App and install it on `zheref/bankai-site` only.
+2. Create the Environment `bankai-site-notify` here (Settings, Environments) before step two installs
+   the workflow. Set its deployment branches and tags to selected ones, with one tag rule, `v*`, and no
+   branch rule. GitHub creates a missing environment by itself the first time a job names it, with no
+   restriction at all, so an environment left to that default restricts nothing.
+3. Add `JIRAIYA_APP_ID` and `JIRAIYA_APP_PRIVATE_KEY` as secrets of that environment. Do not add them
+   as repository secrets: a repository secret of the same name is handed to every workflow run in this
+   repository, and no workflow file or validator can see which of the two a run was given. A green
+   `notify-site` run therefore proves only that they are set. What settles it:
+   `gh api repos/zheref/hatsu/actions/secrets --jq '.secrets[].name'` lists no `JIRAIYA_*` name.
+4. Set the site's `SOURCE_RELEASE_ACTOR` variable to the App's `<app-slug>[bot]` login.
+
+What the environment changes for a release: its tag must match `v*`, as every Hatsu tag does. A release
+published on any other tag is not admitted by the environment, so no step runs and the run carries no
+`Bankai site not notified` message. Each run on an admitted tag is also recorded as a deployment to
+`bankai-site-notify`. Two things GitHub's current documentation does not state, which the first release
+after step two will show: that a job on a tag outside the rule fails rather than waits, and that the
+deployment record needs no `GITHUB_TOKEN` permission under `permissions: {}`.
+
+What is left after it. The key is handed to any workflow run on a `v*` tag that names the environment,
+whatever commit the tag points at. A tag ruleset on `refs/tags/v*` is already active here (creation,
+update and deletion; only the repository's admin role bypasses it), so on this personal repository such
+a tag takes the owner's credentials. A local agent session that runs on those credentials is inside that
+boundary: it could tag an unmerged commit carrying another workflow, and no pull-request check would
+see it. A required reviewer on the environment would not change that, because the same credentials can
+approve it. What bounds a leaked token is on the receiving side: protecting that repository's default
+branch against direct writes by the App, which is the maintainer's to set there.
+
+Both sibling senders lack the `environment:` line and still read repository secrets: the handbooks
+sender (BH-PR-#32) differs from this one by that line and by the credential check's failure wording,
+which names the environment here, and the nen sender (NN-PR-#714) also places its draft and prerelease
+guards on its steps. Bringing them to the same shape is a change in those repositories.

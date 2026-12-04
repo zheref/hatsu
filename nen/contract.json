@@ -237,7 +237,7 @@
       "workflow-policy-guard": {
         "stack": "claude-code-plugin",
         "cwd": ".",
-        "$comment": "The focused lane for scripts/workflow_runner_policy_check.rb, the structural, offline regression guard five PR-facing workflows (plugin-bump-check.yml, surface-mirror-check.yml, pr-readiness.yml, prose-size-check.yml, prose-ambiguity-check.yml) and the surface-mirror-regenerate.yml builder all invoke as a trusted-revision step; its self-test also runs the frozen nen-digest and prose-guard steps under bash against scratch inputs, offline. Same one-lane-per-executable-guard pattern as tenkai-guard and release-guard: the guard shipped with a --self-test and no lane, so its own negative fixtures ran only when a human typed the command by hand."
+        "$comment": "The focused lane for scripts/workflow_runner_policy_check.rb, the structural, offline regression guard five PR-facing workflows (plugin-bump-check.yml, surface-mirror-check.yml, pr-readiness.yml, prose-size-check.yml, prose-ambiguity-check.yml) and the surface-mirror-regenerate.yml builder all invoke as a trusted-revision step; its self-test also runs the frozen nen-digest and prose-guard steps, and the staged release notifier's credential and dispatch scripts (templates/notify-site.yml, zheref/hatsu#595; they need jq on PATH, and the self-test fails closed without it), under bash against scratch inputs, offline. Same one-lane-per-executable-guard pattern as tenkai-guard and release-guard: the guard shipped with a --self-test and no lane, so its own negative fixtures ran only when a human typed the command by hand."
       },
       "release-guard": {
         "stack": "claude-code-plugin",
