@@ -110,7 +110,7 @@ work, and the local plane never does it.
 nen wc catch-up --repo <path> --base <base> [--strategy rebase|merge|auto] --trailer "Hatsu-Agent: <responsible-persona>" [--dry-run] [--json]
 ```
 
-**`--trailer` names who made the merge (zheref/nen#445, #617), and whether to pass it is read off the
+**`--trailer` names who made the merge (zheref/nen#445, zheref/nen#617), and whether to pass it is read off the
 binary, never guessed.** Read `nen wc --help` once per run: where its catch-up usage prints
 `[--trailer "Key: alias"]` (every nen after v0.31.0 that carries nn-445, the nen 1.0 floor included),
 pass it on **every** call that can merge — `auto` on a published branch, `--strategy merge`, a dry run
@@ -290,7 +290,7 @@ layer that survives a forgotten flag.
 **Why ao shapes the message at all:** git's default is *"Merge remote-tracking branch 'origin/main'
 into <branch>"*, which is not Conventional Commits, and a repository whose own history uses
 `chore(merge): …` for a hand-made merge (nen's does) gets a stranger's commit in the middle of it
-otherwise. This shapes only the merge ao resolved by hand; a clean merge is the verb's own (§ 3:
+otherwise. This shapes only the merge whose conflicts ao resolved; a clean merge is the verb's own (§ 3:
 `Merge origin/<base>` plus the `--trailer` on a nen carrying nn-445). Nothing in Hatsu matches either
 subject: the authorship check judges a merge by its trailer and its tree. The trailer rule is `nen/workflow.json` → `commits`, exactly as anywhere else: one
 `Hatsu-Agent`, no AI attribution trailer. **`Akatsuki-Agent` is the CI plane's key and ao never
