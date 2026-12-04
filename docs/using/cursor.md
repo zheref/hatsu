@@ -301,6 +301,8 @@ repositories*](README.md#porting-work-between-sibling-repositories); run each wi
 
 ---
 
+**Ending a session on a checkable goal.** A `stop` entry in `.cursor/hooks.json` running `nen goal check --hook cursor` keeps an unattended loop going until the tracker says the goal is met. [`goals.md`](goals.md) has the fixed-scope rules, the worked examples and the wiring.
+
 ## 4 · Maintenance
 
 **To update**, `/ten` runs [`scripts/hatsu_plugin_update.sh`](../../scripts/hatsu_plugin_update.sh)

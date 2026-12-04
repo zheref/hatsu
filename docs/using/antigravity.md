@@ -106,6 +106,8 @@ family, `/hiraishin` ports one merged PR to one sibling, and `/kido` records the
 them ask for. They are described in [the hub's *Porting work between sibling
 repositories*](README.md#porting-work-between-sibling-repositories); run each with `--dry-run` first.
 
+**Ending a session on a checkable goal.** The `nen goal check` hook adapters cover Claude Code, Codex and Cursor; on this surface the wiring is **unverified**, and [`goals.md`](goals.md) gives the CLI form to run explicitly at the end of the work, with the fixed-scope rules and worked examples.
+
 ## 4 · Maintenance
 
 | What is served | How it updates | Next, to use it |
