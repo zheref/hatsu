@@ -1,8 +1,11 @@
 # The bankai-fleet roster
 
 [`registry.json`](registry.json) is the one roster of every in-scope maintained zheref repository
-(zheref/hatsu#620). Repins and the weekly alignment review read from it which repositories to include.
-It holds three fields per row and nothing else.
+(zheref/hatsu#620). It holds three fields per row and nothing else.
+
+**Not yet read by anything.** Repins and the weekly alignment review still select consumers from
+`nen/repos.json`; switching them onto this roster is a later child of #620. Until that lands, editing
+this file does not change repin or alignment coverage.
 
 | Field | What it holds | Where the value comes from |
 |---|---|---|
