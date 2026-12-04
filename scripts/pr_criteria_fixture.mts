@@ -73,7 +73,8 @@ const criteria = (body: string) => {
 };
 const section = (rows: string) => `## Problem\n\nA placeholder.\n\n## Acceptance criteria\n\n${rows}\n\n<!-- - AC-9: Given a comment When read Then ignored -->\n\`\`\`\n- AC-8: Given a fence When read Then ignored\n\`\`\`\n`;
 let report = criteria(section("- AC-1: Given a body When checked Then it passes\n- AC-2: Given a gap When checked Then it fails"));
-assert.equal(report.contract, "nen.issue.criteria/v0.1");
+// nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15); either is the same criteria document.
+assert.ok(["nen.issue.criteria/v0.1", "nen.issue.criteria/v1"].includes(report.contract), report.contract);
 assert.equal(report.verifiable, true);
 assert.deepEqual(report.criteria.map((c) => c.id), ["AC-1", "AC-2"]);
 report = criteria("## Problem\n\nNo criteria here.\n");

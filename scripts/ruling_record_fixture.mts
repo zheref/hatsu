@@ -331,7 +331,7 @@ function runHistoricalFixture(): void {
     assert.ok(!lead.includes('\\[HR-3') && !lead.includes('&lt;surface'), `the lead's link and code span are not escaped\n${lead}`);
     console.log('ok - the status and settles cells are the lead\'s markdown, only a pipe escaped');
   }
-  expect('a record of another contract is refused, never rendered', run(['render', '--record', bad, '--hr', 'HR-1', '--status', 'ruled', '--settles', 'x']), 2, null, /contract is not nen\.stop\.answer\/v0\.1/);
+  expect('a record of another contract is refused, never rendered', run(['render', '--record', bad, '--hr', 'HR-1', '--status', 'ruled', '--settles', 'x']), 2, null, /contract is not nen\.stop\.answer\/v0\.1 or nen\.stop\.answer\/v1,/);
   const badPick = recordFile(join(scratch, 'bp'), { ...base, id: 'R-2026-10-23-06', pick: 'Z' });
   expect('a pick that is no option key is refused', run(['render', '--record', badPick, '--hr', 'HR-1', '--status', 'ruled', '--settles', 'x']), 2, null, /pick is none of the option keys/);
   expect('a malformed --hr is refused', run(['render', '--record', picked, '--hr', 'HR-x', '--status', 'ruled', '--settles', 'x']), 2, null, /--hr must be HR-<n>/);
@@ -353,6 +353,10 @@ function runHistoricalFixture(): void {
   const d5 = join(scratch, 'd5', 'ruling-records');
   recordFile(d5, { ...base, contract: 'nen.stop.answer/v0.2' });
   expect('a record of a newer contract is wiring in check', run(['check', '--roster', roster(join(scratch, 'd5'), [row])]), 2, null, /frozen at the nen pin/);
+  // HATSU-W15: nen 1.0 renames the id to nen.stop.answer/v1 with the shape unchanged; that record checks clean.
+  const d5v1 = join(scratch, 'd5v1', 'ruling-records');
+  recordFile(d5v1, { ...base, contract: 'nen.stop.answer/v1' });
+  expect('a nen 1.0 nen.stop.answer/v1 record matches its row', run(['check', '--roster', roster(join(scratch, 'd5v1'), [row])]), 0, /1 ROSTER rows match their records/);
   const d6 = join(scratch, 'd6', 'ruling-records');
   recordFile(d6, base);
   writeFileSync(join(d6, 'x\n::warning::forged.json'), '{}');

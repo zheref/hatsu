@@ -475,7 +475,7 @@ function main(argv: string[]): void {
         opened.manifest.startedAt !== run.startedAt || !sameAnswers(opened.manifest.idleAnswers, answers))
       fail(`nen holds no matching manifest for run ${runId} (outcome ${opened.outcome ?? 'unread'}): nothing to resume`);
     console.log(`futon-effort: run ${runId} resumed for ${run.repo}@${run.selector}${run.idle ? ' (idle)' : ''}, started ${run.startedAt}`);
-    console.log(`futon-effort: manifest ${opened.path} (nen.run/v0.1)`);
+    console.log(`futon-effort: manifest ${opened.path} (nen.run)`);
     if (run.idle) {
       console.log(`futon-effort: terminal ${run.idle.terminal} · delivery: ${run.integration ?? 'the run\'s one integration branch (not cut yet)'} and its one PR · budget --max-minutes ${run.idle.budget.minutes} --max-tokens ${run.idle.budget.tokens}`);
       let live: Idle | null = null;
@@ -526,7 +526,7 @@ function main(argv: string[]): void {
       fail(`the ownership record could not be written (${cause instanceof Error ? cause.message : String(cause)}); nen's manifest ${opened.path} is an orphan, left for cleanup`);
     }
     console.log(`futon-effort: run ${id} recorded for ${run.repo}@${selector}${idle ? ' (idle)' : ''}${dry ? ' (dry: nothing is authored)' : ''}`);
-    console.log(`futon-effort: manifest ${opened.path} (nen.run/v0.1)`);
+    console.log(`futon-effort: manifest ${opened.path} (nen.run)`);
     if (prior) console.log(`futon-effort: note: run ${prior} was typed as this same line; this is a new run (resume continues that one)`);
     if (profile) {
       console.log(`futon-effort: idle profile read from ${profile.source.ref} at ${profile.source.commit}`);

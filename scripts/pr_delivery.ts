@@ -65,6 +65,8 @@ export interface DeliveryDocument {
 const CONTROL = /[\u0000-\u001F\u007F-\u009F]/g;
 const BIDI = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 const PERSONA = /^[a-z][a-z0-9-]{0,63}$/;
+// nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15): either id is the same report data shape.
+const REPORT_DATA_CONTRACTS: ReadonlySet<string> = new Set(["nen.report.data/v0.1", "nen.report.data/v1"]);
 const AUTHOR_PHASES = new Set(["author", "breath", "rasengan", "kokusen", "amaterasu", "launch", "report"]);
 const LANDING_PHASES = new Set(["publish", "pr", "murasaki", "hanten", "kotoamatsukami", "byakugan", "shibari", "landing"]);
 const READINESS_PHASES = new Set(["readiness", "en"]);
@@ -376,7 +378,7 @@ function prReference(root: string, row: JsonObject): string | null {
 
 export function normalize(root: string, raw: unknown, gateForecast: "G2" | "G4" | null = null): DeliveryDocument {
   const report = object(raw, "report data must be an object");
-  if (report.contract !== "nen.report.data/v0.1") fail("report data must carry nen.report.data/v0.1");
+  if (!REPORT_DATA_CONTRACTS.has(report.contract as string)) fail("report data must carry nen.report.data/v0.1 or nen.report.data/v1");
   const effort = branch(root);
   const reportedBranch = stringOrNull(report.branch, "report data branch");
   if (reportedBranch !== null && reportedBranch !== effort) fail(`report data branch ${JSON.stringify(reportedBranch)} is not current branch ${JSON.stringify(effort)}`);
