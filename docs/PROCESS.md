@@ -57,10 +57,19 @@ set up, continue*, rows `missing-argument` and `missing-configuration`); the mai
 target, a go, a cap, a device, the request) is **typed, never picked and never derived**
 (`missing-maintainer-choice`).
 
-**An optional bracketed clause and an empty line are different inputs to `nen parse`.** An empty
-`--line` and a bare anchor parse identically (exit `0`, the clause absent), but a grammar carrying a
-**required** slot refuses an empty line at exit `2` — **and that exit is the trigger to ask**, never
-the end of the run. An optional clause whose absence the skill defines (a turn bell, a default base) is
+**An optional bracketed clause and an empty line are different inputs to `nen parse`.** **Bare is
+never parsed where the grammar opens with an unbracketed literal anchoring an optional slot and
+the bare form is a no-clause default or an ask** (`ao`, `byakugan`, `cleanup`, `direct`, `en`, `great-hiker`, `gyo`, `hanten`,
+`jutaisho`, `kokusen`, `kotoamatsukami`, `limbo`, `murasaki`, `rikugan`, `spiritual-message`,
+`third-hand`, `tsukuyomi`): a bare invocation (nothing after the skill's name) is never handed to
+`nen parse`, and the skill applies its own default or asks. A fully bracketed grammar (e.g. `bakuryuha`, `kido`) and a grammar carrying a required slot
+(e.g. `backlog-loop`, `emperor-time`, `ren`) keep parsing it. From
+the nen release carrying zheref/nen#366 (the 0.31 pin still parses it at exit `0`), an empty
+`--line` against a grammar that opens with an unbracketed literal (`at [<gate>]`, `for [<scope>]`)
+exits `2`, while a bare anchor (`at`) and a line supplying a later clause (`against main`) still parse at exit
+`0`; a bracketed introducer typed with no value (`FI-PR-#42 to`) exits `2` naming the slot. A grammar
+carrying a **required** slot refuses an empty line at exit `2` — **and that exit is the trigger to
+ask**, never the end of the run. An optional clause whose absence the skill defines (a turn bell, a default base) is
 not a gap and is never asked about.
 
 ## Running a declared verb
@@ -840,15 +849,24 @@ whose section names none is said here too: `pr-state`, whose § 2 is `nen pr rea
   The `swift` row's OSV route
   (`contracts/scans.json` → `dependencyAudit.swift`) has no owner at all: no nen verb carries out its
   `$comment`, and it is owed to the same verb.
-- **`kido`.** The invocation's `ruling` tail is split off at its first whole-word `ruling` in shell
-  before the head goes through `nen parse` (nen anchors a literal on its last occurrence; a first-anchored
-  trailing clause is **owed to nen**, zheref/nen#458); the id reservation's open-PR reads (`gh pr list`,
+- **`kido`.** The `ruling` clause is nen's since 0.31 (`[ruling <text>]{first}`, zheref/nen#458 shipped):
+  `nen parse` anchors it on its first whole-word occurrence and keeps the text verbatim. Two shell steps
+  stay before the parse, each a refusal probed on 2026-11-30 (`docs/ab/kido.md` § 8). The last-token
+  `--dry-run` strip is owed: a `{first}` clause must be the template's last and so swallows a trailing
+  flag into the text, and a flag clause beside a `{first}` clause is **owed to nen** (unfiled). The
+  bare form is kept by design, not owed: a line with no pair takes the clause-only grammar by its first
+  token, as `kamui` and `hiraishin` pick a template, because nen refuses an unintroduced optional leading
+  pair. The id reservation's open-PR reads (`gh pr list`,
   `gh api --paginate repos/<t>/pulls/<n>/files`, `gh pr diff`, `gh api search/issues` in `scripts/port_rule_reserve.sh`) are
-  **owed to nen**, zheref/nen#456; a ports pair file rides `nen canon resolve --always-load` and reaches no
-  mirror until zheref/nen#457; the authoring clone is `git clone` at the cache path (`bankai-handbooks` § 0's
-  carve-out); the `--dry-run` strip before that split is the same first-anchored clause (zheref/nen#458); the
-  product-term guard (`scripts/product_term_check.mts` behind its shim, BC-11) is a three-way verdict **owed to nen**
+  **owed to nen**, zheref/nen#456; the authoring clone is `git clone` at the cache path (`bankai-handbooks` § 0's
+  carve-out); the product-term guard (`scripts/product_term_check.mts` behind its shim, BC-11) is a three-way verdict **owed to nen**
   beside the private-name one (unfiled).
+- **`dowsing-chain` § 1, the family agreement.** `scripts/spec_family_agree.mts` is an interim TypeScript
+  verdict (zheref/hatsu#446): it compares each private member's `families[]` with the spec repository's and
+  refuses a member that differs, naming the member and every differing path (lane `spec-family-agree-guard`;
+  [`spec-repo.md`](config/spec-repo.md), the paragraph *The family agreement*). No nen verb compares two registries —
+  `nen repo family` reads one — so the comparison is **owed to nen** (unfiled); the script retires at the
+  repin that carries it.
 - **Ruling record HR inventory.** `scripts/ruling_id_inventory.mts` reads the fresh base and counts
   the open PRs, changed files, and roster diff rows for `ruling_record.mts next-id` and `render`.
   Git and GitHub must read the same repository. When a PR changes the roster, the inventory checks

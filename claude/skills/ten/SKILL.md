@@ -143,14 +143,15 @@ Quote skips (HA#67; README § *Shared rules the warm-up follows*), continue.
 
 ## 5 · Surfaces — what a target gets
 
-Every Claude Code warm-up, including read-only, checks § 4b's target:
+Every Claude Code warm-up, including read-only, checks § 4b's target, **app-created worktrees too**:
 
 ```sh
 <hatsu_root>/scripts/permissions_pack.sh --surface claude-code --check-user --target <target>
 ```
 
-Quote the result. Render any offered proposal for review. The maintainer applies rows and hook together.
-[Claude permissions](../../../docs/surfaces/claude-code.md#5-permissions).
+Quote the result; follow [app-worktree approval](../../../docs/surfaces/claude-code.md#app-worktree-permissions)
+on missing coverage. The maintainer applies the rendered rows and hook together.
+
 
 Read-only/no-phase: **skip placement/provisioning**. Retain § 4b's target/root/cwd;
 failed isolation stops writes. Codex: `docs/surfaces/codex.md` § 5's write probe/recovery first.
@@ -181,7 +182,7 @@ stop at the maintainer's call. No phase → none. Breath/ao skip preservation, n
 | 4 authenticated | `gh auth status` | red: the one G5 here, fix named, never elevated; green → `scripts/gh_token_env.sh` wraps the verb needing it, never printed | red |
 | 5 declarations | `nen schema check --repo "$target"` | `FAIL` stops before the phase | `FAIL` |
 | 5b values | `"$hatsu_root/scripts/config_values.sh" need --repo "$target" --skill <phase>` | exit 1 → ask, set up, resume (tenkai § 6d); exit 2 → stop | declined: phase asks |
-| 6 stale state | this branch's PR, open or merged | open → **refuse a second PR**, offer `en` on it (mukai § 2); merged → say so, offer breath | never |
+| 6 stale state | this branch's PR, open or merged | none → `satisfied`; open → **refuse a second PR**, then mukai § 2's open-PR table; merged → say so, offer breath | never |
 | 7 the human's call | a gate the maintainer crosses | **never auto-run** | always, named |
 
 | Invoking phase | Steps, in order |

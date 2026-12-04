@@ -155,7 +155,12 @@ taken. Coverage is captured by no ren profile; that is [`byakugan`](../byakugan/
 **A landing (`mukai`) always runs thorough**, whatever the turns before it named.
 
 **Every step is one ledger entry** ([`WORKFLOW.md`](../../../../docs/WORKFLOW.md) § *The effort's ledgers* owns the
-mechanism; what is ren's is which steps and when). Before a step, `nen phase begin --effort <branch> --phase
+mechanism; what is ren's is which steps and when). **`<step-name>` is the step's skill name** —
+`breath`, `rasengan`, `kokusen`, `amaterasu`, `spiritual-message`, `jutaisho` ([HR-58](../../../../docs/ROSTER.md#hr-58)) —
+never a table label: a resume matches entries by name, so a paraphrase would begin a second entry for a
+step already ended. **A ledger written before this rule may name steps 4–6 `launch`, `report`, `bell`**:
+a resume reads each as its row's step — skipped, continued, or refused, as below, each line naming the
+entry as recorded — and never begins a second entry beside it (zheref/hatsu#444, `docs/ab/ren.md` 2026-11-25). Before a step, `nen phase begin --effort <branch> --phase
 <step-name> --surface <s> [--model <reported-model>] --dial <level>`; if the model is a harness-reported
 served ID, add `--note "model-kind=served; registry alias <alias>"` (WORKFLOW § *The effort's ledgers*); at the first phase record
 `nen session record` with the harness's title/id when exposed, once per session; after a step, `nen phase end --effort <branch> --phase
@@ -164,8 +169,10 @@ step included. **Step 1's `end` carries breath § 4a's record as its `--note`**,
 note step 1 began with, because `end --note` replaces it (the script's `--begin-note`; WORKFLOW
 § *The constitution check*, steps 3, 5 and 6, owns the forms). The check is not an entry of its own,
 so the six steps stay six entries ([HR-58](../../../../docs/ROSTER.md#hr-58)). **The usage entry is recorded at step 5**: `nen usage record --effort
-<branch> --surface <s> [--model] --dial <level> [--input] [--output] [--cache-read] [--cache-write] [--minutes]` from
-the surface's own cost readout, `--not-reported` on a surface that exposes none.
+<branch> --surface <s> [--model] --dial <level> [--input] [--output] [--cache-read] [--cache-write] [--minutes] [--note "<text>"]` from
+the surface's own cost readout, `--not-reported` on a surface that exposes none. **A resumed session records
+its own usage entry** (`nen usage record … --note "resumed session"`: on the usage entry only: a phase note "may carry model provenance, never a dial or session value", WORKFLOW § *The effort's ledgers*), never editing or merging the earlier one; a resume equals an
+uninterrupted run on its steps and published objects only ([HR-398](../../../../docs/ROSTER.md#hr-398)).
 
 **A resumed effort reads before it writes** (zheref/hatsu#444, zheref/hatsu#445; from nen 0.28). An effort whose
 branch already has a phase ledger, or a PR, is a resume: first, where a PR exists — **the open one**: a successor's number, never the PR a base deletion closed (en § 6) — `nen pr ledger read

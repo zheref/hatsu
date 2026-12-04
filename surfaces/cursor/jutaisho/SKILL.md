@@ -28,11 +28,11 @@ only **P1**, and says **whether anything happened**.
 nen parse jutaisho --grammar "at [<gate:G1|G1-M|G2|G3|G4|G5>]" --line "<the invocation, minus the prefix>"
 ```
 
-An empty `--line` or a bare `at` parses to `gate: (clause absent)`, exit `0` — **meaningful, not a
-gap**: no `at <gate>` is a **turn bell**, nothing asked
-and no banner; with a gate it is a **stop** and § 4's whole shape is owed. An unparseable line or an
-absent `notifications` item is asked for and set up inline (`missing-argument`,
-`missing-configuration`; [`WORKFLOW.md`](../../../docs/WORKFLOW.md) § 4).
+Bare is never parsed (zheref/nen#366); a bare `at` parses
+`gate: (clause absent)`, exit `0`. Both are **meaningful, not a gap**: no `at <gate>` is a
+**turn bell**, nothing asked and no banner; with a gate it is a **stop** and § 4's whole shape is
+owed. An unparseable line or an absent `notifications` item is asked and set up inline
+(`missing-argument`, `missing-configuration`; WORKFLOW § 4).
 
 | The run | Rungs that fire |
 |---|---|

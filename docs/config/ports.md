@@ -51,6 +51,27 @@ The run id's pattern, outside the table so its alternation reads as written (`gr
 
 **Modes and retention.** `hatsu/ports/` is created `0700` and every record and the checkouts file are written `0600` (they hold private repository slugs, local paths and object ids, never a token); a record is never removed by a port run — `hatsu:cleanup` offers `done`/`declined` records older than 30 days as proposed rows, naming each. A slug that is exactly `.` or `..` is refused with the pattern. No `fixture-owner/` slug (`PUBLIC-REDACTION.md`'s legend) ever reaches a networked command: the fixtures are offline inputs to `nen parse`, `nen schema check` and `config_values.sh` only.
 
+## The phase ledger — one entry per step, the resume read first
+
+**Both skills record one phase ledger entry per top-level step of their protocol** ([HR-400](../ROSTER.md#hr-400); [WORKFLOW](../WORKFLOW.md) § *The effort's ledgers* owns the mechanism), each naming its own vocabulary (kamui § 6, hiraishin § 3). The key is the **run id**, a port run having no branch of its own; each build, and the spec PR's `ren`, keep their own branch's ledger. **A `--dry-run` writes no entry.** The ledger lives in **the invoking checkout's** repository (`<git common dir>/.nen/phases/<run-id>.json`, shared by its worktrees): the checkout the skill was typed in, never a sibling's, the target's or the spec repository's.
+
+```bash
+nen phase begin --effort <run-id> --phase <step> --surface <s> [--model <reported-model>] --dial <level> --repo <the invoking checkout>
+nen phase end   --effort <run-id> --phase <step> --exit <code> --repo <the invoking checkout>
+```
+
+| Case | What the skill does |
+|---|---|
+| A stop ends the session with its step still owed | **the phase holding that `next`** stays **open**, so the resume continues it. kamui: `setup` → `setup`, `wait` → `wait`, `start` (a build's G5 stopping the chain, § 7) → `start`. hiraishin: `setup` (§ 2's unported prerequisite) → `precondition`, `wait` → `spec` |
+| hiraishin calls kamui §§ 2–4 | kamui writes **no entry of its own**; hiraishin's `spec` phase holds them |
+| hiraishin's no-spec route (*spec step: none configured*) | `spec` is still written: begun with `--note "no spec repository"` and ended at exit `0`, so the run keeps its six entries |
+| The spec PR reads `CLOSED` (*spec declined*) | the step holding the wait ends at exit `1` |
+| **`resume <run-id>`**, after the checks of § *The run record* | `nen phase show --effort <run-id> --json` before any write, then per phase in order [`ren`](../../claude/skills/ren/SKILL.md) § 2a's rule: ended at exit `0` → **skipped and named**; open → `nen phase begin --resume`; ended non-zero → `refused <phase>: ended at exit <n>`, nothing written |
+| The ledger and the step recomputed from live state disagree | live state leads, said |
+| A resume from a checkout holding no ledger (the ledger is the invoking checkout's, WORKFLOW's *where each record lives*) | the recomputed step alone, said |
+
+The proof is lane `resume-proof` (`scripts/resume_proof.mts`), recorded in [`docs/ab/kamui.md`](../ab/kamui.md) and [`docs/ab/hiraishin.md`](../ab/hiraishin.md).
+
 ## Shared conventions — stated once, cited by both skills
 
 | Convention | Rule |
@@ -67,7 +88,7 @@ The run id's pattern, outside the table so its alternation reads as written (`gr
 | **The watch read-back** | after `nen watch until` exits `0`, `gh pr view … --json state`: `MERGED` continues, `CLOSED` ends the run *spec declined*; anything else returns to `wait`; a `gh` failure is reported, never read as a state |
 | **The two multi-select pickers on Codex** | `request_user_input` takes at most three single-select questions a call, so on the Codex CLI `port-siblings` and the start picker ask **one yes/no question per item, pages of three**; Claude Code (`multiSelect`), Cursor (`allow_multiple`) and Antigravity (`is_multi_select`) take the multi-select form paged in fours (jutaisho § 4) |
 | **`run_id` validation** | whole-string, newline-refusing: Python `re.fullmatch` or an equivalent that refuses any whitespace inside the token; `grep -Ex` alone accepts a newline-spanning token and is not the validator |
-| **A dangling `to`** | `nen parse` drops a trailing `to` with no code at exit `0` (zheref/nen#366): the skill refuses when the target slot is absent while the raw line's last token (before `--dry-run`) is `to` |
+| **A dangling `to`** | Below the pin carrying zheref/nen#366, `nen parse` drops a trailing `to` with no code at exit `0`: the skill refuses when the target slot is absent while the raw line's last token (before `--dry-run`) is `to`. From that pin nen refuses it at exit `2`, naming `<target>` with the corrected line, and this interim guard retires at the repin |
 | **A build's end** | kamui § 7 and hiraishin § 8 hold `build`'s phase 6 (the wrap-up), while en § 8's `rikugan` renders as usual; a G5 stops the chain; any other end (`direct-mismatch` **B**, an existing PR handed to `en`) is recorded `stopped` and the chain continues; an off-surface pick answers build § 2b's `direct-mismatch` *continue* from that decision | A `next` of `done` or `declined` is reported as finished and nothing runs. A missing file is refused naming the path it looked for. **A fresh invocation whose `runId` already has a record** (the same source, the same day) never overwrites it: a record not yet `done`/`declined` is offered as `resume <run-id>` (`missing-argument`); a finished one takes the id with an ordinal suffix `-2`, `-3`, ….
 
 ## Mirror versus map — the enumerated list

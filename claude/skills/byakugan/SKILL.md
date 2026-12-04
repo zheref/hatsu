@@ -104,7 +104,8 @@ nen parse byakugan --grammar "against [<base>]" --line "<the invocation, minus t
 ```
 
 The clause is anchored behind a literal for the reason [`hatsu:spiritual-message`](../spiritual-message/SKILL.md) § 1
-records. **With no clause the base is `nen/workflow.json` → `branch.base`, default `main`**, and
+records. Bare is never parsed (zheref/nen#366; PROCESS.md): from the nen release carrying it an empty
+line against this leading literal exits `2`, so the parse runs only on a typed clause. **With no clause the base is `nen/workflow.json` → `branch.base`, default `main`**, and
 the base is named out loud — the whole measurement is *relative to it*. A missing argument or
 configuration item is asked for and set up inline (`missing-argument`, `missing-configuration`;
 [`WORKFLOW.md`](../../../docs/WORKFLOW.md) § 4 *Ask, set up, continue*) — a lane in
