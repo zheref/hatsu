@@ -116,9 +116,11 @@ binary, never guessed.** Read `nen wc --help` once per run: where its catch-up u
 `[--trailer "Key: alias"]` (every nen after v0.31.0 that carries nn-445, the nen 1.0 floor included),
 pass it on **every** call that can merge — `auto` on a published branch, `--strategy merge`, a dry run
 of either, and the re-run after the harness switch in § 5 — because without it that nen exits `2`
-before anything is written. A rebase, a no-op and `--abort` need none, and passing it there is
-harmless. Where the usage line is absent — **nen 0.31.0, the current pin** — drop the flag: that
-binary refuses it as an unknown option at exit `2`. The form is `Key: alias`, a colon and one space
+before anything is written. A rebase, a no-op and `--abort` need none, but whenever the flag is
+passed nen checks its form and key first, whatever the strategy, so a key the target does not admit
+refuses even a no-op. Where the usage line is absent — **the released nen v0.31.0, the current pin**
+(a nen `main` build also prints `0.31.0`; the help text, not the version, decides) — drop the flag:
+that binary refuses it as an unknown option at exit `2`. The form is `Key: alias`, a colon and one space
 (not `nen commit format`'s `Key=value`), and the key is the one the target repository's
 `commits.allowedAttributionTrailers` admits for this run: `Hatsu-Agent`, never `Akatsuki-Agent` (§ 5).
 The clean merge then reads `Merge origin/<base>`, a blank line and that trailer; on nen 0.31.0 it keeps
@@ -140,6 +142,7 @@ still reported with both SHAs**, never as "nothing to do". Every other exit, rea
 | `2`, a rebase probe git did not answer (v0.18.2) | there may be no rebase at all | quote nen's sentence and stop, naming no git command |
 | `2`, *"--trailer <Key: alias> is required to attribute the catch-up merge"* (nn-445) | a merge with no attribution, refused before anything was written | re-run with the `--trailer` above; never switch a published branch to `--strategy rebase` to dodge it |
 | `2`, *"unknown option '--trailer'"* | a nen without nn-445 (0.31.0) was passed the flag | re-read `nen wc --help` and re-run without it |
+| `2`, *"--trailer must be one Key: alias line"* or *"… must name a repository-declared attribution key …"* | the trailer's form (a `Key=value`, say) or a key the target's `commits.allowedAttributionTrailers` does not admit; checked before any git call, a no-op included | fix the trailer, never drop it to get past the check |
 | `2`, anything else | a refusal before any mutation: a dirty tree, a `--base` git rejects, a `--strategy` that disagrees with the operation in progress, a git too old for `--end-of-options`, no repository root | quote it verbatim and stop |
 | any other exit | unexpected | stop and quote it |
 
