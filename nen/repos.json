@@ -23,6 +23,9 @@
       "role": "Akatsuki, the autonomous CI plane -- its constitution, agent workflows and the Ninjutsu CI CLI; canon (ruled 2026-09-19) and private, named by the ruling of 2026-10-19"
     }
   ],
+  "pending_onboarding": [
+    { "repo": "zheref/bankai-library" }
+  ],
   "product_codes": {
     "HA": "zheref/hatsu",
     "NN": "zheref/nen",
