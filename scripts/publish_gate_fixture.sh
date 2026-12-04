@@ -22,7 +22,10 @@ mkdir -p "$tmp/bin"
 cat > "$tmp/bin/nen" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >> "${NEN_STUB_LOG:-/dev/null}"
+{ printf '%s\n' "$@"; echo '--'; } >> "${NEN_STUB_ARGV:-/dev/null}"  # one argument per line: a split argument shows
 case "$1 $2" in
+  "wc --help") printf '  nen wc catch-up --repo <path> --base <ref> [--strategy rebase|merge|auto]\n'
+    if [ -n "${NEN_STUB_TRAILER:-}" ]; then printf '                  [--trailer "Key: alias"] [--abort] [--dry-run] [--json]\n'; else printf '                  [--abort] [--dry-run] [--json]\n'; fi; exit 0 ;;
   "wc catch-up") printf '{\n  "contract": "nen.wc.catch-up/v0.2",\n  "message": "\\"noOp\\": true inside a string value",\n  "noOp": %s\n}\n' "${NEN_STUB_NOOP:-true}"; exit "${NEN_STUB_CATCHUP_EXIT:-0}" ;;
   "shu "*) if [ "$2" = "${NEN_STUB_RED:-}" ]; then echo "stub $2 red"; exit 1; fi; echo "stub $2 ran"; exit 0 ;;
   "wc publish") echo "stub published ($*)"; exit "${NEN_STUB_PUBLISH:-0}" ;;
@@ -42,12 +45,12 @@ git -C "$repo" branch -M main; git -C "$repo" remote add origin "$remote"; git -
 git -C "$repo" switch -q -c fable/kurapika/effort; git -C "$repo" push -q -u origin fable/kurapika/effort
 echo b > "$repo/b"; git -C "$repo" add b; git -C "$repo" commit -q -m "$(printf 'feat: outgoing\n\nbody\n\nHatsu-Agent: kurapika')"
 proved="$(git -C "$repo" rev-parse HEAD)"
-log="$tmp/calls.log"
+log="$tmp/calls.log"; argv="$tmp/argv.log"
 args=(--repo "$repo" --base main --proved "$proved" --check lint --lane plugin --persona kurapika)
 run() { # $1 case, $2 expected exit, $3 needle, $4 'dry'|'real', then env assignments as the remaining args
   name="$1"; want="$2"; needle="$3"; mode="$4"; shift 4
-  : > "$log"
-  if [ "$mode" = dry ]; then out="$(env NEN_STUB_LOG="$log" "$@" bash "$guard" "${args[@]}" --dry-run 2>&1)"; else out="$(env NEN_STUB_LOG="$log" "$@" bash "$guard" "${args[@]}" 2>&1)"; fi; code=$?
+  : > "$log"; : > "$argv"
+  if [ "$mode" = dry ]; then out="$(env NEN_STUB_LOG="$log" NEN_STUB_ARGV="$argv" "$@" bash "$guard" "${args[@]}" --dry-run 2>&1)"; else out="$(env NEN_STUB_LOG="$log" NEN_STUB_ARGV="$argv" "$@" bash "$guard" "${args[@]}" 2>&1)"; fi; code=$?
   if [ "$code" = "$want" ] && printf '%s' "$out" | grep -qF -- "$needle"; then passed=$((passed+1)); echo "ok    $name"
   else failed=$((failed+1)); echo "FAIL  $name: expected exit $want carrying '$needle', got exit $code"; printf '%s\n' "$out" | sed 's/^/      /'; fi
 }
@@ -55,6 +58,14 @@ pushed() { grep -q "^wc publish" "$log"; }
 
 run "every gate yes: a dry run would publish, pushing nothing" 0 "would publish (--dry-run)" dry
 grep -q "wc publish --repo .* --dry-run" "$log" && grep -q "wc catch-up .* --dry-run" "$log" && { passed=$((passed+1)); echo "ok    a dry run probes with --dry-run on both nen writes"; } || { failed=$((failed+1)); echo "FAIL  a dry run must pass --dry-run to catch-up and publish"; cat "$log"; }
+# nn-445 (zheref/nen#445): the attribution rides gate 1 only where the binary advertises it, as ONE
+# argument (the argv log has one argument per line, so an unquoted expansion splitting it fails here)
+for mode in dry real; do
+  run "gate 1 ($mode): a nen without the catch-up --trailer usage (0.31.0) reaches the publish" 0 "publish" "$mode"
+  if grep -q "^wc catch-up --repo " "$log" && ! grep -qxF -- "--trailer" "$argv"; then passed=$((passed+1)); echo "ok    gate 1 ($mode): a 0.31-shaped help gets a catch-up with no --trailer"; else failed=$((failed+1)); echo "FAIL  gate 1 ($mode): no catch-up ran, or a 0.31-shaped help got --trailer"; cat "$log"; fi
+  run "gate 1 ($mode): a nen advertising --trailer reaches the publish" 0 "publish" "$mode" NEN_STUB_TRAILER=1
+  if grep -q "^wc catch-up --repo " "$log" && grep -A1 -xF -- "--trailer" "$argv" | grep -qxF "Hatsu-Agent: kurapika"; then passed=$((passed+1)); echo "ok    gate 1 ($mode): the catch-up carries --trailer \"Hatsu-Agent: kurapika\" as one argument"; else failed=$((failed+1)); echo "FAIL  gate 1 ($mode): the catch-up lacks the run's --trailer as one argument"; cat "$argv"; fi
+done
 run "gate 1: catch-up exit 1 refuses" 1 "gate 1" real NEN_STUB_CATCHUP_EXIT=1
 pushed && { failed=$((failed+1)); echo "FAIL  gate 1 refusal still pushed"; } || { passed=$((passed+1)); echo "ok    gate 1 refusal pushed nothing"; }
 run "gate 1: all-mechanical catch-up exit 3 refuses" 1 "said no (exit 3)" real NEN_STUB_CATCHUP_EXIT=3
