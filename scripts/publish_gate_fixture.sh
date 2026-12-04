@@ -23,6 +23,8 @@ cat > "$tmp/bin/nen" <<'EOF'
 #!/usr/bin/env bash
 echo "$*" >> "${NEN_STUB_LOG:-/dev/null}"
 case "$1 $2" in
+  "wc --help") printf '  nen wc catch-up --repo <path> --base <ref> [--strategy rebase|merge|auto]\n'
+    if [ -n "${NEN_STUB_TRAILER:-}" ]; then printf '                  [--trailer "Key: alias"] [--abort] [--dry-run] [--json]\n'; else printf '                  [--abort] [--dry-run] [--json]\n'; fi; exit 0 ;;
   "wc catch-up") printf '{\n  "contract": "nen.wc.catch-up/v0.2",\n  "message": "\\"noOp\\": true inside a string value",\n  "noOp": %s\n}\n' "${NEN_STUB_NOOP:-true}"; exit "${NEN_STUB_CATCHUP_EXIT:-0}" ;;
   "shu "*) if [ "$2" = "${NEN_STUB_RED:-}" ]; then echo "stub $2 red"; exit 1; fi; echo "stub $2 ran"; exit 0 ;;
   "wc publish") echo "stub published ($*)"; exit "${NEN_STUB_PUBLISH:-0}" ;;
@@ -55,6 +57,12 @@ pushed() { grep -q "^wc publish" "$log"; }
 
 run "every gate yes: a dry run would publish, pushing nothing" 0 "would publish (--dry-run)" dry
 grep -q "wc publish --repo .* --dry-run" "$log" && grep -q "wc catch-up .* --dry-run" "$log" && { passed=$((passed+1)); echo "ok    a dry run probes with --dry-run on both nen writes"; } || { failed=$((failed+1)); echo "FAIL  a dry run must pass --dry-run to catch-up and publish"; cat "$log"; }
+# nn-445 (zheref/nen#445): the attribution rides gate 1 only where the binary advertises it
+grep "^wc catch-up" "$log" | grep -q -- "--trailer" && { failed=$((failed+1)); echo "FAIL  a nen without the catch-up --trailer usage (0.31.0) was passed --trailer"; cat "$log"; } || { passed=$((passed+1)); echo "ok    a nen without the catch-up --trailer usage (0.31.0) gets no --trailer"; }
+for mode in dry real; do
+  run "gate 1 ($mode): a nen advertising --trailer reaches the publish" 0 "publish" "$mode" NEN_STUB_TRAILER=1
+  grep -q "^wc catch-up --repo .* --trailer Hatsu-Agent: kurapika" "$log" && { passed=$((passed+1)); echo "ok    gate 1 ($mode): the catch-up carries --trailer \"Hatsu-Agent: kurapika\""; } || { failed=$((failed+1)); echo "FAIL  gate 1 ($mode): the catch-up lacks the run's --trailer"; cat "$log"; }
+done
 run "gate 1: catch-up exit 1 refuses" 1 "gate 1" real NEN_STUB_CATCHUP_EXIT=1
 pushed && { failed=$((failed+1)); echo "FAIL  gate 1 refusal still pushed"; } || { passed=$((passed+1)); echo "ok    gate 1 refusal pushed nothing"; }
 run "gate 1: all-mechanical catch-up exit 3 refuses" 1 "said no (exit 3)" real NEN_STUB_CATCHUP_EXIT=3

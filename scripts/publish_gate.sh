@@ -11,6 +11,9 @@
 #
 #   1. nen wc catch-up --json   must read `"noOp": true` (the base did not move again; exit 1/2/3 is
 #                               ao's classification, and noOp:false returns the changed tree to the caller);
+#                               it carries `--trailer "Hatsu-Agent: <persona>"` where `nen wc --help`
+#                               advertises it (nn-445, zheref/nen#445: such a nen refuses an unattributed
+#                               merge at exit 2), and omits it on nen 0.31.0, which refuses the flag;
 #   2. HEAD must equal --proved (the HEAD the caller's steps 3–5 proved; a merge moved it → re-prove);
 #   3. @{upstream} must be      <remote>/<this branch> (the branch is published under its own name; a
 #                               first publish, or a branch tracking the trunk, is hatsu:aka's human call);
@@ -94,11 +97,14 @@ gate() {  # $1 number, $2 label; the rest is the command. Prints the command and
   fi
 }
 
-# 1. the freshness re-probe (a dry run probes without merging)
+# 1. the freshness re-probe (a dry run probes without merging). The attribution is read off the binary
+# (nn-445): passed only where `nen wc --help` prints the catch-up `--trailer "Key: alias"` usage.
+attrib=()
+if "$nen" wc --help 2>/dev/null | grep -qF -- '--trailer "Key: alias"'; then attrib=(--trailer "Hatsu-Agent: $persona"); fi
 if [ "$dry" = 1 ]; then
-  gate 1 "catch-up re-probe is a no-op" "$nen" wc catch-up --repo "$repo" --base "$base" --dry-run --json
+  gate 1 "catch-up re-probe is a no-op" "$nen" wc catch-up --repo "$repo" --base "$base" ${attrib[@]+"${attrib[@]}"} --dry-run --json
 else
-  gate 1 "catch-up re-probe is a no-op" "$nen" wc catch-up --repo "$repo" --base "$base" --json
+  gate 1 "catch-up re-probe is a no-op" "$nen" wc catch-up --repo "$repo" --base "$base" ${attrib[@]+"${attrib[@]}"} --json
 fi
 grep -Eq '^[[:space:]]*"noOp": *true' "$d/out" || { echo "publish_gate: gate 1 (catch-up re-probe): the base moved again (noOp is not true); the changed tree returns to the caller, nothing pushed" >&2; exit 1; }
 
