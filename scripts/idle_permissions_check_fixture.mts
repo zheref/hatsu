@@ -17,7 +17,7 @@ const run = (...args: string[]): { status: number | null; out: string } => {
   return { status: result.status, out: `${result.stdout}${result.stderr}` };
 };
 try {
-  const needs = write('needs.json', { contract: 'hatsu.idle-permissions/v0.1', needs: [
+  const needs = write('needs.json', { contract: 'hatsu.idle-permissions/v1', needs: [
     { command: 'git push -u origin <branch>', by: 'aka' },
     { command: 'nen run start --id <run>', by: 'futon' },
     { command: 'git push --force origin <branch>', by: 'never' },

@@ -48,7 +48,7 @@ export interface ConflictDetail {
 }
 
 export interface PreviewResult {
-  contract: 'hatsu.amaterasu-preview/v0.1';
+  contract: 'hatsu.amaterasu-preview/v1';
   status:
     | 'preview launched'
     | 'dry-run plan ready'
@@ -753,7 +753,7 @@ function spawnNenAsync(
 
 function baseResult(fields: Partial<PreviewResult>): PreviewResult {
   return {
-    contract: 'hatsu.amaterasu-preview/v0.1',
+    contract: 'hatsu.amaterasu-preview/v1',
     status: 'error',
     executed: false,
     deferred: false,

@@ -368,7 +368,7 @@ nen stop [--who <name>] [--gate G1|G1-M|G2|G3|G4|G5] [--notified] [--mark]
 
 **So `jutaisho` § 6's `nen stop --mark` is a real verb that is not available at the pin**, and § 3's by-hand
 write is what runs until `dependency.pinned_ref` moves. **And the two marker shapes do not agree**:
-nen's is `nen.stop.mark/v0.1` with five keys; Hatsu's is `hatsu.stop-marker/v0.1` and carries `title`,
+nen's is `nen.stop.mark/v0.1` with five keys; Hatsu's is `hatsu.stop-marker/v1` and carries `title`,
 `body`, `reportUrl`, `sound` and `rungs` besides. `hooks/stop-bell.sh` reads `gate` and `title` and defaults
 `title` to *"A decision is waiting."*, so **nen's marker would ring with the generic line every time** — a
 degradation, not a failure. **Finding F2.**
@@ -416,7 +416,7 @@ Per the evidence-record convention: these are recorded, not filed.
 | | |
 |---|---|
 | **F1** | **A model *alias* and a model *id* are different things, and only the alias is stable.** `nen/workflow.json`'s `models` is deliberately versionless (`models.rule`), but every surface's CLI wants a versioned id — `gpt-5.6-sol` today. Nothing in nen resolves one to the other, and nothing should guess. A future `nen model resolve --surface codex --tier deep` that ran the surface's own catalogue probe would close it; until then, read the catalogue (§ 3.5). |
-| **F2** | **`nen stop --mark`'s marker and `hatsu.stop-marker/v0.1` are different shapes** (§ 4.1). nen's is the narrower and carries no `title`, so Hatsu's own hook rings with a generic line. Not a defect in nen — its marker records what *nen* knows — but the two must be reconciled in the change that moves the pin, by decision rather than by default. |
+| **F2** | **`nen stop --mark`'s marker and `hatsu.stop-marker/v1` are different shapes** (§ 4.1). nen's is the narrower and carries no `title`, so Hatsu's own hook rings with a generic line. Not a defect in nen — its marker records what *nen* knows — but the two must be reconciled in the change that moves the pin, by decision rather than by default. |
 | **F3** | **`check` calls a stale mirror `hand-edited` when the edit was to the SOURCE** (§ 2.4). Byte-accurate and momentarily misleading in a CI log. A fifth class, or a note when the source's mtime is newer, would read better; the current wording is defensible and is recorded rather than filed. |
 | **F4** | **`notifications.turn` is still not in `nen.workflow/v0.1`** (§ 4.2), after `0.4.0` shipped the loader. Hatsu's own key, defined in `jutaisho` § 2, now targeting nen `0.5.0`. |
 | **F5** | **`--help` is not a capability probe on an older nen** (§ 2.3): `nen surface mirror generate --help` exits `0` with the *generic* help on `0.3.0`. Any caller testing for a verb by running its `--help` and checking the exit code gets a false positive. The guard here probes the banner text instead; a `nen --has-verb <name>` or a machine-readable verb index would make that unnecessary. |

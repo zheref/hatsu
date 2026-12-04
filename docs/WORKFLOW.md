@@ -1409,7 +1409,7 @@ No ownership record is made for an integration PR or a PR into `branch.base`.
 **The run manifest is nen's** (HR-5, `nen.run/v0.1`, `<git common dir>/.nen/runs/<run id>.json`; zheref/hatsu#423).
 `start` parses the invocation, resolves the idle profile, opens the manifest through `nen run start --id <run id>
 --target <owner/name> --repo <checkout> [--idle-answers <json>]` and only then writes its own ownership record
-(`hatsu.futon.run/v0.3`: id, repo, invocation, selector, `startedAt` copied from nen's manifest — one owner —,
+(`hatsu.futon.run/v1`; the `v0.1`–`v0.3` records an earlier Hatsu wrote stay readable, never written back: id, repo, invocation, selector, `startedAt` copied from nen's manifest — one owner —,
 `dry`, the idle profile's `terminal`, `budget` and `source`, and a dry run's `predictions[]` — no PRs, no parks,
 no answers). A refused or non-`started` nen start, or a manifest storing other `idleAnswers` than the map sent,
 refuses `start` (exit 1), so no record names a run nen never opened; a record that cannot be written names
@@ -1805,7 +1805,7 @@ Moved out of [`cleanup`](../claude/skills/cleanup/SKILL.md) § 7 by reference, u
 [HR-210](ROSTER.md#hr-210)). When Shizuku closes a plan whose picker the maintainer answered
 ([`cleanup`](../claude/skills/cleanup/) § 3, step 3), every deterministic or proposed `plan[]` row the answer
 did not pick, whether left unticked under **A** or **B** or kept by **C** `none`, is appended to
-`<core>/.nen/cleanup/declined.jsonl`, one JSON line per row: `contract` (`hatsu.cleanup.declined/v0.1`),
+`<core>/.nen/cleanup/declined.jsonl`, one JSON line per row: `contract` (`hatsu.cleanup.declined/v1`),
 `object` (the row's path, branch or ref, as the plan names it), `class` (`deterministic` or `proposed`),
 `bytes` (its `du -sk` reading in bytes), `marker` (the plan's `<slug>`), `at` (the close time, ISO
 8601) and `firstAt` (when the row was first declined: its latest line's `firstAt` where `object`,
@@ -2370,10 +2370,10 @@ came from — for a bare `--git-dir` aimed at a linked worktree, that worktree's
 primary checkout's. The script's own header carries the fifty-seven cases this was
 verified against (by 2026-09-10), and [`ab/guard-base-branch.md`](ab/guard-base-branch.md) carries the transcripts.
 
-**The stop marker** is `hatsu.stop-marker/v0.1`, written by `jutaisho` and read by the hook:
+**The stop marker** is `hatsu.stop-marker/v1`, written by `jutaisho` and read by the hook:
 
 ```json
-{ "contract": "hatsu.stop-marker/v0.1", "at": "<ISO-8601>", "gate": "G5",
+{ "contract": "hatsu.stop-marker/v1", "at": "<ISO-8601>", "gate": "G5",
   "who": "kurapika", "title": "<one line>", "body": "<one line>",
   "reportUrl": "<url or path>", "sound": "<notifications.sound>", "rungs": ["os", "sound"] }
 ```
@@ -2473,7 +2473,7 @@ live, by 2026-09-10, and recorded in the matching `docs/ab/<skill>.md` under *Re
 | Residue | Where | Why it is still residue |
 |---|---|---|
 | **RETIRED at nen `0.13`**: the push (`wc publish`), the rebase and the merge (`wc catch-up`), the commit (`commit write`), the PR (`pr open`), the stash-and-restore (`shu warmup --carry`) and both sides of a conflict (`catch-up`'s `conflicted[]`) | `aka`, `murasaki`, `ao`, `kokusen`, `shibari`, `breath` | each is a verb in `0.13`; only a `:1:` base stage is still `git show` |
-| the marker's SHAPE — `hatsu.stop-marker/v0.1` | `jutaisho` | `nen stop --mark` writes a poorer document with no `title`, `sound` or `rungs`, and **replaces** the file; adopting it would ring the generic line on every gate. Kept deliberately |
+| the marker's SHAPE — `hatsu.stop-marker/v1` | `jutaisho` | `nen stop --mark` writes a poorer document with no `title`, `sound` or `rungs`, and **replaces** the file; adopting it would ring the generic line on every gate. Kept deliberately |
 | removing the marker on a hookless surface | `jutaisho` | `--mark` writes and never removes |
 | a coverage tool's own exclusions | `byakugan` | `--touched` narrows the rows nen parsed; it cannot know what was never instrumented |
 | embedding a capture as a `data:` URI | `spiritual-message` | no verb turns a PNG into one |

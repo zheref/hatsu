@@ -79,7 +79,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
 
-CONTRACT = "hatsu.tenkai.adoption/v0.1"
+CONTRACT = "hatsu.tenkai.adoption/v1"
 _FIXTURES: list = []
 HOSTED_RUNNER = "ubuntu-latest"
 WORKFLOW_PATH = ".github/workflows/pr-readiness.yml"

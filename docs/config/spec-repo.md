@@ -148,7 +148,7 @@ One persistence model (HR-6 makes `spec.md` canon; the *living spec* shape is th
 | the parity rows | `nen spec parity --repo <spec> (--folder <dir> \| --family <name>) [--target <owner/name>[,<owner/name>...]]` | `dowsing-chain` §§ 7, 10; § *The convergence table at readiness* |
 | dispatch groups and their issue bodies | `nen spec tasks groups --repo <spec> --folder <dir> [--group <id>]` | `dowsing-chain` § 8 |
 | `<root>/traceability.md` | `nen spec trace --repo <spec> --family <name> [--write]` | `dowsing-chain` § 7 |
-| the run record | `nen run record read --schema hatsu.spec.run/v0.1 --id <run-id>` · `nen run record write --schema hatsu.spec.run/v0.1 --id <run-id> --from <file>` | `dowsing-chain` § 11 |
+| the run record | `nen run record read --schema hatsu.spec.run/v1 --id <run-id>` · `nen run record write --schema hatsu.spec.run/v1 --id <run-id> --from <file>` | `dowsing-chain` § 11 |
 
 **Where a verb reads less than this page states**, said rather than filled in by hand: `nen spec converge` reads FR, SC and story lines, not the `AC-###` scenario lines, so a table keyed by scenario is not what it prints (filed as zheref/nen#525); a member the folder never cites reads `converged` over zero citations, which this page reads as *nothing compared*; and `nen spec coverage` writes no `coverage.json`.
 
@@ -232,11 +232,11 @@ Read from the **spec repository's** `nen/workflow.json`. The `port` domain exist
 
 ## The run record
 
-`${XDG_STATE_HOME:-$HOME/.local/state}/hatsu/specs/<run-id>.json` — [`ports.md`](ports.md)'s discipline, its own directory: `hatsu/specs/` created `0700`, each record `0600`, written whole at every step boundary by **`nen run record write --schema hatsu.spec.run/v0.1 --id <run-id> --from <file>`** (validated, then a `0600` temp file renamed into the `0700` directory; `--dry-run` reports `would-write`) and read back by `nen run record read`, **never written by a run's `--dry-run`**, never removed by a run. **`hatsu:cleanup` § 4's read**: each `hatsu/specs/<id>.json` through `nen run record read --schema hatsu.spec.run/v0.1 --id <id> --json`, and each `hatsu/ports/<id>.json` as [`ports.md`](ports.md) § *The run record* states it (nen ships no `hatsu.port.run/v0.1` schema, so that one is the file read whole); a record reading `valid` (or well-formed) with `next` `done` or `declined` and `at` older than 30 days is a **proposed** row, one with any other verdict a **named** row, never removed. Pointers, never truth.
+`${XDG_STATE_HOME:-$HOME/.local/state}/hatsu/specs/<run-id>.json` — [`ports.md`](ports.md)'s discipline, its own directory: `hatsu/specs/` created `0700`, each record `0600`, written whole at every step boundary by **`nen run record write --schema hatsu.spec.run/v1 --id <run-id> --from <file>`** (validated, then a `0600` temp file renamed into the `0700` directory; `--dry-run` reports `would-write`) and read back by `nen run record read`, **never written by a run's `--dry-run`**, never removed by a run. **`hatsu:cleanup` § 4's read**: each `hatsu/specs/<id>.json` through `nen run record read --schema hatsu.spec.run/v1 --id <id> --json`, and each `hatsu/ports/<id>.json` as [`ports.md`](ports.md) § *The run record* states it (nen ships no `hatsu.port.run/v1` schema, so that one is the file read whole); a record reading `valid` (or well-formed) with `next` `done` or `declined` and `at` older than 30 days is a **proposed** row, one with any other verdict a **named** row, never removed. Pointers, never truth.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema` | string | exactly `hatsu.spec.run/v0.1`; any other value is refused |
+| `schema` | string | exactly `hatsu.spec.run/v1`; any other value is refused |
 | `caller` | `dowsing-chain` | a record with another caller is refused, naming its own resume line |
 | `runId` | string | equal to the file's basename, the pattern below |
 | `mode` | `capture` · `recapture` · `dispatch` · `wave` | the template that started the run |
@@ -268,7 +268,7 @@ Validated whole and newline-refusing (Python `re.fullmatch`), before any path is
 | `member/nen/repos.json` | a member's copy of the same `families[]` (identical, so no `missing-configuration`) — `scripts/spec_family_agree.mts` agrees on it, refuses a drifted copy naming the member and the path, reads reordered keys as agreeing, refuses a copy with no `families[]` and exits `2` on a spec copy with none; its own cases are lane `spec-family-agree-guard` |
 | `specs/001-fixture-capability/spec.md` | every citation and marker form once, the Clarifications session shape, the prose-made line, and a source-data block carrying a triple-backtick run inside a longer fence — `nen spec check`'s counts |
 | `delivery/issue.md`, `pr-accounted.md`, `pr-outside.md` | a spec-derived issue and two PR bodies — `nen spec coverage`'s delivery form read as § *The PR Spec section* says: `accounted`, an outside id as row `spec-coverage`, and on a nen without the verb the wiring stop |
-| `run-record.json` | a `hatsu.spec.run/v0.1` record at `next: constitution` — `nen run record write --dry-run`, where the nen on `PATH` carries the verb (else `NOT CHECKED`, said) |
+| `run-record.json` | a `hatsu.spec.run/v1` record at `next: constitution` — `nen run record write --dry-run`, where the nen on `PATH` carries the verb (else `NOT CHECKED`, said) |
 
 **The `nen repo classify` and `nen repo resolve` readings above hold only on a copy of `spec-repo/` into its own repository whose origin is `fixture-owner/fixture-spec`**; run in place they read the enclosing Hatsu checkout's slug, role canon, gate G4.
 

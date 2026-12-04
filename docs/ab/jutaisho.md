@@ -261,7 +261,7 @@ reads `gate` and `title` and falls back to *"A decision is waiting."* when `titl
 adopting nen's marker would ring the generic line on every gate and drop the report link out of the
 notification entirely.
 
-**The decision the skill recorded as due is therefore taken, and it is to keep `hatsu.stop-marker/v0.1`.**
+**The decision the skill recorded as due is therefore taken, and it is to keep `hatsu.stop-marker/v1`.**
 Recorded here as a **kept residue with its reason**, not an oversight. It lapses the day nen's marker
 carries a title, or the day Hatsu decides a generic bell is acceptable — neither of which is a default.
 What *is* adopted from the release: `nen parse izanami` now classifies `stop` **write-flag-gated** on
@@ -314,7 +314,7 @@ know it. § 1 keeps both spellings so a run already written the long way needs n
 § Residue 1, 6 and 8 are unchanged at this pin. `nen stop --mark` still writes
 `nen.stop.mark/v0.1` — no `title`, no `body`, no `reportUrl`, no `sound`, no `rungs` — and still
 replaces an existing marker, so `hooks/stop-bell.sh` would ring the generic line on every gate.
-`hatsu.stop-marker/v0.1` is kept **on purpose**, and the `rm -f` on Codex and Cursor is still by
+`hatsu.stop-marker/v1` is kept **on purpose**, and the `rm -f` on Codex and Cursor is still by
 hand because `nen stop --mark` writes and never removes.
 
 ## Dated verification, 2026-10-23 — every picker answer recorded, a ROSTER row rendered from the record (zheref/hatsu#443)

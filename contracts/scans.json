@@ -1,5 +1,5 @@
 {
-  "contract": "hatsu.scans/v0.2",
+  "contract": "hatsu.scans/v1",
   "$comment": "The ONE source of the deterministic security-scan rows hanten runs before Feitan reads (hanten section 2a; claude/agents/feitan.md). They are DATA here for the same reason the Nen pin is data in nen/contract.json: a version, URL or asset name written into skill prose is a value nobody bumps and nobody can check. 'The pinned release' is not a pin -- this file is. Where a copy of any value below disagrees with this file, this file wins and the copy is the bug. A row that cannot run is reported as NOT SCANNED, never as clean.",
   "authority": "Hanten and Feitan read these values at run time. They never remember a version, never resolve 'latest', and never run a downloaded binary whose checksum has not verified against the published manifest named here.",
   "secretScan": {

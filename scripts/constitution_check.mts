@@ -53,7 +53,7 @@ export interface Clause {
   readonly line: number;
 }
 export interface Verdict {
-  readonly contract: 'hatsu.constitution-check/v0.2';
+  readonly contract: 'hatsu.constitution-check/v1';
   readonly request: string;
   readonly roster: string;
   readonly constitution: { readonly source: string; readonly tag: string; readonly sha: string };
@@ -225,7 +225,7 @@ export function check(options: Options): Verdict {
   const record = `constitution-check: floor=${floor.join(',')}; listed=${listed.join(',') || 'none listed'}; not-binding=${unbound.join(',') || 'none'}; dangling=${dangling.join(',') || 'none'}; CON at ${con.tag} ${con.sha.slice(0, 12)}`;
   const begin = (options.beginNote ?? '').trim();
   return {
-    contract: 'hatsu.constitution-check/v0.2',
+    contract: 'hatsu.constitution-check/v1',
     request: options.request,
     roster: rosterPath,
     constitution: { source: options.source, tag: con.tag, sha: con.sha },

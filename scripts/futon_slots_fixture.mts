@@ -16,7 +16,7 @@ export function checkSlots(): void {
     const manifest = join(root, '.git/.nen/runs', `${id}.json`);
     writeFileSync(manifest, JSON.stringify({ id, repo: 'zheref/hatsu', prs: [1, 2, 3].map(pr => ({ pr, kind: 'delivery' })) }));
     writeFileSync(join(root, '.git/hatsu/futon', `run-${id}.json`), JSON.stringify({
-      contract: 'hatsu.futon.run/v0.3', id, repo: 'zheref/hatsu', invocation: 'hatsu:futon hatsu@model/gpt',
+      contract: 'hatsu.futon.run/v1', id, repo: 'zheref/hatsu', invocation: 'hatsu:futon hatsu@model/gpt',
       selector: 'model/gpt', startedAt: '2026-11-25T00:00:00Z', dry: false, idle: null }));
     const log = join(dir, 'calls.jsonl');
     const common = `const fs=require('fs'),a=process.argv.slice(2),e=process.env;const at=f=>a[a.indexOf(f)+1];\n`;

@@ -37,8 +37,9 @@
 #     "options": [ ... ], "proposedIssue": { ... } }
 # v0.1 carries the first five keys only. This hook reads `gate`, `title`,
 # `body` and `reportUrl`; a v0.1 marker rings with a generic title. The older
-# `hatsu.stop-marker/v0.1` shape (v0.38.0 and before) carried the same three
-# strings under the same names and still rings. Freshness is the FILE's mtime,
+# `hatsu.stop-marker/v0.1` shape (v0.38.0 and before; `jutaisho` now writes
+# `hatsu.stop-marker/v1`) carried the same three strings under the same names and
+# still rings: this hook never switches on the `contract` string. Freshness is the FILE's mtime,
 # not `at`: comparing a timestamp in a string needs a date parser, and the
 # mtime is the same fact without one.
 #
