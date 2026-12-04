@@ -257,6 +257,11 @@ exit 1
     "  pull_request_review:",
     "    types: [submitted, edited, dismissed]",
   ], "the rendered workflow declares exactly the allowed event actions");
+  equal(live.slice(live.indexOf("concurrency:"), live.indexOf("permissions:")), [
+    "concurrency:",
+    "  group: pr-readiness-${{ github.event.pull_request.number }}",
+    "  cancel-in-progress: false",
+  ], "the consumer render preserves an active opened or review run when a new event arrives");
   equal(live[live.indexOf("  readiness:") + 1],
     "    if: ${{ github.repository == '" + slug + "' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false }}",
     "the rendered job requires this repository, a same-repository head and a non-draft PR");

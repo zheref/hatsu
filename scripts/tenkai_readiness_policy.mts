@@ -142,7 +142,18 @@ export function readReadinessTemplate(hatsuRoot: string): ReadinessTemplate | nu
   if (source === undefined) {
     throw new Error("no template at " + join(hatsuRoot, relative) + " — --hatsu-root must point at a Hatsu checkout or plugin root");
   }
-  return { source: source.replace(/\r\n?/g, "\n"), ref };
+  const normalized = source.replace(/\r\n?/g, "\n");
+  // The shipped template uses one canonical block in both render paths.
+  const uncommented = normalized.split("\n")
+    .filter(line => line.trim() && !line.trimStart().startsWith("#"))
+    .join("\n");
+  const concurrency = uncommented.match(/^concurrency:\n(?:^[ \t]+[^\n]+\n)+/m)?.[0];
+  const expected = "concurrency:\n  group: pr-readiness-${{ github.event.pull_request.number }}\n  cancel-in-progress: false\n";
+  const concurrencyKeys = uncommented.match(/^[ \t]*(?:concurrency|"concurrency"|'concurrency')[ \t]*:/gm);
+  if (concurrency !== expected || concurrencyKeys?.length !== 1) {
+    throw new Error("Hatsu's readiness template must use the per-PR group with cancel-in-progress: false and no overrides (HA#594, HA#648)");
+  }
+  return { source: normalized, ref };
 }
 
 export function readinessTemplateDigest(template: ReadinessTemplate | null): string | null {

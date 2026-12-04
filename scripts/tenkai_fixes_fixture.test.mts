@@ -71,8 +71,9 @@ test('readiness inputs distinguish absent declarations from unsafe or malformed 
   mkdirSync(join(templateRoot, 'templates'));
   writeFileSync(join(templateRoot, 'nen/contract.json'), '{"dependency":{"pinned_ref":"v1"}}');
   const template = join(templateRoot, 'templates/pr-readiness.yml');
-  writeFileSync(template, 'name: readiness\r\n');
-  expect(readReadinessTemplate(templateRoot)).toEqual({ ref: 'v1', source: 'name: readiness\n' });
+  const readiness = readFileSync(join(source, 'templates/pr-readiness.yml'), 'utf8');
+  writeFileSync(template, readiness.replaceAll('\n', '\r\n'));
+  expect(readReadinessTemplate(templateRoot)).toEqual({ ref: 'v1', source: readiness });
   writeFileSync(template, Buffer.from([0xff]));
   expect(() => readReadinessTemplate(templateRoot)).toThrow('must be UTF-8');
 });
@@ -334,4 +335,39 @@ test('HA#605 AC-1..AC-5: non-blocking adoption notices flag missing declarations
   // HA#560 unknown catalogue stamp row routes to plugin update.
   expect(fixFor({ id: 'pr.sections', state: 'blocked', detail: 'pr.sections: stamp bbbbbbb is newer or unknown to this plugin' }, rows,
     { repo: '/tmp/r', root: source, slug: 'acme/widget' })).toMatchObject({ fill: 'route', edit: expect.stringMatching(/bakuryuha/) });
+});
+
+const readinessTemplate = 'templates/pr-readiness.yml';
+const readinessConcurrency = 'concurrency:\n  group: pr-readiness-${{ github.event.pull_request.number }}\n  cancel-in-progress: false\n';
+
+test.each([readinessTemplate, '.github/workflows/pr-readiness.yml'])(
+  'HA#594 and HA#648: %s preserves active readiness runs for the same PR',
+  (path) => {
+    const workflow = readFileSync(join(source, path), 'utf8');
+    const concurrency = workflow.match(/^concurrency:\n(?:^  [^\n]+\n)+/m)?.[0];
+    expect(concurrency).toBe(readinessConcurrency);
+  },
+);
+
+test('HA#594: the template header explains queuing and routes action_required to Nen', () => {
+  const header = readFileSync(join(source, readinessTemplate), 'utf8').split(/^on:/m)[0];
+  expect(header).toContain('NON-CANCELLING READINESS');
+  expect(header).toContain('pending');
+  expect(header).toContain('action_required');
+  expect(header).toContain('zheref/nen#659');
+});
+
+test.each([
+  ['active cancellation', (yaml: string) => yaml.replace(/^  cancel-in-progress:.+$/m, '  cancel-in-progress: true')],
+  ['duplicate cancellation key after a comment', (yaml: string) => yaml.replace(/^  cancel-in-progress:.+$/m,
+    '$&\n# Repeated policy\n  cancel-in-progress: true')],
+  ['second workflow group', (yaml: string) => yaml + '\nconcurrency: duplicate\n'],
+  ['job override', (yaml: string) => yaml.replace('  readiness:\n', '  readiness:\n    concurrency: duplicate\n')],
+])('HA#594: adoption refuses %s in the readiness template', (_label, mutate) => {
+  const root = temp();
+  mkdirSync(join(root, 'nen'));
+  mkdirSync(join(root, 'templates'));
+  writeFileSync(join(root, 'nen/contract.json'), '{"dependency":{"pinned_ref":"v1"}}');
+  writeFileSync(join(root, readinessTemplate), mutate(readFileSync(join(source, readinessTemplate), 'utf8')));
+  expect(() => readReadinessTemplate(root)).toThrow('HA#594');
 });
