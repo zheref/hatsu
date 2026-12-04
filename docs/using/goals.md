@@ -43,6 +43,10 @@ Pick the form by whether the target can grow while the session runs.
 | a set you can only describe: "every open `p1` issue" | a `query-count` condition, **frozen** at session start | the numbers the query returned at freeze time; new matches never enter it |
 | a set you can only describe, and you want it re-read each turn | a `query-count` condition, **not frozen** (live) | whatever the query returns now; this is the form that can grow, so use it only where growth is the point |
 
+A mixed target (named numbers plus a described set) is several conditions, one row each, and
+`all: true` requires every one. A target no command can count ("the issues were solved well") has no
+row here; it is a `/goal` condition (§ 6).
+
 A goal whose scope can grow is written one of two ways, and both state when the scope is captured:
 
 - Name the numbers in the goal definition. Nothing can be added to a list.
@@ -50,7 +54,8 @@ A goal whose scope can grow is written one of two ways, and both state when the 
   writes a snapshot; every later check reads only those numbers.
 
 `nen goal freeze` is its own command. `nen goal check` never creates a scope, which keeps checking
-separate from capturing. Freeze once per session, with that session's id and a new output path
+separate from capturing. Freeze once per session, with that session's id (`$SESSION_ID` below is the host's `session_id`; § 4
+shows where it comes from) and a new output path
 (`nen goal freeze` refuses to overwrite an existing snapshot), and never on each turn:
 
 ```sh
@@ -113,7 +118,8 @@ Numbers are unique positive integers. An explicitly empty fixed list is met.
 { "kind": "prs-closed", "numbers": [610] }
 ```
 
-**`prs-merged`**: a PR must have landed. A delivery session does not merge its own PR, so a hook-gated
+**`prs-merged`**: a PR must have landed. Where the session may not merge its own PR (a Hatsu delivery session stops at the human gate,
+[`docs/ROSTER.md`](../ROSTER.md)), a hook-gated
 `prs-merged` goal over one waits on the maintainer and ends through the unchanged-evidence guard (§ 5).
 `prs-closed` is also met by closing a PR without merging it, so it names a different goal.
 
@@ -147,10 +153,12 @@ reader acts on.
 | Verdict | CLI exit | Meaning | What the reader sees |
 |---|---|---|---|
 | `met` | `0` | every condition holds | the object, with empty `unmet` lists |
-| `not-met` | `1` | at least one condition does not hold | the object, each failing condition's `unmet` names the items holding it open: open items, PRs not merged for `prs-merged`, and for a live `query-count` every item the query returned |
+| `not-met` | `1` | at least one condition does not hold | the object, each failing condition's `unmet` names the items holding it open: open items, PRs not merged for `prs-merged`, and for a live `query-count` every item the query returned (a live `query-count` that fails on too few results has an empty list) |
 | `error` | `2` | the check could not evaluate: a malformed definition, a changed definition, a missing snapshot, a session mismatch, an unreadable or partial tracker result | an object with `contract`, `verdict` `error`, `readAt` and `error` (the reason); there is no `scope` or `conditions` |
 
-`error` is never `met`. A check that could not read the tracker says so; it does not pass.
+`error` is never `met`. A check that could not read the tracker says so; it does not pass. An exit `2`
+with no JSON object is a usage refusal (an unknown option, or a nen without the verbs, § 4), never an
+evaluation and never a pass.
 
 ## 4 · Wire the end-of-turn check
 
@@ -161,6 +169,13 @@ stdin and **always exits `0` once invoked**, whatever the verdict:
 - `not-met` blocks the stop and hands the agent a reason that names each unmet item.
 - an evaluation error allows stopping with a visible message. It fails open, and it never reports the
   goal met.
+
+That guarantee starts once the adapter is invoked. The reference leaves errors before family dispatch
+and hook timeouts to the host, and a nen without the `goal` verb is one: on nen `0.31.0`,
+`nen goal check ... --hook claude-code` exits `2` with a usage error. A host reads that exit by its own
+rule, and the Claude Code and Codex hook references treat exit `2` on `Stop` as keep working, so a hook
+installed on a nen that lacks the verbs can hold every stop until the host's own cap. Run `nen goal --help` and the test
+invocation in the checklist before installing any hook.
 
 Three modes exist: `claude-code`, `codex` and `cursor`. They are protocol-tested adapters; the nen
 reference does not claim end-to-end validation on a live host. The hook is yours to install: nen and
@@ -175,6 +190,35 @@ takes the session from stdin (`session_id`, or `conversation_id` on Cursor), not
 a snapshot from another session, or a definition that changed since the freeze, is an `error`. A static
 command string cannot name a per-session file, which is why the wrapper exists. For a **live or fixed**
 goal, the `Stop` command needs only `--spec`.
+
+For a frozen goal, two small scripts carry the session id. The example is for Claude Code, whose hook
+input carries `session_id` on stdin; it uses `jq`, and it is untested on a live host. A `SessionStart`
+command runs `.nen/goals/freeze-session.sh`:
+
+```sh
+#!/bin/sh
+# Capture the scope once per session id; a resumed session keeps its snapshot.
+id=$(jq -r .session_id)
+out=".nen/goals/$id.frozen.json"
+[ -e "$out" ] || nen goal freeze --spec .nen/goals/backlog.json --session-id "$id" --out "$out" --json
+```
+
+and the `Stop` command runs `.nen/goals/check-session.sh`:
+
+```sh
+#!/bin/sh
+payload=$(cat)
+id=$(printf '%s' "$payload" | jq -r .session_id)
+printf '%s' "$payload" | nen goal check --spec .nen/goals/backlog.json \
+  --frozen ".nen/goals/$id.frozen.json" --hook claude-code
+```
+
+Register the first under `SessionStart` and the second under `Stop` in `.claude/settings.json`, in the
+same `command` shape as the example below.
+
+A freeze that exits `2` leaves no snapshot, and the check then reports an `error` and allows the stop
+visibly. An existing snapshot is kept, because freeze refuses to overwrite one and the snapshot already
+names this session.
 
 ### Claude Code
 
@@ -200,7 +244,11 @@ A not-met goal returns `decision: block` with the reason, and Claude Code contin
 
 Add the same shape to `.codex/hooks.json` with `--hook codex` (the nesting is the one Hatsu's own
 generated Codex hooks file uses; the nen reference gives the file name and the protocol only, so the
-shape is unverified on a live host):
+shape is unverified on a live host). With the Hatsu **plugin** install, which `codex.md` § 2 documents,
+Hatsu places no `.codex/hooks.json` in your repository and the file is yours. A legacy Hatsu placement
+copies a generated, marked `.codex/hooks.json` that the next `surface_bootstrap.sh --install-all`
+replaces, which would drop your entry and leave the session with no check; on that placement this
+wiring is unverified:
 
 ```json
 {
@@ -220,7 +268,12 @@ project skips every `.codex/` layer ([Codex](codex.md) § 3). Reference:
 
 ### Cursor
 
-Add a `stop` entry to `.cursor/hooks.json` (`version: 1`) with `--hook cursor`:
+Add a `stop` entry to `.cursor/hooks.json` (`version: 1`) with `--hook cursor`. **On a workspace Hatsu has
+adopted, that file is a symlink into the checkout's generated mirror**
+(`surfaces/cursor/hooks.json`, placed by `surface_bootstrap.sh --install-all` at every session start),
+so editing it edits the mirror for every repository the checkout serves and the next update reverts it.
+Where Hatsu places that link, this wiring is unverified; use it only in a workspace whose `.cursor/hooks.json`
+is your own file:
 
 ```json
 {
@@ -231,8 +284,8 @@ Add a `stop` entry to `.cursor/hooks.json` (`version: 1`) with `--hook cursor`:
 }
 ```
 
-Cursor reads `conversation_id` and `loop_count` from the hook input, continues the agent through
-`followup_message`, and receives `{}` to stop. Cursor documents no `systemMessage` on `stop`, so errors
+`--hook cursor` reads `conversation_id` and `loop_count` from Cursor's hook input, returns
+`followup_message` to continue the agent and `{}` to stop. Cursor documents no `systemMessage` on `stop`, so errors
 and the guard's stop explanation go to stderr. Reference: [Cursor hooks](https://cursor.com/docs/hooks#stop).
 
 ### Antigravity
@@ -251,13 +304,14 @@ A wiring example waits for a run that records what this host's `Stop` hook sends
 
 ## 5 · How the loop ends
 
-A hook-driven goal ends in one of four ways, and each leaves something to read.
+A hook-driven goal ends in one of five ways, and each leaves something to read.
 
 | Ends because | Where it shows | What you see |
 |---|---|---|
 | **the goal is met** | the verdict is `met`; the adapter returns `{}` | the session stops; the evidence file holds the final record |
 | **no progress** | the same evidence on consecutive checks | on the third consecutive check with unchanged evidence (`--unchanged-limit <n>` changes the limit) the adapter allows the stop and says so: `Goal remains not met. Stopping after 3 unchanged checks.` plus the unmet items. Claude Code and Codex receive it as `systemMessage`; Cursor receives it on stderr |
 | **the check errors** | the verdict is `error` | the session stops with a visible *could not evaluate* message and the reason; the goal is never reported met |
+| **the command never reached the adapter** | no `goal` verb, `nen` missing, or a hook timeout | the host's own exit-code rule applies, not nen's; Claude Code and Codex read exit `2` on `Stop` as keep working, so confirm `nen goal --help` first (§ 4) |
 | **the surface's own cap** | the host stops continuing | a host may cap consecutive continuations on its own (Cursor documents `loop_limit`; Claude Code and Codex are unverified here); read the host's hook reference in the links above. Whichever limit comes first ends the loop |
 
 A goal that cannot be satisfied (an item that needs a human, a closed set that includes a PR no session
@@ -284,7 +338,9 @@ so run both on a throwaway goal first and read what your surface does.
 - [ ] Each condition is one of `issues-closed`, `prs-closed`, `prs-merged`, `query-count`, with the item type its kind accepts.
 - [ ] `nen goal freeze` runs once per session with that session's id and a new output path.
 - [ ] The `Stop` hook passes `--hook <mode>` for its surface and `--frozen <session-specific file>` (through a wrapper that reads the session id from stdin) for a frozen goal.
-- [ ] `nen goal --help` prints the usage on the nen you run.
+- [ ] `nen goal --help` prints the usage on the nen you run, and one test invocation answers as expected:
+  `echo '{"session_id":"t","stop_hook_active":false}' | nen goal check --spec .nen/goals/backlog.json --hook claude-code`
+  prints `{"decision":"block",...}` for an unmet goal and `{}` for a met one.
 - [ ] You have read what the surface does at its own continuation cap.
 
 ## Sources

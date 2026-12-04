@@ -300,8 +300,10 @@ them ask for. They are described in [the hub's *Porting work between sibling
 repositories*](README.md#porting-work-between-sibling-repositories); run each with `--dry-run` first.
 
 **Ending a session on a checkable goal.** A `stop` entry in `.cursor/hooks.json` running `nen goal check
---hook cursor` keeps an unattended loop going until the tracker says the goal is met.
-[`goals.md`](goals.md) has the fixed-scope rules, the worked examples and the wiring.
+--hook cursor` continues the agent while the tracker reports the goal unmet, and lets the session go on a
+check error or after three unchanged checks. On a Hatsu-adopted workspace that file is a symlink into the
+generated mirror, so [`goals.md`](goals.md) marks the wiring unverified there; it has the fixed-scope
+rules and the worked examples.
 
 ---
 
