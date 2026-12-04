@@ -302,8 +302,12 @@ listing=""
 if [ "$have_nen" -eq 1 ]; then
   listing=$(nen stop list --repo "$cwd" --json 2>/dev/null || :)
 fi
+# Only the top-level key selects the listing: nen prints it two spaces deep, one line of its own, and every
+# mark row's own `contract` sits deeper, so a row can never pass for the listing's id.
+nl='
+'
 case "$listing" in
-  *'"contract": "nen.stop.list/v0.1"'* | *'"contract": "nen.stop.list/v1"'*)
+  *"$nl"'  "contract": "nen.stop.list/v0.1"'* | *"$nl"'  "contract": "nen.stop.list/v1"'*)
     # nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15); either id is the same listing.
     # Each listed marker's path and source, in order (oldest first); `unreadable`
     # rows are never rung and never cleared — nen names them on its own exit 1.
