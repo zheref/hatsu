@@ -3,7 +3,9 @@
 **A document only, and an input for the W3 stability-contract draft.** It lists what a future Hatsu
 pull request must change when Hatsu moves its nen pin from `0.31` to `1.0`, and the order that move
 needs. This pull request moves no pin, no digest and no `pinned_ref`. Each step below is its own pull
-request, and each merge, tag and publish needs the maintainer's own yes.
+request, and each merge, tag and publish needs the maintainer's own yes. The repin pull request folds
+what is still true here into [`docs/history/nen-repins.md`](../history/nen-repins.md) § v1.0.0 and
+removes this file (§ 2, row 16), so the repin notes keep one home.
 
 Read with: [`docs/NEN-CONTRACT.md`](../NEN-CONTRACT.md) § *The range* and § *Where `nen` is installed*,
 [`docs/history/nen-repins.md`](../history/nen-repins.md), and [`nen/contract.json`](../../nen/contract.json)
@@ -35,6 +37,7 @@ reviewer aliases, which nn-389 still allows.
 | 1 | `nen/contract.json` → `dependency.minimum` | `"0.31"` → `"1.0"`. From major 1 this means `>=1.0.0 <2.0.0`, and the floor is not consulted |
 | 2 | `nen/contract.json` → `dependency.zero_major_caveat` | Retire it, or rewrite it as history. Its `from_1_0_onward` reading becomes the rule. The block says it is bumped "when nen's own line gets there". This is that bump |
 | 3 | `nen/contract.json` → `dependency.minimum_semantics` | Drop the 0.x floor wording; state the 1.x reading |
+| 3a | [`docs/config/contract.json.md`](../config/contract.json.md) | The `minimum_semantics` and `zero_major_caveat` rows, which spell out the 0.x acceptance arithmetic. No guard ties this doc to the keys, so it changes by hand with rows 2 and 3 |
 | 4 | `nen/contract.json` → `dependency.pinned_ref` and `pinned_ref_semantics` | `v0.31.0` → `v1.0.0`, with the three platform SHA256 digests copied from the published Release's `SHA256SUMS`, never typed from memory |
 | 5 | `nen/contract.json` → `dependency.bootstrap.sha256` (and `scriptSha256` if `bootstrap/nen.sh` changed) | Move with the pin in the same pull request. The three bootstrapping workflows compare the linux-x64 binary with **`main`'s** copy of the digest (`docs/NEN-CONTRACT.md` § *The range*), and the trusted workflows read their pin from `.trusted`, which is `main`. So the repin pull request's own trusted checks still install and run the **old** 0.31 pair, and prove nothing about 1.0. Prove 1.0 locally, on a binary built or bootstrapped into a scratch directory, and treat the first runs on `main` after the merge as the first 1.0 runs in CI |
 | 6 | [`docs/NEN-CONTRACT.md`](../NEN-CONTRACT.md) § *The range* | The echoed pin line (`nen >= 0.31`, `v0.31.0` → `nen >= 1.0`, `v1.0.0`), which `scripts/plugin_version_refs.sh --check-nen-pin` holds to the contract. Add a table row for a **`0.31` pin read by a 1.x binary**: refused, *repin to `1.0`*. Today the table has only the `1.4` row. Retire the "the contract is bumped to say so when nen gets there" sentence |
@@ -43,10 +46,11 @@ reviewer aliases, which nn-389 still allows.
 | 9 | `docs/using/cursor.md` | The cloud install literals that copy `zheref/nen@v0.31.0`, `bootstrap.scriptSha256` and `bootstrap.sha256["linux-x64"]` |
 | 10 | `scripts/workflow_runner_policy_check.rb` | The `PINNED_REF` fixture value `v0.31.0`, if the check reads the live pin |
 | 11 | `claude/skills/ao/SKILL.md` § 3 and `scripts/publish_gate.sh` gate 1 | Once `minimum` is `1.0`, every binary that satisfies the pin requires `--trailer` on a merge. The "nen 0.31.0 has no such flag" branch and the `nen wc --help` probe can then go, and the flag becomes unconditional. Keep the probe if the repin must still serve a 0.31 host during the overlap (§ 4) |
-| 12 | `docs/ROSTER.md` HR-255 | Its sentence *"Those catch-up merge commits carry no `Hatsu-Agent:` trailer… the verb writes git's own merge message"* stops being true at the floor: nn-445 nen writes `Merge origin/<base>` with the trailer. This is a ruling's text. Annotate it through a ruling record; do not edit it silently |
+| 12 | `docs/ROSTER.md` HR-255 | Its sentence *"Those catch-up merge commits carry no `Hatsu-Agent:` trailer… the verb writes git's own merge message"* is already false on any host running an nn-445 build, and false everywhere at the floor: nn-445 nen writes `Merge origin/<base>` with the trailer. This is a ruling's text. Annotate it through a ruling record the maintainer makes, before the floor if they rule so; do not edit it silently |
 | 13 | `scripts/plugin_bump_check.sh` (and the same sentence in [`CONTRIBUTING.md`](../../CONTRIBUTING.md)) | The refusal text says *"on a 0.x plugin, the MINOR carries these, per SemVer 2.0.0 clause 4"*. This sentence moves at **Hatsu's own** 1.0, not at nen's. If both land on the same day, retire it in the Hatsu 1.0 proposal: from then on a breaking change is a major |
 | 14 | Plugin manifests | A minor bump at least (the floor is a behaviour change for every installed copy), in all three manifests, read live against `main` and every open pull request's claim |
 | 15 | `changelog.d/` | A fragment under `### Breaking` naming the new pin, and what a consumer pinned at `0.x` must do (§ 4) |
+| 16 | This file | Fold what is still true into `docs/history/nen-repins.md` § v1.0.0 (row 8) and delete it. `docs/NEN-CONTRACT.md` § *The range* links here for the probe (row 11); remove that paragraph in the same pull request |
 
 ## 3. Release order
 

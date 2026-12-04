@@ -123,6 +123,9 @@ refuses even a no-op. Where the usage line is absent — **the released nen v0.3
 that binary refuses it as an unknown option at exit `2`. The form is `Key: alias`, a colon and one space
 (not `nen commit format`'s `Key=value`), and the key is the one the target repository's
 `commits.allowedAttributionTrailers` admits for this run: `Hatsu-Agent`, never `Akatsuki-Agent` (§ 5).
+The persona is the one the publish run will require: a merge that carries a trailer loses
+`branch_authorship_check.sh`'s trailer-less tree exemption and is judged on its trailer instead, so a
+catch-up made under one persona and published under another fails gate 5.
 The clean merge then reads `Merge origin/<base>`, a blank line and that trailer; on nen 0.31.0 it keeps
 git's own message and no trailer.
 
