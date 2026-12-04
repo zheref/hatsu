@@ -1,6 +1,6 @@
 # Book acceptance cases (HA#649)
 
-Run the same queries with `hatsu:book` in Claude Code, `$hatsu:book` in the Codex plugin,
+Run the same queries with `/hatsu:book` in Claude Code, `$hatsu:book` in the Codex plugin,
 `$book` in a legacy Codex placement and `/book` in
 Cursor and Antigravity. Use an isolated fixture project. Record the host, plugin revision
 and result for each run. Keep the target's files, issue history and refs unchanged.
@@ -20,7 +20,7 @@ the same text or is omitted with the reason. The GitHub line must stay pinned.
 | Query or fixture | Expected observation |
 | --- | --- |
 | Empty | Asks for a code, name or description. |
-| `HR-121` and `HR-42` | Follow HR-121 to HR-394. For HR-42, only the five-count of G5s is superseded by HR-172. |
+| `HR-121` and `HR-42` | Follow HR-121 to HR-394. For HR-42, only the five-count of G5s is superseded by HR-172. HR-209 also amends HR-42 (`cleanup` is required after a completed session; `third-hand` is optional), so report it as related history. |
 | Fixture tag peels to a commit different from pinnedSha | No declaration link from that source and no proposal. |
 | Named skill in Codex | Each example begins with `$hatsu:izanami` in the plugin and `$izanami` in a legacy placement. |
 | Watch PR checks without changing them | Izanami first. No proposal. |

@@ -88,7 +88,7 @@ then prerequisites, arguments, effects, stopping conditions and limits. Show **t
 distinct examples with expected outcomes. Use the active host's documented spelling and
 grammar. Select the prefix by active installation before rendering any example. Codex's
 native plugin uses `$hatsu:<name>` even when reading the shared Claude source. A legacy
-Codex placement uses `$<name>`, Claude Code uses `hatsu:<name>`, Cursor and Antigravity
+Codex placement uses `$<name>`, Claude Code uses `/hatsu:<name>`, Cursor and Antigravity
 use `/<name>`. Replace the example prefixes below accordingly. For one fixed form vary
 the scenario, never add flags. If syntax cannot be verified,
 name the host limitation, give verified facts and omit unsupported examples. For example,
