@@ -3585,8 +3585,9 @@ previous effort's branch, merged **bottom-up** by the maintainer.
    stack. That is the default when the maintainer gives no word in an attended run (an idle run never stacks, § *Batch delivery* rule 4); futon § 5's integration branch is the
    other shape, typed. Efforts with disjoint paths may run as independent PRs against `branch.base`; an
    effort found to overlap after it was cut is caught up onto the stack's tip (`nen wc catch-up --base
-   <the previous effort's branch> --strategy rebase` while unpublished, `merge` once published) rather
-   than left to race.
+   <the previous effort's branch> --strategy rebase` while unpublished, `merge` once published, the
+   merge carrying `--trailer "Hatsu-Agent: <responsible-persona>"` wherever the binary advertises it,
+   ao § 3, nn-445) rather than left to race.
 2. **Cutting.** The first effort is cut from `origin/<branch.base>` with `nen shu warmup`; every later
    one from the previous effort's **published** branch — `nen shu warmup --repo <wt> --branch <next>
    --from <previous branch>`, which needs a local branch of that name (`git branch <prev> origin/<prev>`
