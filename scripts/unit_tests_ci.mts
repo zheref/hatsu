@@ -41,6 +41,8 @@ for (const [fixture, lane] of requiredFixtures) {
 // suite must actually execute in unit-tests.yml).
 const gated: Array<[string, string | readonly string[], string]> = [
   ['gh_api_read.mts', 'gh_api_read_fixture.mts', 'gh-api-read-guard'],
+  // dowsing-chain § 1's families[] agreement, HR-16's refusal (zheref/hatsu#446); interim until a nen verb owns it.
+  ['spec_family_agree.mts', 'spec_family_agree_fixture.mts', 'spec-family-agree-guard'],
   ['plugin_bump_api_retry.mts', 'plugin_bump_api_retry_fixture.test.mts', 'plugin-bump-api-retry-guard'],
   ['clause_id_guard.mts', 'clause_id_guard_fixture.mts', 'clause-guard'],
   // Breath § 4a's read set over the roster's status words (zheref/hatsu#505); interim until zheref/nen#554.
