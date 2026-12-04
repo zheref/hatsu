@@ -462,6 +462,14 @@ exit 1
   const legacy = text(repo, workflowPath);
   check(legacy.includes("TENKAI_GUARD_REQUIRED: true") && !existsSync(join(repo, GUARD_PATH)),
     "the prior process workflow expects the Ruby guard");
+  const cancellingLegacy = legacy.replace("cancel-in-progress: false", "cancel-in-progress: true");
+  assert.notEqual(cancellingLegacy, legacy);
+  put(repo, workflowPath, cancellingLegacy);
+  const concurrencyDrift = adopt("diagnose");
+  check(concurrencyDrift.state === "drift" && concurrencyDrift.detail.includes("readiness concurrency") &&
+    text(repo, workflowPath) === cancellingLegacy, "the registered Ruby route diagnoses concurrency-only drift without writing");
+  check(adopt("apply").state === "repaired" && text(repo, workflowPath) === legacy,
+    "the registered Ruby route re-renders an installed cancelling workflow");
   const wrongContext = legacy.replace("  readiness:\n", "  readiness:\n    name: other-readiness\n");
   assert.notEqual(wrongContext, legacy, "the fixture must rename the reported job context");
   const renamedLegacy = "# Local rendering note\n" + wrongContext;

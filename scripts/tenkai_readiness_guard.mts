@@ -5,7 +5,7 @@ import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, un
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import {
-  adoptionRole, adoptLegacyRequiredContext, adoptPortableReadiness, DEFER_READINESS, DEFERRED_READINESS, handlesPortableReadiness,
+  adoptionRole, adoptLegacyReadinessDrift, adoptPortableReadiness, DEFER_READINESS, DEFERRED_READINESS, handlesPortableReadiness,
   LEGACY_READINESS, READINESS_CONTEXT_CHANGED, readReadinessTemplate, readinessTemplateDigest, registryText,
   type LegacyReadiness, type RenderInputs,
 } from "./tenkai_readiness_policy.mts";
@@ -124,7 +124,7 @@ function workflowGate(repo: string, hatsuRoot: string, expectedReadiness?: Legac
       return row("staged", "the current workflow guard does not admit the JSON reader step",
         "land the guard's exact next-step policy in its own PR before installing the workflow");
     }
-    // Match the frozen registration table slots when the public context repair owns the workflow.
+    // Match the frozen registration table slots when the public repair owns the workflow.
     if (expectedReadiness && ![/\bEXPECTED_JOBS\s*=[\s\S]*?pr-readiness\.yml/,
       /\b(?:EXPECTED_TYPES|HARDENED_TYPES|BASE_TYPES)\s*=[\s\S]*?pr-readiness\.yml/,
       /\bEXPECTED_STEPS\s*=[\s\S]*?pr-readiness\.yml/].every(pattern => pattern.test(live))) {
@@ -151,7 +151,7 @@ if (mode === "diagnose-workflow" || mode === "apply-workflow") {
     ? workflowGate(repo, hatsuRoot, { repo, role: input.role, slug: input.repository, registry: input.registry, templateDigest: input.templateDigest })
     : row("blocked", READINESS_CONTEXT_CHANGED, "re-run diagnose");
   const result = gate.state === "satisfied"
-    ? adoptLegacyRequiredContext(repo, hatsuRoot, input, mode === "apply-legacy-context" ? "apply" : "diagnose")
+    ? adoptLegacyReadinessDrift(repo, hatsuRoot, input, mode === "apply-legacy-context" ? "apply" : "diagnose")
     : gate;
   process.stdout.write(JSON.stringify(result) + "\n");
 } else {

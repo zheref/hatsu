@@ -371,3 +371,21 @@ test.each([
   writeFileSync(join(root, readinessTemplate), mutate(readFileSync(join(source, readinessTemplate), 'utf8')));
   expect(() => readReadinessTemplate(root)).toThrow('HA#594');
 });
+
+test('HA#648: Tenkai repairs concurrency-only drift on an existing legacy consumer', () => {
+  const repo = scaffold();
+  const workflow = '.github/workflows/pr-readiness.yml';
+  const path = join(repo, workflow);
+  const state = (mode: string) => tenkai(repo, mode).items.find((item: { id: string }) => item.id === workflow);
+  expect(state('apply').state).toBe('repaired');
+  const current = readFileSync(path, 'utf8');
+  const cancelling = current.replace('cancel-in-progress: false', 'cancel-in-progress: true');
+  expect(cancelling).not.toBe(current);
+  writeFileSync(path, cancelling);
+
+  expect(state('diagnose')).toMatchObject({ state: 'drift', detail: expect.stringContaining('readiness concurrency') });
+  expect(readFileSync(path, 'utf8')).toBe(cancelling);
+  expect(state('apply').state).toBe('repaired');
+  expect(readFileSync(path, 'utf8')).toBe(current);
+  expect(state('apply').state).toBe('satisfied');
+}, 120_000);

@@ -122,6 +122,17 @@ export function adoptionRole(text: string | undefined, repository: string | null
   return { role, digest: createHash("sha256").update(text).digest("hex") };
 }
 
+function hasReadinessConcurrency(source: string): boolean {
+  // Both render paths emit this block. Ignore comments and blank lines when checking installed YAML.
+  const uncommented = source.split(/\r\n?|\n/)
+    .filter(line => line.trim() && !line.trimStart().startsWith("#"))
+    .join("\n");
+  const concurrency = uncommented.match(/^concurrency:\n(?:^[ \t]+[^\n]+\n)+/m)?.[0];
+  const expected = "concurrency:\n  group: pr-readiness-${{ github.event.pull_request.number }}\n  cancel-in-progress: false\n";
+  const concurrencyKeys = uncommented.match(/^[ \t]*(?:concurrency|"concurrency"|'concurrency')[ \t]*:/gm);
+  return concurrency === expected && concurrencyKeys?.length === 1;
+}
+
 function pinnedRef(hatsuRoot: string): string | null {
   try {
     const contract = inputText(hatsuRoot, "nen/contract.json");
@@ -143,14 +154,7 @@ export function readReadinessTemplate(hatsuRoot: string): ReadinessTemplate | nu
     throw new Error("no template at " + join(hatsuRoot, relative) + " — --hatsu-root must point at a Hatsu checkout or plugin root");
   }
   const normalized = source.replace(/\r\n?/g, "\n");
-  // The shipped template uses one canonical block in both render paths.
-  const uncommented = normalized.split("\n")
-    .filter(line => line.trim() && !line.trimStart().startsWith("#"))
-    .join("\n");
-  const concurrency = uncommented.match(/^concurrency:\n(?:^[ \t]+[^\n]+\n)+/m)?.[0];
-  const expected = "concurrency:\n  group: pr-readiness-${{ github.event.pull_request.number }}\n  cancel-in-progress: false\n";
-  const concurrencyKeys = uncommented.match(/^[ \t]*(?:concurrency|"concurrency"|'concurrency')[ \t]*:/gm);
-  if (concurrency !== expected || concurrencyKeys?.length !== 1) {
+  if (!hasReadinessConcurrency(normalized)) {
     throw new Error("Hatsu's readiness template must use the per-PR group with cancel-in-progress: false and no overrides (HA#594, HA#648)");
   }
   return { source: normalized, ref };
@@ -296,9 +300,9 @@ function writeOwned(repo: string, path: string, before: string | undefined, cont
   }
 }
 
-// The frozen adopter handles ordinary legacy readiness drift. Own only the
-// required-context defect here, after the same reader and Ruby policy gate.
-export function adoptLegacyRequiredContext(
+// Keep job-context and concurrency drift in the typed adoption path.
+// The reader and any repository-owned Ruby policy must admit the repair first.
+export function adoptLegacyReadinessDrift(
   repo: string, hatsuRoot: string, input: RenderInputs, mode: "probe" | "diagnose" | "apply",
 ): ReadinessRow | null {
   const path = READINESS_WORKFLOW;
@@ -310,7 +314,10 @@ export function adoptLegacyRequiredContext(
   try {
     const installed = regularText(repo, path);
     if (installed === undefined) return null;
-    const { runner: installedRunner, diagnostic } = inspectReadinessJob(hatsuRoot, path, installed);
+    const { runner: installedRunner, diagnostic: contextDiagnostic } = inspectReadinessJob(hatsuRoot, path, installed);
+    const concurrencyDiagnostic = hasReadinessConcurrency(installed) ? undefined
+      : path + ": readiness concurrency must use the per-PR group with cancel-in-progress: false and no overrides";
+    const diagnostic = [contextDiagnostic, concurrencyDiagnostic].filter(Boolean).join(". ");
     if (!diagnostic) return null;
     const leadingComments = installed.match(/^(?:(?:#[^\r\n]*|[ \t]*)\r?\n)*/)?.[0] ?? "";
     if (!leadingComments.split(/\r?\n/).includes(LEGACY_WORKFLOW_BANNER)) {
