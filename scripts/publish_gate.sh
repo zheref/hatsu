@@ -6,6 +6,8 @@
 # in a Claude Code session, so the chain ships here as a script and the skill block is one plain call.
 # BC-11 (ruling of 2026-10-17): the chain decides a push with a three-way exit, a verdict, so this script
 # is FROZEN to fixes only pending its port, nen's gated publish (zheref/nen#407 item 18).
+# Gate 1's conditional --trailer (nn-445, zheref/nen#445) is such a fix: without it, gate 1 refuses at
+# exit 2 on any nen that requires an attributed catch-up merge.
 # Every gate below is one link of the chain the prose stated, in the same order, and the push runs only
 # when each says yes — never `;`, `||`, a pipe or a lone `&` between them:
 #
@@ -100,7 +102,7 @@ gate() {  # $1 number, $2 label; the rest is the command. Prints the command and
 # 1. the freshness re-probe (a dry run probes without merging). The attribution is read off the binary
 # (nn-445): passed only where `nen wc --help` prints the catch-up `--trailer "Key: alias"` usage.
 attrib=()
-if "$nen" wc --help 2>/dev/null | grep -qF -- '--trailer "Key: alias"'; then attrib=(--trailer "Hatsu-Agent: $persona"); fi
+if "$nen" wc --help </dev/null 2>/dev/null | grep -qF -- '--trailer "Key: alias"'; then attrib=(--trailer "Hatsu-Agent: $persona"); fi
 if [ "$dry" = 1 ]; then
   gate 1 "catch-up re-probe is a no-op" "$nen" wc catch-up --repo "$repo" --base "$base" ${attrib[@]+"${attrib[@]}"} --dry-run --json
 else
