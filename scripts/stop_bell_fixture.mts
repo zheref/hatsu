@@ -258,6 +258,7 @@ try {
     const b = writeMarker(other, 'HA-IS-#2', 'G2', 'merge two');
     const unknown = hook(other, { NEN_STUB_LIST: listing(other, [{ source: 'gate', path: b, gate: 'G2' }], [], 'nen.stop.list/v9') });
     assert.ok(!unknown.some((c) => c.includes('Hatsu — G2: merge two')), 'an unknown listing id is not read as a listing');
+    assert.deepEqual(unknown.filter((c) => c.startsWith('clear')), [], 'an unknown listing id clears no gate marker');
   }
   console.log(`stop-bell fixture: ${cases} cases passed (one bell per gate, hour-old gates still ring, per-gate clears, off consumed, unreadable untouched, 0.26 and no-nen fallbacks, outside git, the real marking form, idle exit, hung and TERM-ignoring rungs bounded per rung and per run, the nen 1.0 /v1 listing)`);
 } finally {

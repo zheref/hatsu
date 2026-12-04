@@ -420,7 +420,7 @@ function exportRecord(argv: string[]): number {
   const found = records.find((r) => (r as { id?: unknown })?.id === id);
   if (!found) { console.log(`ruling-record: ${id} is not in effort ${effort}'s ledger`); return 1; }
   let record: AnswerRecord;
-  try { record = project(validate(found)); } catch (e) { throw new Wiring(`record ${id} from nen is not ${CONTRACT}: ${(e as Error).message}`); }
+  try { record = project(validate(found)); } catch (e) { throw new Wiring(`record ${id} from nen is not ${[...CONTRACTS].join(' or ')}: ${(e as Error).message}`); }
   if (!STEM.test(stemOf(record))) throw new Wiring(`record ${id}'s effort makes no file stem`);
   const body = `${JSON.stringify(record, null, 2)}\n`;
   // The record goes public: its text, decoded, passes the private-name guard and the secret-shape pass.
