@@ -105,6 +105,7 @@ try {
   expectWiring(/is missing/, 'no contract', '--root', join(scratch, 'home'));
   expectWiring(/is not JSON/, 'a non-JSON contract', '--root', fake('nonjson', '{'));
   expectWiring(/is not hatsu\.schedule\/v1/, 'an unknown contract id', '--root', fake('id', mutate((c) => { c.contract = 'hatsu.schedule/v9'; })));
+  expectWiring(/is not hatsu\.schedule\/v1/, 'a registry still on v0.1 is refused, naming /v1', '--root', fake('old', mutate((c) => { c.contract = 'hatsu.schedule/v0.1'; })));
   expectWiring(/row id drift-pass repeats/, 'a repeated row id', '--root', fake('dup', mutate((c) => { c.rows.push(c.rows[0]); })));
   expectWiring(/trigger\.cron is not five fields/, 'a cron that is not five fields', '--root', fake('cron', mutate((c) => { c.rows[0].trigger.cron = '0 9 * *'; })));
   expectWiring(/trigger\.form is not one of/, 'an unknown trigger form', '--root', fake('form', mutate((c) => { c.rows[0].trigger.form = 'Quarterly'; })));

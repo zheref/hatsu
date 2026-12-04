@@ -29,7 +29,7 @@ A port run outlives a session: it waits on a spec PR at **G2**, on setup declara
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema` | string | exactly `hatsu.port.run/v1`; any other value is refused |
+| `schema` | string | `hatsu.port.run/v1` when written; a record an earlier Hatsu wrote with `hatsu.port.run/v0.1` is read, never rewritten; any other value is refused |
 | `caller` | `kamui` \| `hiraishin` | the skill whose `resume` grammar continues it; a `resume` by the other skill is refused |
 | `runId` | string | equal to the file's basename; `<caller>-<code>-<is\|pr>-<n>-<yyyymmdd>[-<ordinal>]`, lowercase, the source object's `#` dropped — the exact pattern below |
 | `source` | string | the source object in object notation (`RA-IS-#12`) |

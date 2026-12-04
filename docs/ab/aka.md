@@ -17,7 +17,7 @@ no-op catch-up, otherwise lint the caught-up tree → full regression/instrument
 named verification phase is reusable by composites without squash or first-publish authority. Any
 later tree change invalidates it.
 The observed handoff fields are saved transiently at `.nen/regression/<lane>.json` under
-`hatsu.regression-capture/v1`; the skill identifies this as Hatsu residue rather than Nen proof.
+`hatsu.regression-capture/v0.1`; the skill identifies this as Hatsu residue rather than Nen proof.
 
 **A new skill, so there is no "old mechanics" column.** What this record establishes is that
 **two of aka's four safety properties have no enforcement in `nen` at `v0.3.0`** — the squash verb

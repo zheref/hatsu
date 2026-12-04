@@ -1152,7 +1152,7 @@ None of it is a rule.
   began writing the commit (kokusen), and § 0's stash-and-restore became `nen shu warmup --carry`
   (breath). The raw calls still named are § *Residue and owned dependencies*'s, not this list's.
 - **nen `0.11.0`** — the stop marker is nen's file (jutaisho): `.nen/last-stop.json` is written by
-  `nen stop --mark` as `nen.stop.mark/v0.2`; the hand-written `hatsu.stop-marker/v1` shape is still
+  `nen stop --mark` as `nen.stop.mark/v0.2`; the hand-written `hatsu.stop-marker/v0.1` shape is still
   **read** by the hook and **never written again**.
 - **The retired CI plane** (futon, backlog-loop). The retired skills routed issues to a CI lane agent
   through a routing table of CI lane labels, with Route and Wake rows, and spent their bulk on an App,

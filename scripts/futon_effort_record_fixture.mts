@@ -315,11 +315,33 @@ else process.exit(2);
   const legacyResume = resume(legacyRun, idleLine);
   expectStatus(legacyResume, 1, 'a v0.2 run, which opened no nen manifest, is never resumed');
   assert.match(String(legacyResume.stderr), /opened no nen manifest/);
-  // W16 Option A: a run record an earlier Hatsu wrote (v0.3, with its nen manifest) stays readable and resumes; nothing writes v0.3 back.
-  const legacyV3 = randomHex();
-  writeFileSync(join(root, '.git', 'hatsu', 'futon', `run-${legacyV3}.json`), JSON.stringify({ ...record(idleId), contract: 'hatsu.futon.run/v0.3', id: legacyV3 }));
-  expectStatus(manifestCall(['integrate', '--repo', root, '--run', legacyV3, '--branch', 'gpt/kurapika/futon-model-gpt-2026-10-25']), 0, 'a v0.3 run record, read-only legacy, is still read as a manifest-bearing run');
-  assert.equal(record(legacyV3).contract, 'hatsu.futon.run/v0.3', 'the legacy record is read; its contract string is never rewritten');
+  // W16 Option A: a run record an earlier Hatsu wrote (v0.3, with its nen manifest) stays readable as a manifest-bearing run,
+  // and every verb that rewrites it stores /v1: nothing writes v0.N back. v0.1 and v0.2 are refused by the rewriting verbs.
+  const legacyPath = (id: string) => join(root, '.git', 'hatsu', 'futon', `run-${id}.json`);
+  const legacyRecord = (contract: string, patch: Record<string, unknown> = {}) => {
+    const id = randomHex();
+    const { integration: _i, endedAt: _e, ...base } = record(idleId);
+    writeFileSync(legacyPath(id), JSON.stringify({ ...base, contract, id, ...patch }));
+    return id;
+  };
+  const onDisk = (id: string) => JSON.parse(readFileSync(legacyPath(id), 'utf8'));
+  const legacyInt = legacyRecord('hatsu.futon.run/v0.3');
+  expectStatus(manifestCall(['integrate', '--repo', root, '--run', legacyInt, '--branch', 'gpt/kurapika/futon-legacy']), 0, 'a v0.3 run is read as manifest-bearing and records its integration');
+  assert.equal(onDisk(legacyInt).contract, 'hatsu.futon.run/v1', 'integrate stores /v1, never the v0.3 it read');
+  assert.equal(onDisk(legacyInt).integration, 'gpt/kurapika/futon-legacy');
+  const legacyEnd = legacyRecord('hatsu.futon.run/v0.3');
+  expectStatus(manifestCall(['end', '--repo', root, '--run', legacyEnd]), 0, 'a v0.3 run ends');
+  assert.equal(onDisk(legacyEnd).contract, 'hatsu.futon.run/v1', 'end stores /v1, never the v0.3 it read');
+  assert.ok(onDisk(legacyEnd).endedAt, 'endedAt written');
+  const legacyDry = legacyRecord('hatsu.futon.run/v0.3', { dry: true });
+  expectStatus(manifestCall(['predict', '--repo', root, '--run', legacyDry, '--issue', 'HA#1', '--row', 'dry-prompt']), 0, 'a dry v0.3 run takes a prediction');
+  assert.equal(onDisk(legacyDry).contract, 'hatsu.futon.run/v1', 'predict stores /v1, never the v0.3 it read');
+  for (const old of ['hatsu.futon.run/v0.1', 'hatsu.futon.run/v0.2']) {
+    const noManifest = legacyRecord(old);
+    const before = readFileSync(legacyPath(noManifest), 'utf8');
+    expectStatus(manifestCall(['end', '--repo', root, '--run', noManifest]), 1, `${old}, which opened no nen manifest, is never rewritten by end`);
+    assert.equal(readFileSync(legacyPath(noManifest), 'utf8'), before, `${old} stays byte for byte as it was written`);
+  }
   expectStatus(resume(runId, invocation), 0, 'an attended run resumes too, with no answers');
   expectStatus(call('bind', bind), 0, 'the resumed attended run still binds its stacked PR');
   // zheref/hatsu#424: --dry-run beside --idle, before or after it; nen never sees the token.

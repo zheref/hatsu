@@ -151,7 +151,7 @@ The installed Claude pack grants `node '<exact installed absolute Hatsu root>/sc
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `contract` | string | `hatsu.scans/v1` (v0.2: the node row's keys below and every row's `stacks`) | the shape | `hatsu:hanten` § 2a |
+| `contract` | string | `hatsu.scans/v1` (the v0.2 generation added the node row's keys below and every row's `stacks`) | the shape | `hatsu:hanten` § 2a |
 | `$comment`, `authority` | string | the rationale; that Hanten and Feitan never remember a version, resolve `latest`, or run an unverified binary | the reading discipline | `hanten`, Feitan |
 | `secretScan` | object | `tool: gitleaks`, `repository`, `version` (an exact tag), `versionSemantics`, `checksumsUrl`, `assetUrlTemplate`, `assets{darwin-arm64, darwin-x64, linux-arm64, linux-x64, win32-x64, win32-arm64}`, `verification`, `run` (`gitleaks detect --no-banner --redact --exit-code 1`), `failure`, `hostWithNoAsset` | the pinned secret scan and how it is verified and fails loud | `hanten` § 2a |
 | `dependencyAudit` | object | `$comment`; `stackCatalogue{stacks, unrouted, aliases: string[]}` (a snapshot of nen's stack vocabulary; every stack and alias on exactly one row or unrouted, the resolver fixture's check); `node`, `swift` (OSV `querybatch`, ecosystem `SwiftURL`), `jvm` (`./gradlew dependencyCheckAnalyze`), each with `stacks: string[]` | one row per ecosystem, selected by its `stacks` from `nen repo classify`'s stack; a stack on no row, or a null stack, is not scanned, named | `hanten` § 2a |

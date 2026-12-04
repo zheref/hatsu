@@ -202,7 +202,7 @@ paragraph above).
 
 ### 5.2 The run record
 
-`nen run record read --schema hatsu.spec.run/v1` → `valid`, exit `0`, but **stale** as found: it read
+`nen run record read --schema hatsu.spec.run/v0.1` → `valid`, exit `0`, but **stale** as found: it read
 `next: capture`, written 2026-11-17 12:32, before any folder was committed, so its marker counts read `0`.
 It was **rewritten at the dowsing-chain § 7 boundary** (dowsing-chain § 11: *rewritten at every boundary*) by `nen run
 record write`, now `next: wait`, and reads back `valid`. Its schema has no field for the constitution's

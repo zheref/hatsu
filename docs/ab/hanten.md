@@ -31,7 +31,7 @@ Nothing below is redacted; both repositories are public.
 | Resolve the reviewer's model | `nen/workflow.json → models` | **read as data** (§ 2.4, § 4.1) |
 | Check the reviewer exists | — | filesystem (§ 2.2) |
 | Raise the reviewer | the harness's Agent tool | **boundary, never a verb** (§ 4.4) |
-| The findings record | — | this skill's own document, `hatsu.hanten.findings/v1` |
+| The findings record | — | this skill's own document, `hatsu.hanten.findings/v0.1` |
 | The G5 banner and table | `nen stop --template` / `nen stop --who --gate` | **verb** (§ 2.5) |
 
 **Eight rows; two are verbs, one is a boundary, and the rest are the skill's own.** That ratio is the

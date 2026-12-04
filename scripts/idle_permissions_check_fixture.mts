@@ -47,6 +47,9 @@ try {
   assert.equal(r.status, 2);
   r = run('--needs', write('bad-needs.json', { contract: 'x', needs: [] }), '--settings', settings);
   assert.equal(r.status, 2);
+  r = run('--needs', write('old-needs.json', { contract: 'hatsu.idle-permissions/v0.1', needs: [] }), '--settings', settings);
+  assert.equal(r.status, 2, 'a registry still on v0.1 is refused (Option A: plugin-owned registries are not legacy-read)');
+  assert.match(r.out, /hatsu\.idle-permissions\/v1/, 'and the refusal names the /v1 id');
   assert.equal(run().status, 2);
   assert.equal(run('--bogus').status, 2);
   r = run('--settings', settings, '--json');
