@@ -30,7 +30,9 @@
 # single file, consumed with bare `nen stop clear` (`rm -f` only where no nen
 # runs at all), so a hook upgrade never needs a nen upgrade first.
 #
-# THE MARKER — nen.stop.mark/v0.1 or v0.2, written by `nen stop --mark`
+# THE MARKER — nen.stop.mark/v0.1 or v0.2, written by `nen stop --mark` (nen 1.0
+# writes nen.stop.mark/v1, the /v0.3 shape renamed; this hook reads the keys
+# below, never the id, so any of them rings)
 #   { "contract": "nen.stop.mark/v0.2", "who": "kurapika", "gate": "G5",
 #     "notified": true, "at": "<ISO-8601>",
 #     "title": "<one line>", "body": "<the ask>", "reportUrl": "<url>",
@@ -301,7 +303,8 @@ if [ "$have_nen" -eq 1 ]; then
   listing=$(nen stop list --repo "$cwd" --json 2>/dev/null || :)
 fi
 case "$listing" in
-  *'"contract": "nen.stop.list/v0.1"'*)
+  *'"contract": "nen.stop.list/v0.1"'* | *'"contract": "nen.stop.list/v1"'*)
+    # nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15); either id is the same listing.
     # Each listed marker's path and source, in order (oldest first); `unreadable`
     # rows are never rung and never cleared — nen names them on its own exit 1.
     rows=$(mktemp "${TMPDIR:-/tmp}/hatsu-stop-bell.XXXXXX" 2>/dev/null) || exit 0

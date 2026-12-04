@@ -1,5 +1,5 @@
 {
-  "$schema": "nen.contract/v0.1",
+  "$schema": "nen.contract/v1",
   "$comment": "Authoritative Hatsu/Nen dependency and execution declaration. The v0.31.0 repin (2026-11-25) absorbs the 0.31 compatibility floor, durable prompt receipts, sixth-stop slot release and the Codex instruction-size limit. Feature minimum and compatible-minor floor are 0.31; a pin below it is refused by the 0.31 binary. Every repin's adoptions and absorbed notes are docs/history/nen-repins.md.",
   "contract": "hatsu-nen-dependency",
   "contract_version": 2,

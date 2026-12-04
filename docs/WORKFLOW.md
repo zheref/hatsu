@@ -136,7 +136,7 @@ repository's own words; an omission is exit `2`, which reads as a broken declara
 
 ## 2 · `nen/workflow.json` — every key
 
-The `$schema` is `nen.workflow/v0.1`. Every `$comment` key is Hatsu's own prose, preserved verbatim by nen's
+The `$schema` is `nen.workflow/v1`. Every `$comment` key is Hatsu's own prose, preserved verbatim by nen's
 loader and read by nothing in nen. **Hatsu's own copy** of this file is
 [`../nen/workflow.json`](../nen/workflow.json); the values below are the shape and the defaults a repository
 gets when it declares nothing.
@@ -1406,7 +1406,7 @@ outside the PR-controlled tree. The same effort may refresh its head; another ru
 selector, base or branch cannot take over the record. Verify immediately after binding.
 No ownership record is made for an integration PR or a PR into `branch.base`.
 
-**The run manifest is nen's** (HR-5, `nen.run/v0.1`, `<git common dir>/.nen/runs/<run id>.json`; zheref/hatsu#423).
+**The run manifest is nen's** (HR-5, `nen.run/v1`, `<git common dir>/.nen/runs/<run id>.json`; zheref/hatsu#423).
 `start` parses the invocation, resolves the idle profile, opens the manifest through `nen run start --id <run id>
 --target <owner/name> --repo <checkout> [--idle-answers <json>]` and only then writes its own ownership record
 (`hatsu.futon.run/v0.3`: id, repo, invocation, selector, `startedAt` copied from nen's manifest — one owner —,

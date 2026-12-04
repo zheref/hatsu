@@ -29,8 +29,9 @@
 # single file, consumed with bare `nen stop clear` (`rm -f` only where no nen
 # runs at all), so a hook upgrade never needs a nen upgrade first.
 #
-# THE MARKER — nen.stop.mark/v0.1 or v0.2 (nen.stop.mark/v1 from nen 1.0, the
-# same keys), written by `nen stop --mark`
+# THE MARKER — nen.stop.mark/v0.1 or v0.2, written by `nen stop --mark` (nen 1.0
+# writes nen.stop.mark/v1, the /v0.3 shape renamed; this hook reads the keys
+# below, never the id, so any of them rings)
 #   { "contract": "nen.stop.mark/v0.2", "who": "kurapika", "gate": "G5",
 #     "notified": true, "at": "<ISO-8601>",
 #     "title": "<one line>", "body": "<the ask>", "reportUrl": "<url>",

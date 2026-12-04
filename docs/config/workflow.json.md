@@ -10,7 +10,7 @@ Nen validates the whole file and reads a few slices itself: `nen commit format` 
 
 ## Keys
 
-The `$schema` is `nen.workflow/v0.1`. Every `$comment` key is the repository's own prose, preserved verbatim by nen's loader and read by nothing in nen. A `$<key>` sibling (`"$autoEn": "one of: true | false"`) is the option annotation `config_values.sh fill` writes beside a fixed-set value; nen treats every `$`-prefixed key as metadata. The defaults below are the catalogue's canon defaults, which are what a reader applies when the key is absent; Hatsu's own values differ where noted.
+The `$schema` is `nen.workflow/v1`. Every `$comment` key is the repository's own prose, preserved verbatim by nen's loader and read by nothing in nen. A `$<key>` sibling (`"$autoEn": "one of: true | false"`) is the option annotation `config_values.sh fill` writes beside a fixed-set value; nen treats every `$`-prefixed key as metadata. The defaults below are the catalogue's canon defaults, which are what a reader applies when the key is absent; Hatsu's own values differ where noted.
 
 ### `branch`
 
@@ -99,7 +99,7 @@ The five variants Hatsu declares, and who renders them (the maintainer's ruling 
 |---|---|---|---|---|
 | `rungs` | subset | any of `push`, `os`, `sound`; **`["push", "os", "sound"]`** | Which escalation rungs may fire: `push` the surface's own turn-complete signal, `os` an OS notification, `sound` a system sound | `hatsu:jutaisho`, `hatsu:en`, `hooks/stop-bell.sh` |
 | `sound` | open | a system sound name; **`Glass`** | `/System/Library/Sounds/<sound>.aiff` on macOS, played through `afplay` | `hatsu:jutaisho`, `hooks/stop-bell.sh` |
-| `turn` | enum | `rung1` · `all`; **`rung1`** (what an absent key reads as) | How loud an ordinary turn is, one with no gate: `rung1` rings only the first rung `rungs` lists, `all` rings every rung it lists. In the `nen.workflow/v0.1` shape, refused by pointer on anything else | `hatsu:jutaisho`, `nen schema check` |
+| `turn` | enum | `rung1` · `all`; **`rung1`** (what an absent key reads as) | How loud an ordinary turn is, one with no gate: `rung1` rings only the first rung `rungs` lists, `all` rings every rung it lists. In the `nen.workflow/v1` shape, refused by pointer on anything else | `hatsu:jutaisho`, `nen schema check` |
 
 ### `commits`
 
@@ -238,7 +238,7 @@ Self-hosted GitHub Actions runner naming and pools, provisioned by `hatsu:jusshi
 |---|---|---|---|---|
 | `naming` | object | the repository's own scheme; no default | How runners are named; `nen runner plan` renders `runners[].name` from it with the typed machine code | `nen runner plan`, `hatsu:jusshin` |
 | `pools[]` | object[] | one object per pool; no default | The pools the repository declares, one preflight workflow each | `nen runner plan\|script\|workflow\|preflight\|enable`, `hatsu:jusshin` § 2 |
-| `pools[].mode` | enum | `service` · `interactive`; absent means `service` on Windows and Linux and `interactive` on macOS, whose runner is always a LaunchAgent | A service runs in session 0, which has no desktop; an interactive pool's runners are logon tasks in one dedicated account's signed-in desktop session, online only while it is signed in. Declaring one, the mode is asked with that cost said, never assumed | `nen runner plan` (contract `nen.runner.plan/v0.2`), `nen runner script`, `nen runner workflow` (the `MODE` placeholder), `hatsu:jusshin` § 3 |
+| `pools[].mode` | enum | `service` · `interactive`; absent means `service` on Windows and Linux and `interactive` on macOS, whose runner is always a LaunchAgent | A service runs in session 0, which has no desktop; an interactive pool's runners are logon tasks in one dedicated account's signed-in desktop session, online only while it is signed in. Declaring one, the mode is asked with that cost said, never assumed | `nen runner plan` (contract `nen.runner.plan/v1`), `nen runner script`, `nen runner workflow` (the `MODE` placeholder), `hatsu:jusshin` § 3 |
 | `pools[].labels` | string[] | Declare `self-hosted`, OS, arch, and optionally the final `pool-<id>`; an interactive Windows pool also declares `desktop` before that final label | Nen 0.21 accepts either spelling and always normalizes to a set ending in `pool-<id>`. Jobs select the complete set, so a same-arch runner in another pool does not join by default | `nen runner plan`, `templates/runner-preflight.yml`'s `runs-on`, `hatsu:tenkai` § 5b |
 | `pools[].root.<os>` | string | a directory per OS; absent means nen's default | The runner root on a host of that OS | `nen runner plan`, `hatsu:jusshin` |
 
@@ -287,7 +287,7 @@ Illustrative only: a plain product repository on the default lane `app`, with a 
 
 ```json
 {
-  "$schema": "nen.workflow/v0.1",
+  "$schema": "nen.workflow/v1",
   "branch": { "template": "{model}/{persona}/{descriptor}", "base": "main" },
   "iteration": { "checks": ["build"], "lane": "app" },
   "tests": { "required": ["test"], "extra": ["ui-test"] },

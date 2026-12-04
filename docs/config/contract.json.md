@@ -12,11 +12,11 @@ Every phase that runs a declared verb depends on it: `hatsu:breath`, `hatsu:rase
 
 ### Top level
 
-The `$schema` is `nen.contract/v0.1`. Beside nen's two blocks, Hatsu's own file carries prose keys that nen's loader preserves verbatim and reads nothing from; they are listed so a reader knows which keys are nen's shape and which are Hatsu's rationale.
+The `$schema` is `nen.contract/v1`. Beside nen's two blocks, Hatsu's own file carries prose keys that nen's loader preserves verbatim and reads nothing from; they are listed so a reader knows which keys are nen's shape and which are Hatsu's rationale.
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `$schema` | string | **`nen.contract/v0.1`** | The shape nen validates the file against | `nen schema check` |
+| `$schema` | string | **`nen.contract/v1`** | The shape nen validates the file against | `nen schema check` |
 | `dependency` | object | see below | The Nen CLI this repository depends on | `hatsu:ten`, `nen shu tools`, `nen bootstrap`, `scripts/nen_global.sh`, `hooks/session-start.sh` |
 | `project` | object | see below | What nen executes for this repository | every `nen shu` verb, `nen repo classify`, the skills named per key below |
 | `contract`, `contract_version`, `decision`, `authority`, `summary` | string, integer, string, string, string | Hatsu's own values | The contract's name (`hatsu-nen-dependency`), its revision, the decision it records (`D10`), the single-source-of-truth clause and the one-paragraph summary | nothing in nen; `hatsu:ten` quotes `authority` |
@@ -263,7 +263,7 @@ Illustrative only: a plain product repository with one lane, a focused test verb
 
 ```json
 {
-  "$schema": "nen.contract/v0.1",
+  "$schema": "nen.contract/v1",
   "dependency": {
     "name": "nen",
     "source": "zheref/nen",
