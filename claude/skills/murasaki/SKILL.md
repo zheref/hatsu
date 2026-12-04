@@ -229,7 +229,8 @@ judgement the report records, never a verb's exit code.
 5. **The cleared head**: a step 4 that found no protected path clears `HEAD` as it then stands, and that
    head is the route's baseline from here on.
 6. **The publish gate's re-probe is a catch-up too.** § 6's gate 1 (`scripts/publish_gate.sh`) runs
-   `nen wc catch-up` for real, not as a dry run: where the base moved after step 4 it merges, and the
+   `nen wc catch-up` for real, not as a dry run, with `--trailer "Hatsu-Agent: <persona>"` (the gate's
+   own `--persona`) wherever the binary advertises it (ao § 3; nn-445): where the base moved after step 4 it merges, and the
    chain stops at `noOp` false with `HEAD` past the proved one. On this route that merge is read at
    once, before anything else runs on the branch: `git -C <path> diff --no-renames --name-only <cleared
    head> HEAD`, compared with the quoted refusal as in step 2, a protected path the same G5 with the
