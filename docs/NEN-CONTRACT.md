@@ -96,6 +96,12 @@ v0.15.1); each feature requirement raised the minimum. Nen's compatibility floor
 raised it to 0.17, v0.18.0 to 0.18, v0.19.0 to 0.19, v0.20.0 to 0.20, v0.21.0 to 0.21, v0.22.0 to 0.22, by v0.24.0 to 0.24, at v0.26.0 to 0.26, at v0.28.0 to 0.28, at v0.29.0 to 0.29 at v0.30.0 to 0.30 and at v0.31.0 to 0.31, each for breaking consumer notes, which this pin absorbs. **0.26 is also the floor that carries `pr converge` and `issue criteria`**: a 0.25 binary answers `unknown command` to each, the fail-closed reading a minimum exists to give. Every repin's adoptions and absorbed notes are in
 [`docs/history/nen-repins.md`](history/nen-repins.md).
 
+**One capability is read off the binary rather than the pin, until the 1.0 floor.** `nen wc catch-up`'s
+`--trailer` (zheref/nen#445) is in no released nen yet, so ao § 3 and `scripts/publish_gate.sh` gate 1 pass
+it only where `nen wc --help` prints `[--trailer "Key: alias"]`. The probe is temporary: the repin that
+moves `minimum` to `1.0` makes the flag unconditional and retires it
+([`docs/releases/nen-1.0-floor-checklist.md`](releases/nen-1.0-floor-checklist.md) § 2, row 11).
+
 **The range is nen's answer, not this README's arithmetic — and not the warm-up's either.** The binary
 ships `COMPATIBLE_MINOR_FLOOR` (`src/version.ts`), the lowest `minimum` pin that build satisfies, and
 `nen shu tools` applies it, prints it as `compat floor:` on every run, and carries it in `--json` as
