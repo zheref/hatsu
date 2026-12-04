@@ -236,7 +236,7 @@ Read from the **spec repository's** `nen/workflow.json`. The `port` domain exist
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema` | string | `hatsu.spec.run/v1` when written; a record an earlier Hatsu wrote with `hatsu.spec.run/v0.1` is read, never rewritten; any other value is refused |
+| `schema` | string | `hatsu.spec.run/v1` when written; a record an earlier Hatsu wrote with `hatsu.spec.run/v0.1` stays on disk and is never rewritten (nen reads it: its own `/v1` rename, W15, owes that read); any other value is refused |
 | `caller` | `dowsing-chain` | a record with another caller is refused, naming its own resume line |
 | `runId` | string | equal to the file's basename, the pattern below |
 | `mode` | `capture` · `recapture` · `dispatch` · `wave` | the template that started the run |

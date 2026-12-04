@@ -96,6 +96,11 @@ else process.exit(2);
   writeFileSync(saved, JSON.stringify({ ...JSON.parse(original), pr: 22 }));
   expectStatus(call('verify'), 1, 'wrong PR in saved record refused');
   writeFileSync(saved, original);
+  // W16 Option A: a v0.1 effort claim an earlier Hatsu wrote is rebuilt as /v1 by the next bind, never carried back.
+  writeFileSync(saved, JSON.stringify({ ...JSON.parse(original), contract: 'hatsu.futon.effort/v0.1' }));
+  expectStatus(call('bind', bind), 0, 'a bind over a v0.1 effort claim refreshes it');
+  assert.equal(JSON.parse(readFileSync(saved, 'utf8')).contract, 'hatsu.futon.effort/v1', 'and stores /v1');
+  writeFileSync(saved, original);
   expectStatus(execute(process.execPath, [script, 'verify', '--repo', root, '--pr', '22']),
     1, 'missing record refused');
   expectStatus(call('verify'), 0, 'live claim');
@@ -339,7 +344,9 @@ else process.exit(2);
   for (const old of ['hatsu.futon.run/v0.1', 'hatsu.futon.run/v0.2']) {
     const noManifest = legacyRecord(old);
     const before = readFileSync(legacyPath(noManifest), 'utf8');
-    expectStatus(manifestCall(['end', '--repo', root, '--run', noManifest]), 1, `${old}, which opened no nen manifest, is never rewritten by end`);
+    const refused = manifestCall(['end', '--repo', root, '--run', noManifest]);
+    expectStatus(refused, 1, `${old}, which opened no nen manifest, is never rewritten by end`);
+    assert.match(String(refused.stderr), /opened no nen manifest/, 'and the refusal says why');
     assert.equal(readFileSync(legacyPath(noManifest), 'utf8'), before, `${old} stays byte for byte as it was written`);
   }
   expectStatus(resume(runId, invocation), 0, 'an attended run resumes too, with no answers');

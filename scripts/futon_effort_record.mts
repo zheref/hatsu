@@ -160,7 +160,7 @@ function readRun(path: string): RunRecord {
     fail('malformed Futon run metadata');
   return run as RunRecord;
 }
-// The newest real, unended v0.3 run typed as exactly this line; a resume with no --run continues it (HA#488).
+// The newest real, unended manifest-bearing (v0.3 or /v1) run typed as exactly this line; a resume with no --run continues it (HA#488).
 // A record that does not read, or whose id is not its filename's, is never picked: resume refuses naming it,
 // start only notes it.
 function priorRun(root: string, invocation: string, strict: boolean): string | null {

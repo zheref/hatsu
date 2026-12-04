@@ -1916,7 +1916,7 @@ merge, the `then` gate (futon § 8), release authority and cleanup's own eligibi
    terminal, `then` clause, `--idle`, `--dry-run`; never the spelling, so `--idle` may sit anywhere nen reads it.
    futon § 10 records the end with `futon_effort_record.mts end --run <id>`, so the same line typed after a
    finished night is a new run; a record written before end tracking carries no end mark and resumes by an
-   explicit `--run` alone.
+   explicit `--run` alone; `end` refuses a `v0.1` or `v0.2` run, which opened no manifest (exit `1`).
    **Exit `3`** means no open run: `start` opens one and names any earlier run typed as the same line. **Exit
    `1`** is a refusal — stop and report it, **never `start`**, which would split the delivery. A resume proves
    the run's identity and never re-derives its policy: nen's manifest must already be on disk (with none it
