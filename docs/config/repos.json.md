@@ -36,6 +36,8 @@ One entry per consuming repository. A consumer's own registry records itself her
 
 Optional. Consumers that are registered but not yet adopted; `nen repo resolve` resolves them and `nen repo classify` reads them as consumers.
 
+`zheref/bankai-library` (zheref/hatsu#618) is registered here, with no product code, because it has no `nen/` declaration of its own yet. The row holds only `repo`: its role (consumer, gate G2) comes from the bucket it sits in. The row cannot record the `library` **kind**: `nen repo classify` reads the kind from a repository's own `nen/contract.json` → `project.kind`, and only when `--target` is the current checkout ([WORKFLOW § *Repository kinds*](../WORKFLOW.md)). From Hatsu's checkout its kind reads `unknown`; `library` shows from a checkout of `zheref/bankai-library` once its contract declares it.
+
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
 | `repo` | string | `owner/name`, required | a consumer awaiting adoption; it carries no `scenario` | `nen repo resolve`, `nen repo classify`; `bankai-handbooks` § 1 names it among the states that are *not a consumer* for the scenario read |
