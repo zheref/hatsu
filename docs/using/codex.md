@@ -169,6 +169,12 @@ product family, `$hatsu:hiraishin` ports one merged PR to one sibling, and `$hat
 rulings both of them ask for. They are described in [the hub's *Porting work between sibling
 repositories*](README.md#porting-work-between-sibling-repositories); run each with `--dry-run` first.
 
+**Ending a session on a checkable goal.** A `Stop` command in `.codex/hooks.json` running `nen goal check
+--hook codex` blocks the stop while the tracker reports the goal unmet, and lets the session go on a
+check error or after three unchanged checks; trust it once in `/hooks`. [`goals.md`](goals.md) has the
+fixed-scope rules, the worked examples and the wiring, and says where a Hatsu-placed hooks file changes
+it.
+
 ## 4 · Maintenance
 
 | What is served | How it updates | Next, to use it |
