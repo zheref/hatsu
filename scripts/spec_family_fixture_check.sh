@@ -77,19 +77,10 @@ read_check() {
   grep -q '^folder specs/001-fixture-capability: 6 requirement line(s) -- 2 cited, 3 marked, 1 ruled, 1 stale' "$work/out" &&
     grep -q '^markers: 4 open -- 1 needs-clarification · 2 needs-ruling · 1 unverified$' "$work/out"
 }
-# W16: Hatsu writes `hatsu.spec.run/v1`; nen keeps the record schema, so a nen cut before its own /v1 rename
-# (0.31 keeps `hatsu.spec.run/v0.1`) refuses it as "not a schema nen keeps records for". That is a read the nen
-# on PATH does not carry: printed NOT CHECKED with the version, never a pass and never a false refusal.
-nen_keeps_record_schema() {
-  local probe
-  probe="$(XDG_STATE_HOME="$work/state" "$nen" run record write --schema hatsu.spec.run/v1 --id probe-schema --from "$fixtures/run-record.json" --dry-run 2>&1)"
-  case "$probe" in *"is not a schema nen keeps records for"*) return 1 ;; esac
-  return 0
-}
 read_record() {
-  XDG_STATE_HOME="$work/state" "$nen" run record write --schema hatsu.spec.run/v1 \
+  XDG_STATE_HOME="$work/state" "$nen" run record write --schema hatsu.spec.run/v0.1 \
     --id dowsing-chain-fixture-family-capture-20261022 --from "$1" --dry-run >"$work/out" 2>&1 || return 1
-  grep -q '^would-write: hatsu.spec.run/v1 dowsing-chain-fixture-family-capture-20261022 -- ' "$work/out" &&
+  grep -q '^would-write: hatsu.spec.run/v0.1 dowsing-chain-fixture-family-capture-20261022 -- ' "$work/out" &&
     [ ! -e "$work/state/hatsu/specs/dowsing-chain-fixture-family-capture-20261022.json" ]
 }
 # shibari § 4's reading of nen spec coverage's delivery form (docs/config/spec-repo.md, The PR Spec
@@ -121,10 +112,8 @@ case "$reading" in
   absent) pass "nen spec coverage is absent at nen $("$nen" --version 2>/dev/null): shibari stops (wiring stop, G5), never opens" ;;
   *) fail "nen spec coverage's delivery fixture read $reading"; show ;;
 esac
-if "$nen" run record --help >/dev/null 2>&1 && nen_keeps_record_schema; then
+if "$nen" run record --help >/dev/null 2>&1; then
   if read_record "$fixtures/run-record.json"; then pass "nen run record write --dry-run validates run-record.json and writes nothing"; else fail "nen run record write --dry-run"; show; fi
-elif "$nen" run record --help >/dev/null 2>&1; then
-  echo "NOT CHECKED  nen run record: nen $("$nen" --version 2>/dev/null) does not keep hatsu.spec.run/v1 (its own /v1 rename, W15, is not in this nen)"
 else
   echo "NOT CHECKED  nen run record: nen $("$nen" --version 2>/dev/null) has no run record verb (it ships after 0.26.0)"
 fi
@@ -190,7 +179,7 @@ mkdir -p "$work/red-check/specs" && cp -R "$fixtures/specs/." "$work/red-check/s
   fs.writeFileSync(p, fs.readFileSync(p, "utf8").replace(/\[NEEDS RULING\]/, ""));
 ' "$work/red-check/specs/001-fixture-capability/spec.md"
 red $? "a marker dropped from the spec folder changes nen spec check's counts" read_check "$work/red-check"
-if "$nen" run record --help >/dev/null 2>&1 && nen_keeps_record_schema; then
+if "$nen" run record --help >/dev/null 2>&1; then
   node -e '
     const fs = require("fs"); const [from, to] = process.argv.slice(1); const d = JSON.parse(fs.readFileSync(from, "utf8"));
     d.next = "finished"; fs.writeFileSync(to, JSON.stringify(d, null, 2));

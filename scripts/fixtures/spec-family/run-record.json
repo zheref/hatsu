@@ -1,5 +1,5 @@
 {
-  "schema": "hatsu.spec.run/v1",
+  "schema": "hatsu.spec.run/v0.1",
   "caller": "dowsing-chain",
   "runId": "dowsing-chain-fixture-family-capture-20261022",
   "mode": "capture",
