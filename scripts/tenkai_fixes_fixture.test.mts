@@ -29,9 +29,9 @@ const seat = (verb: string) => ({ unsupported: `PROPOSED SEAT -- replace it. nen
 function scaffold({ role = 'consumers', gitInit = true, dir = temp() }: { role?: string | null; gitInit?: boolean; dir?: string } = {}) {
   const repo = dir;
   mkdirSync(join(repo, 'nen'), { recursive: true });
-  writeFileSync(join(repo, 'nen/contract.json'), JSON.stringify({ $schema: 'nen.contract/v0.1', project: { lanes: { nextjs: { stack: 'nextjs', cwd: '.' } }, defaultLane: 'nextjs',
+  writeFileSync(join(repo, 'nen/contract.json'), JSON.stringify({ $schema: 'nen.contract/v1', project: { lanes: { nextjs: { stack: 'nextjs', cwd: '.' } }, defaultLane: 'nextjs',
     verbs: { nextjs: { 'ui-test': seat('ui-test'), archive: seat('archive'), release: seat('release'), deploy: seat('deploy') } }, hosts: { '*': ['darwin', 'linux', 'win32'] }, targets: {} } }, null, 2) + '\n');
-  writeFileSync(join(repo, 'nen/workflow.json'), JSON.stringify({ $schema: 'nen.workflow/v0.1', branch: { template: '{model}/{persona}/{descriptor}', base: 'main' },
+  writeFileSync(join(repo, 'nen/workflow.json'), JSON.stringify({ $schema: 'nen.workflow/v1', branch: { template: '{model}/{persona}/{descriptor}', base: 'main' },
     iteration: { checks: ['build'], lane: 'nextjs' }, tests: { required: ['test'], extra: [] }, coverage: { minimum: 80, recommended: 85, ideal: 90, scope: 'touched' } }, null, 2) + '\n');
   if (role) writeFileSync(join(repo, 'nen/repos.json'), JSON.stringify({ [role]: [{ repo: 'fixture/widget' }] }) + '\n');
   writeFileSync(join(repo, '.gitignore'), '.nen/\nReports/\n');
