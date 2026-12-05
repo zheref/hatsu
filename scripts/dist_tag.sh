@@ -23,6 +23,8 @@
 # accepts as --previous-tag are candidates, so `v1.2.3+build` is skipped, never chosen), and nen refuses it
 # unless it is published on origin at that commit, so only a tag origin carries at this clone's commit is a
 # candidate (origin unreadable: exit 2). A repository with no such release tag gets exit 2.
+# The tag NAME is the identity encoded for nen 1.0 (`+` and every byte outside [A-Za-z0-9.-] become `_` and two
+# hex digits, `_` included, so `v1.0.0+1217` is `v1.0.0_2b1217`); a name nen would refuse is exit 2, never a passing dry run.
 # nen 1.0's cut also reads RELEASE_HOLD through gh (so gh auth), needs branch.base to be origin's default
 # branch, and needs Git 2.45 or later on this host.
 
@@ -214,6 +216,75 @@ self_test_main() {
   st_run 2 "an illegal composed tag name is refused" \
     --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
   st_says "not a legal git ref" "and says so"
+
+  # --- the tag NAME nen 1.0 accepts (Urahara on HA-PR-#654): `+` is a legal git ref character but nen refuses it in --name ---
+  st_identity() {  # st_identity <dir> <identity> -- the identity line rewritten and committed, the build SHA kept
+    printf '%s\n%s\n' "$2" "$st_sha" >"$1/dist/identity.txt"
+    git -C "$1" add -A
+    git -c commit.gpgsign=false -c core.hooksPath=/dev/null -C "$1" commit -q -m "identity $2"
+  }
+  st_name() {  # st_name -- the --name the LAST st_run printed, between its quotes
+    printf '%s\n' "$st_out" | sed -n 's/^would run: .*--name "\([^"]*\)".*/\1/p'
+  }
+  d="$(st_copy plusid)"
+  st_identity "$d" 'v1.2.3+1217'
+  st_run 0 "a build identity carrying '+' still dry-runs, under a name nen 1.0 accepts" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says '--name "dist/internal/v1.2.3_2b1217"' "and the would-run line names the encoded tag (+ is _2b)"
+  st_silent '--name "dist/internal/v1.2.3+1217"' "and never the + name nen would refuse"
+  st_says "identity as written: v1.2.3+1217" "and the identity as written is reported beside it"
+  st_says "did NOT check what only" "and the preview says which checks run only at the cut"
+  st_says "unused on origin" "and names the name-unused check among them"
+  plus_name="$(st_name)"
+
+  d="$(st_copy plainid)"
+  st_run 0 "an identity made only of [A-Za-z0-9.-] is named exactly as written" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says '--name "dist/internal/v1.2.3"' "and the would-run line carries it unchanged"
+  st_says "needs no encoding" "and says so"
+
+  # Collision-free: `+` and a literal `_2b`, and `_` itself, never share a name.
+  d="$(st_copy underid)"
+  st_identity "$d" 'v1.2.3_2b1217'
+  st_run 0 "an identity that already looks like an encoded one is encoded too" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  literal_name="$(st_name)"
+  st_says '--name "dist/internal/v1.2.3_5f2b1217"' "and its underscore becomes _5f"
+  d="$(st_copy underplain)"
+  st_identity "$d" 'v1.2.3_x'
+  st_run 0 "an identity with a bare underscore dry-runs" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  under_name="$(st_name)"
+  if [ -n "$plus_name" ] && [ "$plus_name" != "$literal_name" ] && [ "$plus_name" != "$under_name" ] && [ "$literal_name" != "$under_name" ]; then
+    echo "  ok    three look-alike identities (+, a literal _2b, a bare _) get three different names"
+  else
+    echo "  FAIL  look-alike identities collided: '$plus_name' '$literal_name' '$under_name'" >&2
+    st_fails=$((st_fails + 1))
+  fi
+
+  # The 255-byte filename limit (Urahara round 3): `+` triples, so a long identity can encode past what a ref file holds.
+  d="$(st_copy longok)"
+  st_identity "$d" "v$(printf '+%.0s' $(seq 1 83))"
+  st_run 0 "an identity whose encoded component is 250 bytes (the longest a .lock sibling allows) dry-runs" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  d="$(st_copy longbad)"
+  st_identity "$d" "v$(printf '+%.0s' $(seq 1 84))"
+  st_run 2 "an identity that encodes past the filename limit is refused, not previewed" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says "255" "and the refusal names the limit"
+  st_silent "would run" "and prints no command"
+
+  d="$(st_copy dotdot)"
+  st_identity "$d" 'v1..2'
+  st_run 2 "an identity with '..' is refused, never a dry run that passes" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says "not a legal git ref" "and says so"
+  st_silent "would run" "and prints no command"
+  d="$(st_copy trailingdot)"
+  st_identity "$d" 'v1.2.'
+  st_run 2 "an identity ending in '.' is refused" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_silent "would run" "and prints no command"
 
   # --- nen 1.0's --previous-tag: the nearest release tag the build carries ----------------------
   d="$(st_copy notag)"
@@ -411,10 +482,42 @@ say "build SHA (line 2) is a raw 40-character commit in this repository: $built_
 say "working tree is clean"
 
 # THE SPECIES PREFIX IS BUILT FROM VARIABLES, NEVER TEMPLATED, so it cannot disagree with the target.
-name="dist/$target/$identity"
-git -C "$repo" check-ref-format "refs/tags/$name" \
+raw_name="dist/$target/$identity"
+git -C "$repo" check-ref-format "refs/tags/$raw_name" \
   || { echo "dist_tag.sh: the composed tag name is not a legal git ref -- refused" >&2; exit 2; }
-say "composed tag name is a legal git ref: $name"
+say "composed tag name is a legal git ref: $raw_name"
+
+# THE NAME nen 1.0 CUTS. `nen tag cut --name` accepts only [A-Za-z0-9][A-Za-z0-9._/-]*, no `..`, no trailing `/`
+# (src/tag/cut.ts), so an identity such as `v1.0.0+1217` -- a legal git ref and the documented build identity --
+# cannot be the name as written. ENCODING (injective, so two identities never share a name): in the target and in
+# the identity, every byte outside [A-Za-z0-9.-] becomes `_` and its two lowercase hex digits, and `_` itself is
+# among them (`_5f`). `v1.0.0+1217` becomes `v1.0.0_2b1217`; a name made only of [A-Za-z0-9.-] is unchanged. The
+# identity inside the repository's own archive and its recorded line 1 stay exactly as written.
+encode_part() {
+  python3 -c 'import re,sys
+print("".join(c if re.fullmatch(r"[A-Za-z0-9.-]", c) else "".join("_%02x" % b for b in c.encode("utf-8")) for c in sys.argv[1]))' "$1"
+}
+enc_target="$(encode_part "$target")" && enc_identity="$(encode_part "$identity")" \
+  || { echo "dist_tag.sh: the tag name could not be encoded -- refused" >&2; exit 2; }
+name="dist/$enc_target/$enc_identity"
+# A name nen would refuse is refused HERE, never printed as a dry run that passes and then fails at the cut.
+printf '%s\n' "$name" | grep -Eqx '[A-Za-z0-9][A-Za-z0-9._/-]*' \
+  && case "$name" in *..* | */) false ;; esac \
+  && git -C "$repo" check-ref-format "refs/tags/$name" \
+  || { echo "dist_tag.sh: the encoded tag name is not one nen 1.0 accepts as --name ([A-Za-z0-9][A-Za-z0-9._/-]*, no '..', no trailing '/') -- refused" >&2; exit 2; }
+# A NAME THE FILESYSTEM CANNOT HOLD IS REFUSED LOUDLY. Encoding triples a byte (`+` is `_2b`), and git writes the ref as
+# a file whose name is one path component plus a `.lock` sibling while it updates: a component over 255 bytes, or one
+# whose `.lock` would be, fails with ENAMETOOLONG only at the cut. Every component is ASCII by now, so its length in
+# characters is its length in bytes. 250 + 5 for `.lock` is the longest accepted.
+for part in "$enc_target" "$enc_identity"; do
+  [ $(( ${#part} + 5 )) -le 255 ] \
+    || { echo "dist_tag.sh: an encoded tag name component is ${#part} bytes; git needs ${#part}+5 for its .lock file and a filename holds 255 -- refused rather than a dry run that passes and a cut that fails" >&2; exit 2; }
+done
+if [ "$name" = "$raw_name" ]; then
+  say "tag name needs no encoding: $name"
+else
+  say "tag name encoded for nen 1.0 ('_' then two hex digits for every byte outside [A-Za-z0-9.-]): $name (identity as written: $identity)"
+fi
 
 # branch.base IS REPOSITORY-CONTROLLED TOO: read as data, never substituted into command text.
 trunk="$(python3 -c 'import json,sys
@@ -469,7 +572,9 @@ say "previous release tag the build carries: $prev"
 
 if [ "$dry" -eq 1 ]; then
   echo "would run: nen tag cut --repo \"$repo\" --name \"$name\" --at $built_at --mode marker --previous-tag \"$prev\" --trunk \"$trunk\" ${push_flag}"
-  echo "nothing was cut: --dry-run performs every check and stops."
+  echo "nothing was cut. This dry run checked the declaration, the identity and build SHA, the clean tree, the tag name's encoding and"
+  echo "legality, the trunk name and the --previous-tag (read from origin's tags). It did NOT check what only \`nen tag cut\` checks at the"
+  echo "cut: that the tag name is unused on origin, that --at is an ancestor of origin/$trunk, RELEASE_HOLD (through gh) and Git 2.45."
   exit 0
 fi
 

@@ -203,7 +203,7 @@ assert.ok(!contentRe.test("## âœ… What the guards prove\n\n<!-- c\nd -->\n\n## ð
 
 // 6. contracts/hanten-findings.schema.json (a deliberate tenant: the lane that runs in CI unconditionally): the disposition contract (HR-10).
 const schema = JSON.parse(read("contracts/hanten-findings.schema.json"));
-assert.equal(schema.$id, "hatsu.hanten.findings/v0.1");
+assert.equal(schema.$id, "hatsu.hanten.findings/v1");
 const disposition = schema.$defs.disposition;
 assert.deepEqual(disposition.properties.state.enum, ["fixed", "pushed-back", "deferred"]);
 assert.deepEqual(disposition.allOf[0].if.properties.state.enum, ["pushed-back", "deferred"]);

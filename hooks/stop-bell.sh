@@ -38,8 +38,9 @@
 #     "options": [ ... ], "proposedIssue": { ... } }
 # v0.1 carries the first five keys only. This hook reads `gate`, `title`,
 # `body` and `reportUrl`; a v0.1 marker rings with a generic title. The older
-# `hatsu.stop-marker/v0.1` shape (v0.38.0 and before) carried the same three
-# strings under the same names and still rings. Freshness is the FILE's mtime,
+# `hatsu.stop-marker/v0.1` shape (v0.38.0 and before; no writer is left, so it is a retired id with no `/v1`
+# alias) carried the same three strings under the same names and still rings: under a nen 1.0 listing it sits in
+# `unreadable[]`, so the single-file branch below reads it by its exact id. Freshness is the FILE's mtime,
 # not `at`: comparing a timestamp in a string needs a date parser, and the
 # mtime is the same fact without one.
 #
@@ -296,6 +297,67 @@ fi
 have_nen=0
 command -v nen >/dev/null 2>&1 && have_nen=1
 
+# Does nen's listing carry ONE `unreadable[]` row that is the single file AND whose reason is, in full, nen's
+# contract-mismatch verdict for the retired `hatsu.stop-marker/v0.1` root id? nen prints
+#   contract is "hatsu.stop-marker/v0.1"; expected 'nen.stop.mark/v1' or a supported legacy marker
+# for exactly that case (src/stop/marker.ts), and a DIFFERENT reason can still carry the same words: a malformed
+# /v1 marker's `unexpected key(s) ...` diagnostic echoes key names verbatim. So the whole reason must equal that
+# sentence, never contain it. Both strings are JSON-decoded first (\" \\ \/ and \u00XX), and the paths are
+# normalised (duplicate slashes collapsed, trailing slash dropped), because nen prints the path JSON-escaped and a
+# trailing-slash cwd gives `//` here. The pair is judged per row, so one row's path never meets another's reason.
+retired_unreadable() {
+  printf '%s\n' "$listing" | sed -n '/"unreadable"[[:space:]]*:/,$p' | awk -v want="$single" '
+    function decode(t,    out, c, n, hex, hi, lo) {
+      out = ""
+      while (length(t) > 0) {
+        c = substr(t, 1, 1)
+        if (c != "\\") { out = out c; t = substr(t, 2); continue }
+        n = substr(t, 2, 1)
+        if (n == "u" && length(t) >= 6) {
+          hex = substr(t, 3, 4)
+          if (hex ~ /^00[0-7][0-9a-fA-F]$/) {
+            hi = index("0123456789abcdef", tolower(substr(hex, 3, 1))) - 1
+            lo = index("0123456789abcdef", tolower(substr(hex, 4, 1))) - 1
+            out = out sprintf("%c", hi * 16 + lo); t = substr(t, 7); continue
+          }
+          out = out "\\u"; t = substr(t, 3); continue
+        }
+        if (n == "n") { out = out "\n" } else if (n == "t") { out = out "\t" } else { out = out n }
+        t = substr(t, 3)
+      }
+      return out
+    }
+    function norm(t) { gsub(/\/+/, "/", t); if (length(t) > 1) sub(/\/$/, "", t); return t }
+    function field(line,    v) { v = line; sub(/^[^:]*:[[:space:]]*"/, "", v); sub(/",?[[:space:]]*$/, "", v); return decode(v) }
+    BEGIN { retired = "contract is \"hatsu.stop-marker/v0.1\"; expected \047nen.stop.mark/v1\047 or a supported legacy marker"; wantn = norm(want) }
+    /^[[:space:]]*"path"[[:space:]]*:/   { path = norm(field($0)); havepath = 1 }
+    /^[[:space:]]*"reason"[[:space:]]*:/ { reason = field($0); havereason = 1 }
+    /^[[:space:]]*},?[[:space:]]*$/ { if (havepath && havereason && path == wantn && reason == retired) found = 1; havepath = 0; havereason = 0 }
+    END { exit found ? 0 : 1 }'
+}
+
+# The single file `.nen/last-stop.json`: consumed whatever happens, rung only when attention is on and the
+# file is fresh (the ten-minute window). The fallback below and the retired-id branch of the listing share it.
+ring_single_file() {
+  consume() {
+    if [ "$have_nen" -eq 1 ] && nen stop clear --repo "$cwd" >/dev/null 2>&1; then
+      return 0
+    fi
+    rm -f "$single"
+  }
+  if ! fresh "$single"; then
+    consume
+    return 0
+  fi
+  if [ "${HATSU_ATTENTION:-on}" = "off" ]; then
+    consume
+    return 0
+  fi
+  ring "$(cat "$single" 2>/dev/null || :)"
+  consume
+  return 0
+}
+
 # --- the per-gate markers, through nen ---------------------------------------
 listing=""
 if [ "$have_nen" -eq 1 ]; then
@@ -314,6 +376,7 @@ case "$listing" in
     printf '%s\n' "$listing" | sed -n '/"marks"[[:space:]]*:/,/"unreadable"[[:space:]]*:/p' \
       | sed -n -e 's/^      "source": "\([^"]*\)".*/source \1/p' -e 's/^      "path": "\([^"]*\)".*/path \1/p' > "$rows" 2>/dev/null || :
     source_kind=""
+    single_done=0
     while IFS= read -r line; do
       case "$line" in
         "source "*) source_kind=${line#source }; continue ;;
@@ -321,6 +384,7 @@ case "$listing" in
         *) continue ;;
       esac
       [ -f "$path" ] || continue
+      [ "$path" = "$single" ] && single_done=1
       document=$(cat "$path" 2>/dev/null || :)
       if [ "$source_kind" = "legacy" ]; then
         set -- stop clear --repo "$cwd"
@@ -342,6 +406,16 @@ case "$listing" in
       nen "$@" >/dev/null 2>&1 || :
     done < "$rows"
     rm -f "$rows"
+    # nen 1.0 files the retired `hatsu.stop-marker/v0.1` document under `unreadable[]` and still prints this
+    # listing, so a fresh marker of that exact id at the single-file path would be left behind unrung. nen's own
+    # parser verdict is what selects it: an `unreadable[]` row whose path is the single file and whose reason
+    # names that retired contract (the marker's own text is never searched, so a nested `contract` key cannot
+    # pass for the root one). It rings with the same freshness window and attention setting as the fallback and
+    # is consumed. A marker nen did read was consumed above, so nothing rings twice; every other unreadable
+    # document is left untouched.
+    if [ "$single_done" -eq 0 ] && [ -f "$single" ] && retired_unreadable; then
+      ring_single_file
+    fi
     exit 0
     ;;
 esac
@@ -349,20 +423,5 @@ esac
 # --- the fallback: the single file only (a nen without `stop list`, or a ------
 # listing whose contract id this hook does not know: per-gate markers unread) -
 [ -f "$single" ] || exit 0
-consume() {
-  if [ "$have_nen" -eq 1 ] && nen stop clear --repo "$cwd" >/dev/null 2>&1; then
-    return 0
-  fi
-  rm -f "$single"
-}
-if ! fresh "$single"; then
-  consume
-  exit 0
-fi
-if [ "${HATSU_ATTENTION:-on}" = "off" ]; then
-  consume
-  exit 0
-fi
-ring "$(cat "$single" 2>/dev/null || :)"
-consume
+ring_single_file
 exit 0

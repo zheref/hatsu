@@ -1,6 +1,6 @@
 {
-  "$schema": "hatsu.skill-shape/v0.1",
-  "contract": "hatsu.skill-shape/v0.1",
+  "$schema": "hatsu.skill-shape/v1",
+  "contract": "hatsu.skill-shape/v1",
   "$comment": "The skill shape docs/PROCESS.md section The skill shape states, as data (zheref/hatsu#502; SDD plan wave 4, assessment finding B6). Each requirement matches a level-2 heading whose title, after an optional `N.` number, is the section's name or a list of the three names joined by `,`, `and` or `&` (`## 6. Authority and hard limits` satisfies two), optionally followed by ` — ` and a gloss; a heading that only mentions the word (`## 1. Invocation and authority`) is not the section. scripts/skill_shape_check.mts hands each touched SKILL.md to `nen pr body-check --body-from <SKILL.md> --requirements-from <these requirements>`, so the heading match is nen's. Keys, exemptions and the check: docs/config/skill-shape.json.md.",
   "requirements": [
     {

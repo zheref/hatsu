@@ -12,7 +12,7 @@ The baseline is a ratchet, not a truth: the findings the tree carried when the g
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `$schema`, `contract` | string | `nen.prose-lint/v1`, `hatsu.prose-lint/v0.1` | the shape | the guard |
+| `$schema`, `contract` | string | `nen.prose-lint/v1`, `hatsu.prose-lint/v1` | the shape | the guard |
 | `authority` | string | prose | the rulings the file answers to | a reader |
 | `paths.include[]` | glob[] | `claude/skills/*/SKILL.md`, `claude/agents/*.md`, `claude/rules/*.md`, `docs/**/*.md` | what is linted; `surfaces/**` never is | the guard's walk |
 | `exemptions` | object | `codeFences: true`, `quotedWords: true` | fenced code and quoted words are exempt from every rule (HR-13) | every rule |

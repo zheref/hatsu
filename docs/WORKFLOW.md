@@ -1409,7 +1409,7 @@ No ownership record is made for an integration PR or a PR into `branch.base`.
 **The run manifest is nen's** (HR-5, `nen.run/v1`, `<git common dir>/.nen/runs/<run id>.json`; zheref/hatsu#423).
 `start` parses the invocation, resolves the idle profile, opens the manifest through `nen run start --id <run id>
 --target <owner/name> --repo <checkout> [--idle-answers <json>]` and only then writes its own ownership record
-(`hatsu.futon.run/v0.3`: id, repo, invocation, selector, `startedAt` copied from nen's manifest — one owner —,
+(`hatsu.futon.run/v1`; the `v0.1`–`v0.3` records an earlier Hatsu wrote stay readable, never written back: id, repo, invocation, selector, `startedAt` copied from nen's manifest — one owner —,
 `dry`, the idle profile's `terminal`, `budget` and `source`, and a dry run's `predictions[]` — no PRs, no parks,
 no answers). A refused or non-`started` nen start, or a manifest storing other `idleAnswers` than the map sent,
 refuses `start` (exit 1), so no record names a run nen never opened; a record that cannot be written names
@@ -1805,7 +1805,7 @@ Moved out of [`cleanup`](../claude/skills/cleanup/SKILL.md) § 7 by reference, u
 [HR-210](ROSTER.md#hr-210)). When Shizuku closes a plan whose picker the maintainer answered
 ([`cleanup`](../claude/skills/cleanup/) § 3, step 3), every deterministic or proposed `plan[]` row the answer
 did not pick, whether left unticked under **A** or **B** or kept by **C** `none`, is appended to
-`<core>/.nen/cleanup/declined.jsonl`, one JSON line per row: `contract` (`hatsu.cleanup.declined/v0.1`),
+`<core>/.nen/cleanup/declined.jsonl`, one JSON line per row: `contract` (`hatsu.cleanup.declined/v1`),
 `object` (the row's path, branch or ref, as the plan names it), `class` (`deterministic` or `proposed`),
 `bytes` (its `du -sk` reading in bytes), `marker` (the plan's `<slug>`), `at` (the close time, ISO
 8601) and `firstAt` (when the row was first declined: its latest line's `firstAt` where `object`,
@@ -1916,7 +1916,7 @@ merge, the `then` gate (futon § 8), release authority and cleanup's own eligibi
    terminal, `then` clause, `--idle`, `--dry-run`; never the spelling, so `--idle` may sit anywhere nen reads it.
    futon § 10 records the end with `futon_effort_record.mts end --run <id>`, so the same line typed after a
    finished night is a new run; a record written before end tracking carries no end mark and resumes by an
-   explicit `--run` alone.
+   explicit `--run` alone; `end` refuses a `v0.1` or `v0.2` run, which opened no manifest (exit `1`).
    **Exit `3`** means no open run: `start` opens one and names any earlier run typed as the same line. **Exit
    `1`** is a refusal — stop and report it, **never `start`**, which would split the delivery. A resume proves
    the run's identity and never re-derives its policy: nen's manifest must already be on disk (with none it
@@ -2386,10 +2386,16 @@ through `nen stop --mark` ([`jutaisho` § 3](../claude/skills/jutaisho/SKILL.md)
 Every key is present, `null` where empty; nen refuses a marker with a key missing or one it does not know
 (`nen schema check --ledger`). The example is checked against nen's parser by `scripts/stop_bell_fixture.mts`.
 
-The hook reads **`gate`, `title`, `body` and `reportUrl`**, never the id; `sound` and `rungs` are not in the
+The hook reads **`gate`, `title`, `body` and `reportUrl`**, never the marker's own id; `sound` and `rungs` are not in the
 marker, and the hook reads them from `nen/workflow.json`. *History:* through Hatsu v0.38.0 `jutaisho` hand-wrote its own
-`hatsu.stop-marker/v0.1` document (`title`, `sound`, `rungs` beside `gate`); that shape is retired, and nen 1.0
-rejects the id.
+`hatsu.stop-marker/v0.1` document (`title`, `sound`, `rungs` beside `gate`); that shape is retired and gets no `/v1`
+alias, and nen 1.0 rejects the id, listing the file under `unreadable[]` of its `nen.stop.list/v1` listing with a reason
+that names the contract. The hook still rings and consumes such a file: it takes nen's own verdict, never the marker's
+text: one `unreadable[]` row whose decoded, normalised path is the single file `.nen/last-stop.json` and whose reason
+is, in full, nen's `contract is "hatsu.stop-marker/v0.1"; expected 'nen.stop.mark/v1' or a supported legacy marker`.
+A reason that only contains those words (nen echoes unexpected key names) selects nothing, a nested `contract` key
+cannot select a file, and a JSON-escaped path or a trailing-slash cwd still matches. The single file keeps its
+ten-minute window and `HATSU_ATTENTION`. Any other unreadable document is left alone.
 
 **A per-gate marker (one per gate and effort, nen 0.28 and later) rings whatever its age.** Only the legacy
 single-file marker, `.nen/last-stop.json`, keeps a freshness window: it is taken from the **file's mtime**, not
