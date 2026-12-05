@@ -17,6 +17,8 @@ export type PluginVersionCheckResult =
 type Conjunct = { id: string; clause: string; order: number; status: string; reason: string | null; missing: string | null };
 
 const SHA = /^[0-9a-f]{40}$/;
+// nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15): either id is the same readiness document.
+const READY_CONTRACTS: ReadonlySet<string> = new Set(["nen.pr.ready/v0.1", "nen.pr.ready/v1"]);
 const CONJUNCTS = [
   ["mergeable", "CON-42/1"],
   ["checks-green", "CON-32(a)"],
@@ -45,7 +47,7 @@ export function formatVerdict(raw: string, status: number, expectedHead: string)
   } catch {
     return { title: "readiness undetermined", summary: "Nen did not return valid JSON." };
   }
-  if (value.contract !== "nen.pr.ready/v0.1" || value.judgedHead !== expectedHead || !SHA.test(expectedHead)) {
+  if (!READY_CONTRACTS.has(value.contract as string) || value.judgedHead !== expectedHead || !SHA.test(expectedHead)) {
     return { title: "readiness undetermined", summary: "Nen returned a wrong contract or judged head." };
   }
   const verdict = value.verdict;

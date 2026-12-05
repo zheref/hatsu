@@ -97,6 +97,12 @@ after((): void => {
   console.log("pr-body-delivery fixture: exact effort, roles, served IDs and aliases, sessions, hostile cells, Nen render, row guard, private paths, wrapper and per-effort Delivery passed");
 });
 
+test("HATSU-W15: report data reads as nen.report.data/v0.1 or nen 1.0's /v1, and no other id", () => {
+  assert.deepEqual(normalize(repo, { ...report, contract: "nen.report.data/v1" }, "G4"), normalize(repo, report, "G4"));
+  for (const contract of ["nen.report.data/v2", "nen.report.data/v0.2", "nen.report.graph/v1", undefined])
+    assert.throws(() => normalize(repo, { ...report, contract }), /^Error: report data must carry nen\.report\.data\/v0\.1 or nen\.report\.data\/v1$/, String(contract));
+});
+
 test("normalization filters the exact branch and keeps served IDs separate from proved aliases", () => {
   document = normalize(repo, report, "G4");
   assert.equal(document.effort, effort);

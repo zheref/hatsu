@@ -69,6 +69,8 @@ const KINDS: readonly RepositoryKind[] = ["product", "library", "process", "unkn
 const FACTS = new Set(["evidence", "economics", "policy-hit", "spec", "decisions", "canon-prose"]);
 /** Run facts a caller may pass: `idle` is an input only, and implies `decisions` (HA#474). */
 const INPUT_FACTS = new Set([...FACTS, "idle"]);
+// nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15): either id is the same review scopes shape.
+const REVIEW_SCOPES_CONTRACTS: ReadonlySet<string> = new Set(["nen.review.scopes/v0.1", "nen.review.scopes/v1"]);
 const CONTROL = /[\u0000-\u001F\u007F-\u009F]/g;
 const INVISIBLE = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 
@@ -326,14 +328,14 @@ export function decisionsTaken(manifest: unknown, positive = false): boolean {
 /** HA#503 AS-1/AS-4: the reviewer whose existing raise answers the prose checklist (HR-369). */
 export const PROSE_REVIEWER = "chrollo";
 /**
- * HA#503 AC-3: whether a `nen review scopes --json` document (nen.review.scopes/v0.1) shows canon prose: a
+ * HA#503 AC-3: whether a `nen review scopes --json` document (nen.review.scopes/v0.1, or /v1 from nen 1.0) shows canon prose: a
  * scope whose persona is the prose reviewer claims a changed `.md` path. The architecture globs in
  * nen/workflow.json are the one definition of canon prose; nen applies them, and this matches no path
  * itself. Every scope is validated before any is read, and a scope without a `paths` array refuses.
  */
 export function canonProse(document: unknown): boolean {
   const record = object(document, "--scopes-from must be a nen review scopes document");
-  if (record.contract !== "nen.review.scopes/v0.1") throw new Error("--scopes-from: expected contract nen.review.scopes/v0.1");
+  if (!REVIEW_SCOPES_CONTRACTS.has(record.contract as string)) throw new Error("--scopes-from: expected contract nen.review.scopes/v0.1 or nen.review.scopes/v1");
   if (!Array.isArray(record.scopes)) throw new Error("--scopes-from: scopes must be an array");
   const scopes = record.scopes.map((value, index): { persona: string; paths: string[] } => {
     const scope = object(value, `--scopes-from: scope ${index} must be an object`);

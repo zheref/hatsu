@@ -356,7 +356,7 @@ a check to escape a stall; a check nobody watched is a check nobody ran.
 
 **The inner loop's green is the author's, and it is worth exactly what it says: the tree worked a
 moment ago.** At the pinned build that is a FILE as well as a transcript — a green
-`nen shu build` writes `.nen/proof/<lane>.json` (`nen.shu.proof/v0.1`: `contract`, `lane`, `verb`,
+`nen shu build` writes `.nen/proof/<lane>.json` (`nen.shu.proof/v1`: `contract`, `lane`, `verb`,
 `treeHash`, `at`, `exitCode`) and a red one **removes** an existing file, so a stale proof never
 outlives the tree it proved. Verified live, by 2026-09-10, at `v0.5.0`: the run's report carries
 `proof: .nen/proof/app.json  tree c5b72124… at 2026-09-10T09:09:52.482Z`, exit `0`, and the file on
