@@ -134,8 +134,7 @@ maintainer's words*):
 "$hatsu_root/scripts/dist_tag.sh" --repo <path> --target-file "$target_file" [--dry-run]
 ```
 
-**Exit `0`** cut; **`3`** not declared; **`2`** refused (including no published `v<digit>…` release tag
-on or before the built commit, which nen 1.0 needs as `--previous-tag`); **`1`** `nen tag cut` refused — **its reason
+**Exit `0`** cut; **`3`** not declared; **`2`** refused; **`1`** `nen tag cut` refused — **its reason
 stands**. A rejected `--push`: delete the local tag, **verified absent from `origin`**,
 re-cut. **A tag refusal never unsends anything.**
 

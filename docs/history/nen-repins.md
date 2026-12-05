@@ -93,14 +93,14 @@ two skill lines that tell a model to write a `nen.report.graph` document.
 | Nen note | Hatsu caller and adoption |
 |---|---|
 | Floor 1.0; every Nen id at `/v1` | The readers of HA-PR-#651 accept `/v0.1` and `/v1` (a closed set); the lockstep flip above. `nen schema check` on the 1.0.0 binary exits `0` on the tree. |
-| `nen tag cut` requires `--previous-tag` | getsuga § 4 passes `--previous-tag <vPrev>`, the § 2 range's start (release mode). `scripts/dist_tag.sh` cuts in `--mode marker` with the nearest `v<digit>…` release tag the built commit carries, and refuses at exit `2` when there is none; its self-test adds both cases. Release mode would demand a CHANGELOG section naming the distribution tag. |
-| `nen wc catch-up` requires `--trailer` on a merge; subject `Merge origin/<base>` | Absorbed before the pin as nn-445 (plugin 0.195.0): ao § 3, murasaki and `publish_gate.sh` gate 1 pass the trailer where `nen wc --help` advertises it, which the 1.0.0 binary does. The probe stays through the overlap (below). Nothing in Hatsu matches either merge subject. |
+| `nen tag cut` requires `--previous-tag`, and checks more | getsuga § 4 passes `--previous-tag <vPrev>`, the § 2 range's start (release mode), and lists 1.0's other preconditions: `RELEASE_HOLD` read through `gh`, `--trunk` equal to origin's default branch, one origin push destination, and in release mode PR reconciliation on a full clone. `dist_tag.sh` in marker mode therefore also needs `gh` auth and a `branch.base` that is the default branch. `scripts/dist_tag.sh` cuts in `--mode marker` with the nearest `v<digit>…` release tag the built commit carries, and refuses at exit `2` when there is none; its self-test adds both cases. Release mode would demand a CHANGELOG section naming the distribution tag. |
+| `nen wc catch-up` requires `--trailer` on a merge; subject `Merge origin/<base>` | Absorbed before the pin as nn-445 (HA-PR-#652, plugin 0.195.0): ao § 3, murasaki and `publish_gate.sh` gate 1 pass the trailer where `nen wc --help` advertises it, which the 1.0.0 binary does. The probe stays through the overlap (below). Nothing in Hatsu matches either merge subject. |
 | `nen wc squash` rewrites a one-commit range | aka always passes a message file carrying the trailer, on an unpublished range, so neither new refusal fires; the one commit is reworded to that message. |
 | A declared-unsupported `nen shu` seat prints on stdout | No caller parses the old stderr sentence; kagutsuchi, mugetsu and tsukuyomi quote it without naming a stream, and `amaterasu_preview.mts` builds its own exit `4`. |
-| `nen direct` validates the registry on load | `direct registry` and `direct matrix` exit `0` on the 1.0.0 binary, and `direct_matrix_doc.sh --verify` agrees on 2019 claims (nn-389, absorbed before the pin). |
-| `nen parse` (zheref/nen#366) | Every skill with an unbracketed leading literal already decides its bare form before parsing; every bracketed introducer routes exit `2` to `missing-argument`. The 0.31-only clauses retire: hiraishin's dangling-`to` guard (`docs/config/ports.md`), senkaimon, jusshin, direct and `docs/PROCESS.md`. None of the 35 grammars mixes a word and a symbol introducer. |
+| `nen direct` validates the registry on load | `direct registry` and `direct matrix` exit `0` on the 1.0.0 binary, and `direct_matrix_doc.sh --verify` agrees on 2019 claims (nn-389: no change needed, proven in HA-PR-#652). |
+| `nen parse` (zheref/nen#366) | Absorbed before the pin in HA-PR-#645 (v0.188.8): every skill with an unbracketed leading literal decides its bare form before parsing; every bracketed introducer's exit `2` is asked (ren § 1 now names `--profile` with no value). The 0.31-only clauses retire: hiraishin's dangling-`to` guard (`docs/config/ports.md`), senkaimon, jusshin, direct and `docs/PROCESS.md`. None of the 35 grammars mixes a word and a symbol introducer. |
 | Floor checklist row 10 (`workflow_runner_policy_check.rb` `PINNED_REF`) | No change: the value at its lines 3017 and 3022 is a synthetic environment for the drift-guard self-test and never reads the live pin. |
-| Git 2.44 / 2.45 for `tag cut`, `release preflight --expect-tag-at`, `release compare`, `wc ahead` | Every workflow runs on `ubuntu-latest`; no workflow calls those verbs. |
+| Git 2.44 / 2.45 for `tag cut`, `release preflight --expect-tag-at`, `release compare`, `wc ahead` | Every workflow runs on `ubuntu-latest`; no workflow calls those verbs. The operator's host needs Git 2.45 or later for getsuga's cut and `dist_tag.sh` (both `tag cut`); getsuga § 4 and `dist_tag.sh`'s header say so. |
 
 ### Kept for the overlap, and owed elsewhere
 
@@ -118,6 +118,8 @@ two skill lines that tell a model to write a `nen.report.graph` document.
   repository's binary from the cache by full path; never delete the `v0.31.0` cache slot while a checkout
   pins it. A consumer that calls `nen wc catch-up` itself adds `--trailer "Hatsu-Agent: <persona>"`
   (colon form) behind the same help probe. Roll back only by restoring the last 0.x pin as an incident.
+- **Delta review rows** (hanten § 2) need a nen that reads them, 0.31 or later; every binary satisfying `nen >= 1.0`
+  does, so the 0.31 deferral recorded in the previous pin's `pinned_ref_semantics` is met and not restated.
 - **Installed copies** take the pin at their next plugin update (`hatsu:bakuryuha`), then `hatsu:ten`,
   which should read the `nen` row satisfied.
 - **Owed, not here:** HR-255's sentence that catch-up merges carry no `Hatsu-Agent:` trailer is false on

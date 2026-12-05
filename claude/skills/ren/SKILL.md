@@ -47,6 +47,7 @@ nen parse ren --grammar "<request> [--profile <profile:fast|standard|thorough>]"
   --line "<the request, minus the hatsu:ren prefix>"
 ```
 
+A `--profile` typed with no value exits `2` (zheref/nen#366) and is asked through `missing-argument`.
 `profile: (clause absent)` means `profile.default` (§ 2a); the words "fast turn" or "thorough turn"
 inside the request are read as the same override.
 

@@ -619,10 +619,16 @@ nen tag cut --repo <path> --name <vX.Y.Z> --at <selected immutable SHA> \
 
 `--previous-tag <vPrev>` is the § 2 range's own start, and nen 1.0 requires it (exit `2` without it). The
 default `--mode release` then checks it is published on origin and an earlier ancestor of the cut, that
-`changelog.d/` is empty and that `CHANGELOG.md` opens with this version's dated section.
+`changelog.d/` is empty, that `CHANGELOG.md` opens with this version's dated section, and that every PR in
+`<vPrev>..<sha>` reconciles with that section, on a full (not shallow) clone. In both modes nen 1.0 also
+reads `RELEASE_HOLD` through `gh` (held: exit `1`; unreadable: refused), requires `--trunk` to be origin's
+**default** branch, and with `--push` one origin push destination on the fetch URL's repository. Git 2.45 or
+later on the host that cuts.
 
 `--trunk <branch.base>` is required here for the same reason as in § 1: the verb's reachability check
-defaults to `main`, so on a repository whose trunk is `develop` the cut would refuse every commit.
+defaults to `main`, so on a repository whose trunk is `develop` the cut would refuse every commit. From nen
+1.0, `--trunk` must also be origin's default branch: a `branch.base` that is not the default refuses the cut
+(exit `1`), and that is a maintainer's call, not a flag to route around.
 
 > ⚠️ **Pin the commit explicitly — never `HEAD`.** `--at` is required and never defaulted;
 > `nen tag cut --help` states this outright. "Cut from `main`" is not an instruction the verb can

@@ -21,6 +21,8 @@
 # PREREQUISITE (nen 1.0): the cut is `--mode marker --previous-tag <vPrev>`, where <vPrev> is the nearest
 # release tag `v<digit>[0-9A-Za-z.+-]...` the built commit carries, itself included, and nen refuses it
 # unless it is published on origin at that commit. A repository with no such release tag gets exit 2.
+# nen 1.0's cut also reads RELEASE_HOLD through gh (so gh auth), needs branch.base to be origin's default
+# branch, and needs Git 2.45 or later on this host.
 
 usage() {
   echo "usage: dist_tag.sh --repo <path> --target-file <file> [--dry-run]" >&2
@@ -372,7 +374,7 @@ say "trunk read from branch.base as data: $trunk"
 # release: release mode would demand a collated CHANGELOG naming this tag. Its previous tag is the nearest release
 # tag (`v<digit>...`) the built commit carries, itself included; nen then refuses one that is not published on origin.
 prev="$(git -C "$repo" describe --tags --abbrev=0 --match 'v[0-9]*' "$built_at" 2>/dev/null)" \
-  || { echo "dist_tag.sh: no release tag (v<digit>...) precedes $built_at, and nen 1.0 needs one as --previous-tag -- refused" >&2; exit 2; }
+  || { echo "dist_tag.sh: no release tag (v<digit>...) precedes $built_at in this clone (fetch tags if it was cloned without them), and nen 1.0 needs one as --previous-tag -- refused" >&2; exit 2; }
 # A legal refname may still carry `$(`, a backtick or a quote; the printed dry-run line must stay inert if pasted.
 printf '%s\n' "$prev" | grep -Eqx 'v[0-9][0-9A-Za-z.+-]*' && git -C "$repo" check-ref-format "refs/tags/$prev" \
   || { echo "dist_tag.sh: the previous release tag is not a plain version name (v<digit>[0-9A-Za-z.+-]...) -- refused" >&2; exit 2; }
