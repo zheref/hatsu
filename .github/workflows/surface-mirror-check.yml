@@ -40,7 +40,8 @@
 # exit 2, precisely so that it would disappear by itself the moment the pinned
 # nen carried the verb — no edit to this file, no remembering.
 #
-# The pin is `v0.28.0` (nen/contract.json is the source; this line is a convenience copy) and that nen carries `nen surface mirror generate|check` with the v0.13 pack flags.
+# The pin is whatever the TRUSTED checkout's nen/contract.json -> dependency.pinned_ref reads (no copy here: one
+# went stale), and every pin since v0.13 carries `nen surface mirror generate|check` with the pack flags.
 #
 # NOTE, and it is why a repin PR goes red here: the step below reads the ref from
 # the TRUSTED checkout's own copy of the contract, never from the PR's -- a pull

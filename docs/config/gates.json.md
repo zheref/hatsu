@@ -12,10 +12,11 @@ When the file is wrong the failure is quiet: a reviewer pattern that never match
 
 ### Top level
 
-The file is one JSON object. Keys whose name starts with `$` are metadata nen preserves and never reads (`$comment`). **Every other key must be one the running nen reads**: from `v0.21.0` an unread key is refused by pointer (`pr ready`, `pr next-blocker` and `schema check` exit `2`), with a nearest-key hint for a misspelling (zheref/nen#310).
+The file is one JSON object. Keys whose name starts with `$` are metadata nen preserves and never reads (`$comment`), save `$schema`, which nen 1.0 requires and reads as the file's contract id. **Every other key must be one the running nen reads**: from `v0.21.0` an unread key is refused by pointer (`pr ready`, `pr next-blocker` and `schema check` exit `2`), with a nearest-key hint for a misspelling (zheref/nen#310).
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
+| `$schema` | string | `nen.gates/v1` · required from nen `1.0`; nen 0.31 reads it as metadata | the contract id the file is written to; nen 1.0 refuses a gates file without it, including the base's copy the readiness gate reads | `nen schema check`, `nen pr ready` |
 | `version` | integer | `1` · required | the gates schema version | `nen schema check`, `nen pr ready` |
 
 ### `reviewers[]`
@@ -106,6 +107,7 @@ Illustrative, for a plain product repository with one automated reviewer and a s
 
 ```json
 {
+  "$schema": "nen.gates/v1",
   "version": 1,
   "reviewers": [
     {
