@@ -58,8 +58,8 @@ session as well as from core:
 | `status` | `nen wc swap --status --repo <path>` |
 
 `--base` is `nen/workflow.json` → `branch.base` (default `main`), read for `list`'s distance column; a
-relative target path resolves against `--repo`. `--json` gives `nen.wc.worktrees/v0.1` and
-`nen.wc.swap/v0.1` where a caller needs the rows rather than the prose.
+relative target path resolves against `--repo`. `--json` gives `nen.wc.worktrees/v1` and
+`nen.wc.swap/v1` where a caller needs the rows rather than the prose.
 A missing argument or configuration item is asked for and set up inline (`missing-argument`,
 `missing-configuration`; [`WORKFLOW.md`](../../../docs/WORKFLOW.md) § 4 *Ask, set up, continue*): an
 unknown or ambiguous target is asked with `list`'s rows as the options.

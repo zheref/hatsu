@@ -31,7 +31,7 @@ Callers `build` § 2b, `ren` § 2 and `file` § 5 skip this. Standalone
 /direct                             # the effort this session is discussing
 ```
 
-Bare is never parsed (zheref/nen#366): it is the effort this session is discussing, decided before any parse (the 0.31 pin reads an empty line against `backlog [<repo>]` as the sweep). Otherwise `nen parse direct --grammar "backlog [<repo>]" --line "<the arguments>"` at exit `0` is the sweep (§ 8); then `--grammar "<scope>"`; each comma token resolves as classify § 1 does, none resolving is text. Missing arguments are asked for and set up inline (WORKFLOW § 4).
+Bare is never parsed (zheref/nen#366): it is the effort this session is discussing, decided before any parse. Otherwise `nen parse direct --grammar "backlog [<repo>]" --line "<the arguments>"` at exit `0` is the sweep (§ 8); then `--grammar "<scope>"`; each comma token resolves as classify § 1 does, none resolving is text. Missing arguments are asked for and set up inline (WORKFLOW § 4).
 
 ## 2. Read the inputs: labels, the repository, the session
 

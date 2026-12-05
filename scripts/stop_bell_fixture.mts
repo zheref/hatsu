@@ -52,9 +52,9 @@ function writeMarker(dir: string, effort: string, gate: string, title: string | 
   writeFileSync(path, `${JSON.stringify({ contract: 'fixture', who: 'kurapika', gate, notified: false, at: '2026-10-23T00:00:00.000Z', title, body: null, reportUrl: null, options: null, proposedIssue: null, effort: effort === '' ? null : effort }, null, 2)}\n`);
   return path;
 }
-function listing(dir: string, rows: Array<{ source: string; path: string; gate: string }>, unreadable: string[] = []): string {
+function listing(dir: string, rows: Array<{ source: string; path: string; gate: string }>, unreadable: string[] = [], contract = 'nen.stop.list/v0.1', rowContract = 'fixture'): string {
   const path = join(dir, 'list.json');
-  writeFileSync(path, `${JSON.stringify({ contract: 'nen.stop.list/v0.1', dir: join(dir, '.git/.nen/marks'), marks: rows.map((r) => ({ source: r.source, path: r.path, contract: 'fixture', gate: r.gate, effort: null, who: 'kurapika', at: '2026-10-23T00:00:00.000Z', title: null })), unreadable: unreadable.map((p) => ({ path: p, reason: 'unparseable' })) }, null, 2)}\n`);
+  writeFileSync(path, `${JSON.stringify({ contract, dir: join(dir, '.git/.nen/marks'), marks: rows.map((r) => ({ source: r.source, path: r.path, contract: rowContract, gate: r.gate, effort: null, who: 'kurapika', at: '2026-10-23T00:00:00.000Z', title: null })), unreadable: unreadable.map((p) => ({ path: p, reason: 'unparseable' })) }, null, 2)}\n`);
   return path;
 }
 function hook(dir: string, env: Record<string, string> = {}, path = `${bin}:/usr/bin:/bin`): string[] {
@@ -246,7 +246,28 @@ try {
     assert.ok(took >= 4.5 && took < 7.5, `HATSU_BELL_DEADLINE=61 reads the default 5 (${took}s)`);
     assert.deepEqual(calls, ['osascript', ...sound(1), 'clear']);
   }
-  console.log(`stop-bell fixture: ${cases} cases passed (one bell per gate, hour-old gates still ring, per-gate clears, off consumed, unreadable untouched, 0.26 and no-nen fallbacks, outside git, the real marking form, idle exit, hung and TERM-ignoring rungs bounded per rung and per run)`);
+  // 13. nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15): a nen.stop.list/v1 listing rings and clears
+  //     exactly as the /v0.1 one does, and an unknown listing id still rings nothing.
+  {
+    const dir = repo();
+    const a = writeMarker(dir, 'HA-IS-#1', 'G2', 'merge one');
+    const calls = hook(dir, { NEN_STUB_LIST: listing(dir, [{ source: 'gate', path: a, gate: 'G2' }], [], 'nen.stop.list/v1') });
+    assert.ok(calls.some((c) => c.includes('Hatsu — G2: merge one')), 'a /v1 listing rings its gate');
+    assert.deepEqual(calls.filter((c) => c.startsWith('clear')), [`clear --gate G2 --effort HA-IS-#1 --repo ${dir}`]);
+    const other = repo();
+    const b = writeMarker(other, 'HA-IS-#2', 'G2', 'merge two');
+    const unknown = hook(other, { NEN_STUB_LIST: listing(other, [{ source: 'gate', path: b, gate: 'G2' }], [], 'nen.stop.list/v9') });
+    assert.ok(!unknown.some((c) => c.includes('Hatsu — G2: merge two')), 'an unknown listing id is not read as a listing');
+    assert.deepEqual(unknown.filter((c) => c.startsWith('clear')), [], 'an unknown listing id clears no gate marker');
+    // Only the top-level key selects the listing: a mark row carrying a known listing id inside an
+    // unknown listing does not (Phinks QA-16 on HA-PR-#651).
+    const third = repo();
+    const c = writeMarker(third, 'HA-IS-#3', 'G2', 'merge three');
+    const spoof = hook(third, { NEN_STUB_LIST: listing(third, [{ source: 'gate', path: c, gate: 'G2' }], [], 'nen.stop.list/v9', 'nen.stop.list/v1') });
+    assert.ok(!spoof.some((x) => x.includes('Hatsu — G2: merge three')), 'a row-level listing id does not select the listing');
+    assert.deepEqual(spoof.filter((x) => x.startsWith('clear')), [], 'a row-level listing id clears no gate marker');
+  }
+  console.log(`stop-bell fixture: ${cases} cases passed (one bell per gate, hour-old gates still ring, per-gate clears, off consumed, unreadable untouched, 0.26 and no-nen fallbacks, outside git, the real marking form, idle exit, hung and TERM-ignoring rungs bounded per rung and per run, the nen 1.0 /v1 listing)`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

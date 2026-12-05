@@ -15,7 +15,7 @@
 #                               ao's classification, and noOp:false returns the changed tree to the caller);
 #                               it carries `--trailer "Hatsu-Agent: <persona>"` where `nen wc --help`
 #                               advertises it (nn-445, zheref/nen#445: such a nen refuses an unattributed
-#                               merge at exit 2), and omits it on nen 0.31.0, which refuses the flag;
+#                               merge at exit 2), and omits it on a host still linked to nen 0.31.0, which refuses the flag;
 #   2. HEAD must equal --proved (the HEAD the caller's steps 3–5 proved; a merge moved it → re-prove);
 #   3. @{upstream} must be      <remote>/<this branch> (the branch is published under its own name; a
 #                               first publish, or a branch tracking the trunk, is hatsu:aka's human call);

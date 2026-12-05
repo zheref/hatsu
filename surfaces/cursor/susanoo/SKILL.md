@@ -391,7 +391,7 @@ are not one flag apart here.
    this skill again in a fresh worktree at that tip so the property holds by construction.
    **Existence is still not freshness; the send now checks.**
 3. **RETIRED at nen `0.5`: build proof.** A green `nen shu build` writes
-   `.nen/proof/<lane>.json` (`nen.shu.proof/v0.1`: `contract`, `lane`, `verb`, `treeHash`, `at`,
+   `.nen/proof/<lane>.json` (`nen.shu.proof/v1`: `contract`, `lane`, `verb`, `treeHash`, `at`,
    `exitCode`), a red one removes it, and `nen commit check --repo <path> --require-proof <lane>`
    reads it back against **this working copy's** tree — all verified live, by 2026-09-10, at the pin, exit `0`
    (`docs/ab/susanoo.md` § *Retired at nen 0.5*). So before archiving, run that check and quote its

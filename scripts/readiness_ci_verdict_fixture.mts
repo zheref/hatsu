@@ -36,6 +36,11 @@ assert.equal(formatVerdict(JSON.stringify({ ...body, verdict: "ready", failing: 
 assert.equal(formatVerdict(JSON.stringify({ ...body, verdict: "ready" }), 0, head).title, "readiness undetermined");
 assert.equal(formatVerdict(JSON.stringify({ ...body, judgedHead: "b".repeat(40) }), 1, head).title, "readiness undetermined");
 assert.equal(formatVerdict(JSON.stringify(body), 8, head).title, "superseded");
+// nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15): the /v1 id reads as the same document, and any
+// other id is still undetermined.
+assert.deepEqual(formatVerdict(JSON.stringify({ ...body, contract: "nen.pr.ready/v1" }), 1, head), formatVerdict(JSON.stringify(body), 1, head));
+assert.equal(formatVerdict(JSON.stringify({ ...body, contract: "nen.pr.ready/v2" }), 1, head).title, "readiness undetermined");
+assert.equal(formatVerdict(JSON.stringify({ ...body, contract: "nen.pr.ready/v0.2" }), 1, head).title, "readiness undetermined");
 assert.equal(formatVerdict("::warning::not JSON", 1, head).title, "readiness undetermined");
 assert.equal(formatVerdict("null", 1, head).title, "readiness undetermined");
 assert.equal(formatVerdict(JSON.stringify({ ...body, failing: ["unlisted"] }), 1, head).title, "readiness undetermined");
@@ -208,4 +213,4 @@ globalThis.fetch = async (input) => {
   rmSync(e2eDir, { recursive: true, force: true });
 }
 
-console.log("readiness-json: six-row contract, unevaluated rows, head pin, hostile text, HA#545 freshness/collision, and exact Nen argv passed");
+console.log("readiness-json: six-row contract (/v0.1 and nen 1.0 /v1), unevaluated rows, head pin, hostile text, HA#545 freshness/collision, and exact Nen argv passed");
