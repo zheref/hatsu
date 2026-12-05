@@ -78,6 +78,7 @@ JSON
   git -C "$1" add -A
   git -c commit.gpgsign=false -c core.hooksPath=/dev/null -C "$1" commit -q -m base
   st_sha="$(git -C "$1" rev-parse HEAD)"
+  git -C "$1" tag v1.2.2 "$st_sha"
   printf 'v1.2.3\n%s\n' "$st_sha" >"$1/dist/identity.txt"
   git -C "$1" add -A
   git -c commit.gpgsign=false -c core.hooksPath=/dev/null -C "$1" commit -q -m identity
@@ -138,6 +139,7 @@ self_test_main() {
   st_run 0 "a declared target with push: true passes every check" \
     --repo "$st_tmp/base" --target-file "$st_tmp/t-internal" --dry-run
   st_says "--push" "and carries --push"
+  st_says "--mode marker --previous-tag \"v1.2.2\"" "and cuts in marker mode after the nearest release tag (nen 1.0)"
   st_run 0 "a declared target with push: false passes every check" \
     --repo "$st_tmp/base" --target-file "$st_tmp/t-quiet" --dry-run
   st_silent "--push" "and drops --push"
@@ -200,6 +202,14 @@ self_test_main() {
   st_run 2 "an illegal composed tag name is refused" \
     --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
   st_says "not a legal git ref" "and says so"
+
+  # --- nen 1.0's --previous-tag: the nearest release tag the build carries ----------------------
+  d="$(st_copy notag)"
+  git -C "$d" tag -d v1.2.2 >/dev/null
+  git -C "$d" tag not-a-release "$st_sha"
+  st_run 2 "a build no release tag precedes is refused, never cut with an invented --previous-tag" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says "no release tag" "and says so"
 
   # --- the declaration itself --------------------------------------------------------------------
   d="$(st_copy noworkflow)"
@@ -346,11 +356,20 @@ git -C "$repo" check-ref-format --allow-onelevel "$trunk" \
   || { echo "dist_tag.sh: branch.base is not a legal git ref name -- refused" >&2; exit 2; }
 say "trunk read from branch.base as data: $trunk"
 
+# nen 1.0 requires --previous-tag on every cut (zheref/nen v1.0.0 notes). A distribution tag is a MARKER, not a
+# release: release mode would demand a collated CHANGELOG naming this tag. Its previous tag is the nearest release
+# tag (`v<digit>...`) the built commit carries, itself included; nen then refuses one that is not published on origin.
+prev="$(git -C "$repo" describe --tags --abbrev=0 --match 'v[0-9]*' "$built_at" 2>/dev/null)" \
+  || { echo "dist_tag.sh: no release tag (v<digit>...) precedes $built_at, and nen 1.0 needs one as --previous-tag -- refused" >&2; exit 2; }
+git -C "$repo" check-ref-format "refs/tags/$prev" \
+  || { echo "dist_tag.sh: the previous release tag is not a legal git ref -- refused" >&2; exit 2; }
+say "previous release tag the build carries: $prev"
+
 if [ "$dry" -eq 1 ]; then
-  echo "would run: nen tag cut --repo \"$repo\" --name \"$name\" --at $built_at --trunk \"$trunk\" ${push_flag}"
+  echo "would run: nen tag cut --repo \"$repo\" --name \"$name\" --at $built_at --mode marker --previous-tag \"$prev\" --trunk \"$trunk\" ${push_flag}"
   echo "nothing was cut: --dry-run performs every check and stops."
   exit 0
 fi
 
 # nen refuses --at unless that commit is an ancestor of origin/<trunk>; its reason stands as given.
-nen tag cut --repo "$repo" --name "$name" --at "$built_at" --trunk "$trunk" ${push_flag} || exit 1
+nen tag cut --repo "$repo" --name "$name" --at "$built_at" --mode marker --previous-tag "$prev" --trunk "$trunk" ${push_flag} || exit 1

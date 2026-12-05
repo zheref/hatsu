@@ -48,8 +48,7 @@ nen parse jusshin --grammar "[for <target>] [pool <pool>] [x <count>] [on <machi
 ```
 
 Clauses parse **in this order only**; a line opening with a dash needs `--line=`. An anchor with no
-value is dropped at the 0.31 pin and refused at exit `2` from the nen release carrying
-zheref/nen#366 (a dropped `for` is still asked: the target is typed), and an out-of-order clause is swallowed by the slot before it — so the echo is read
+value is refused at exit `2` (zheref/nen#366) and asked (a missing `for` target is typed), and an out-of-order clause is swallowed by the slot before it — so the echo is read
 back and a slot that is not one value is asked again (`missing-argument`). `--dry-run` runs §§ 2–4
 and § 5's render with `--dry-run`; it launches nothing, and §§ 6–8 do not run.
 

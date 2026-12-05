@@ -615,8 +615,12 @@ with `nen tag cut`, which enforces reachability itself:
 
 ```bash
 nen tag cut --repo <path> --name <vX.Y.Z> --at <selected immutable SHA> \
-  --trunk <branch.base> [--message "<text>"] --push
+  --previous-tag <vPrev> --trunk <branch.base> [--message "<text>"] --push
 ```
+
+`--previous-tag <vPrev>` is the § 2 range's own start, and nen 1.0 requires it (exit `2` without it). The
+default `--mode release` then checks it is published on origin and an earlier ancestor of the cut, that
+`changelog.d/` is empty and that `CHANGELOG.md` opens with this version's dated section.
 
 `--trunk <branch.base>` is required here for the same reason as in § 1: the verb's reachability check
 defaults to `main`, so on a repository whose trunk is `develop` the cut would refuse every commit.

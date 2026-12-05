@@ -1,6 +1,6 @@
 # `nen/decisions.json` — which conditions stop a run, which ask once, and which resolve by default
 
-> **Lives in** this plugin, as Hatsu's canon matrix at [`nen/decisions.json`](../../nen/decisions.json); a consumer repository may carry its own file, which `hatsu:tenkai`'s declaration table reads as optional (`ok — absent, optional, or defaults apply`) and which can never reclassify a `human-gate` row · **Written by** the maintainer's rulings, authored by hand (`hatsu:great-hiker` is the canon author); no scaffold writes it and `scripts/config_values.sh` never touches it · **Validated by** `nen schema check` (row `nen/decisions.json`, shape `nen.decisions/v0.1`) · **Authority** [docs/WORKFLOW.md § 4](../WORKFLOW.md#4--the-phases-and-which-of-them-a-human-calls), *The conditions that do NOT stop are data* and *Ask, set up, continue*; the rulings themselves live in [docs/ROSTER.md](../ROSTER.md)
+> **Lives in** this plugin, as Hatsu's canon matrix at [`nen/decisions.json`](../../nen/decisions.json); a consumer repository may carry its own file, which `hatsu:tenkai`'s declaration table reads as optional (`ok — absent, optional, or defaults apply`) and which can never reclassify a `human-gate` row · **Written by** the maintainer's rulings, authored by hand (`hatsu:great-hiker` is the canon author); no scaffold writes it and `scripts/config_values.sh` never touches it · **Validated by** `nen schema check` (row `nen/decisions.json`, shape `nen.decisions/v1`) · **Authority** [docs/WORKFLOW.md § 4](../WORKFLOW.md#4--the-phases-and-which-of-them-a-human-calls), *The conditions that do NOT stop are data* and *Ask, set up, continue*; the rulings themselves live in [docs/ROSTER.md](../ROSTER.md)
 
 ## What it decides
 
@@ -10,14 +10,14 @@ Every skill reads it before it asks: `hatsu:breath` carries a dirty tree (`dirty
 
 ## Keys
 
-The `$schema` and `contract` are both `nen.decisions/v0.1`. The file is one `rows[]` array; the `$comment` at the top lists which skill cites which row.
+The `$schema` and `contract` are both `nen.decisions/v1`. The file is one `rows[]` array; the `$comment` at the top lists which skill cites which row.
 
 ### Top level
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `$schema` | string | **`nen.decisions/v0.1`** | The shape nen validates against | `nen schema check` |
-| `contract` | string | **`nen.decisions/v0.1`** | The same, as nen's contract name | `nen schema check` |
+| `$schema` | string | **`nen.decisions/v1`** | The shape nen validates against | `nen schema check` |
+| `contract` | string | **`nen.decisions/v1`** | The same, as nen's contract name | `nen schema check` |
 | `$comment` | string | prose | The maintainer's rationale and the index of citing skills | nothing in nen |
 | `rows[]` | object[] | one object per condition | The matrix | `nen schema check` (validates) and `nen schema set` (writes); every skill before it asks (zheref/hatsu#289 item 8: no `nen stop` flag reads it) |
 
@@ -148,8 +148,8 @@ Illustrative only: a consumer's own matrix carrying one row per class. A consume
 
 ```json
 {
-  "$schema": "nen.decisions/v0.1",
-  "contract": "nen.decisions/v0.1",
+  "$schema": "nen.decisions/v1",
+  "contract": "nen.decisions/v1",
   "rows": [
     {
       "id": "dirty-tree",

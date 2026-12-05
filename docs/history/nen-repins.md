@@ -47,20 +47,86 @@ adoption narrative in the contract.
 | `v0.26.0` | 0.26 | 0.26 | 2026-10-22 | `333117c7c` | HA-PR-#422 | [§ v0.26.0](#v0260) |
 | `v0.28.0` | 0.28 | 0.28 | 2026-10-25 | `5141c8ee3` | HA-PR-#485 | [§ v0.28.0](#v0280) |
 | `v0.30.0` | 0.30 | 0.30 | 2026-11-05 | `e5a88dc59` | HA-PR-#568 | [§ v0.30.0](#v0300) |
-| `v0.31.0` | 0.31 | 0.31 | 2026-11-25 | this repin commit | this delivery PR | [§ v0.31.0](#v0310) |
+| `v0.31.0` | 0.31 | 0.31 | 2026-11-25 | `d766c3e71` | HA-PR-#636 | [§ v0.31.0](#v0310) |
+| `v1.0.0` | 1.0 | 1.0 | 2026-12-04 | this repin commit | HA-PR-#651 | [§ v1.0.0](#v100) |
 
 One move had no pin: the minimum rose to 0.16 at `a228b0855` (2026-09-29, `hatsu:limbo`) with
 `pinned_ref` unchanged at `v0.16.0`.
 
 The minimum's own path, as the contract recorded it: 0.13, then 0.14, 0.15, 0.16, 0.18, 0.19, 0.20,
-0.21, 0.22, 0.24, 0.26, 0.28 and 0.30. Nen raised its floor to 0.17 at v0.17.0, to 0.18 at v0.18.0 (the maintainer's
+0.21, 0.22, 0.24, 0.26, 0.28, 0.30, 0.31 and 1.0. Nen raised its floor to 0.17 at v0.17.0, to 0.18 at v0.18.0 (the maintainer's
 ruling of 2026-09-30: nen commit format's new exit 2 on an unreadable commitlint config with prose lines
 over 100, zheref/nen#302, is breaking), to 0.19 at v0.19.0, to 0.20 at v0.20.0, to 0.21 at v0.21.0, to
-0.22 at v0.22.0, to 0.24 by v0.24.0, to 0.26 at v0.26.0, to 0.28 at v0.28.0, to 0.29 at v0.29.0 and to 0.30 at v0.30.0. So 0.18 was the minimum on both counts at that repin, the
+0.22 at v0.22.0, to 0.24 by v0.24.0, to 0.26 at v0.26.0, to 0.28 at v0.28.0, to 0.29 at v0.29.0, to 0.30 at v0.30.0, to 0.31 at v0.31.0 and to 1.0 at v1.0.0, where the floor stops being consulted. So 0.18 was the minimum on both counts at that repin, the
 feature and the floor, as 0.19 was at the v0.19.0 repin, 0.20 at the v0.20.0 repin (the classify and
 direct families), 0.21 at the v0.21.0 repin (the floor and nen's gates keys), 0.22 at the v0.22.0 repin
 (v0.22.0 moved the floor to 0.22 and Hatsu adopted the list slots and backlog filters), 0.24 at the
 v0.24.0 repin, 0.26 at the v0.26.0 repin (the floor and `nen review ledger`), 0.28 at the v0.28.0 repin (the floor, nen canon lint and the spec family) and 0.30 at the v0.30.0 repin (the floor alone: no new verb).
+
+
+## v1.0.0
+
+This repin moves Hatsu onto nen's first stable major and uses the published
+[Nen v1.0.0 release](https://github.com/zheref/nen/releases/tag/v1.0.0). On 2026-12-04 its three
+platform digests were read from the attached `SHA256SUMS` (itself
+`5db3702be425ec10c4192e036a5840c98591983f2078a42f57ca2f6a684dd446`), through `gh api`; the downloaded
+darwin-arm64 asset passed verification and printed `1.0.0`. The annotated tag `18064a19` peels to
+`07024648bb3109c5dfbb59d820071a0f25b6e4a1`. Its `bootstrap/nen.sh` SHA-256 is unchanged at
+`abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70`, and that script, run as two steps,
+bootstrapped `v1.0.0` into a scratch cache at exit `0`. The contract, script provenance, binary digests,
+the `NEN-CONTRACT` echo and the Cursor Cloud install example move together. The plugin moves to
+`0.203.0`: a minor, because the pinned dependency and caller behaviour change for every installed copy.
+
+From major 1, `minimum` `1.0` reads `>=1.0.0 <2.0.0` and nen's compatibility floor is not consulted.
+`dependency.zero_major_caveat` became `zero_major_caveat_retired`, a history note: a 1.x binary refuses
+every 0.x pin, so the 0.x arithmetic no longer decides anything.
+
+It rides on HA-PR-#651 (HATSU-W15), by the ruling of 2026-12-04 09:42 COT: one PR carries the `/v1`
+readers and the repin. nen 0.31 refuses `/v1` in Hatsu's inputs and nen 1.0 refuses `/v0.1`, so the
+lockstep flip lands in the repin commit itself: `nen/decisions.json` (contract and `$schema`),
+`contracts/prose.lint.json`, `templates/graph.example.json`, `templates/report-examples/*.json`, a new
+`"$schema": "nen.gates/v1"` in `nen/gates.json` and `contracts/reference.gates.json`, their docs, and the
+two skill lines that tell a model to write a `nen.report.graph` document.
+
+### Breaking / consumer notes absorbed
+
+| Nen note | Hatsu caller and adoption |
+|---|---|
+| Floor 1.0; every Nen id at `/v1` | The readers of HA-PR-#651 accept `/v0.1` and `/v1` (a closed set); the lockstep flip above. `nen schema check` on the 1.0.0 binary exits `0` on the tree. |
+| `nen tag cut` requires `--previous-tag` | getsuga § 4 passes `--previous-tag <vPrev>`, the § 2 range's start (release mode). `scripts/dist_tag.sh` cuts in `--mode marker` with the nearest `v<digit>…` release tag the built commit carries, and refuses at exit `2` when there is none; its self-test adds both cases. Release mode would demand a CHANGELOG section naming the distribution tag. |
+| `nen wc catch-up` requires `--trailer` on a merge; subject `Merge origin/<base>` | Absorbed before the pin as nn-445 (plugin 0.195.0): ao § 3, murasaki and `publish_gate.sh` gate 1 pass the trailer where `nen wc --help` advertises it, which the 1.0.0 binary does. The probe stays through the overlap (below). Nothing in Hatsu matches either merge subject. |
+| `nen wc squash` rewrites a one-commit range | aka always passes a message file carrying the trailer, on an unpublished range, so neither new refusal fires; the one commit is reworded to that message. |
+| A declared-unsupported `nen shu` seat prints on stdout | No caller parses the old stderr sentence; kagutsuchi, mugetsu and tsukuyomi quote it without naming a stream, and `amaterasu_preview.mts` builds its own exit `4`. |
+| `nen direct` validates the registry on load | `direct registry` and `direct matrix` exit `0` on the 1.0.0 binary, and `direct_matrix_doc.sh --verify` agrees on 2019 claims (nn-389, absorbed before the pin). |
+| `nen parse` (zheref/nen#366) | Every skill with an unbracketed leading literal already decides its bare form before parsing; every bracketed introducer routes exit `2` to `missing-argument`. The 0.31-only clauses retire: hiraishin's dangling-`to` guard (`docs/config/ports.md`), senkaimon, jusshin, direct and `docs/PROCESS.md`. None of the 35 grammars mixes a word and a symbol introducer. |
+| Git 2.44 / 2.45 for `tag cut`, `release preflight --expect-tag-at`, `release compare`, `wc ahead` | Every workflow runs on `ubuntu-latest`; no workflow calls those verbs. |
+
+### Kept for the overlap, and owed elsewhere
+
+- **The catch-up probe stays.** Every binary that satisfies `nen >= 1.0` prints `[--trailer "Key: alias"]`,
+  so on a satisfied host the flag is always passed. A machine whose other checkouts still pin `v0.31.0`
+  can hold a 0.31.0 host link, which refuses the flag; ao § 3 and `publish_gate.sh` keep the probe until
+  no checkout this plugin serves pins a 0.x nen.
+- **This repin's own CI proves nothing about 1.0.** The three bootstrapping workflows compare the
+  linux-x64 binary with `main`'s copy of the digest, and the trusted workflows read their pin from
+  `.trusted`, which is `main`. 1.0 was proven locally on the bootstrapped binary, called by full path; the
+  first runs on `main` after the merge are the first 1.0 runs in CI.
+- **The host link is not flipped here.** `scripts/nen_global.sh` keeps one `~/.local/bin/nen` per machine,
+  and a 1.0 binary does not satisfy a `"0.31"` pin, so mixed checkouts thrash it. During the overlap set
+  `HATSU_NEN_GLOBAL=0` (or `off` in `${XDG_CONFIG_HOME:-$HOME/.config}/hatsu/nen-global`) and call each
+  repository's binary from the cache by full path; never delete the `v0.31.0` cache slot while a checkout
+  pins it. A consumer that calls `nen wc catch-up` itself adds `--trailer "Hatsu-Agent: <persona>"`
+  (colon form) behind the same help probe. Roll back only by restoring the last 0.x pin as an incident.
+- **Installed copies** take the pin at their next plugin update (`hatsu:bakuryuha`), then `hatsu:ten`,
+  which should read the `nen` row satisfied.
+- **Owed, not here:** HR-255's sentence that catch-up merges carry no `Hatsu-Agent:` trailer is false on
+  any nn-445 nen; it is a ruling's text and changes only through a ruling record the maintainer makes.
+  `plugin_bump_check.sh`'s "on a 0.x plugin, the MINOR carries these" sentence moves at Hatsu's own 1.0,
+  not nen's. Release order: Hatsu v1.0.0 the same day as this merge, then bankai-handbooks v0.13.0 and its
+  own repin, then the consumer waves, one yes per repository.
+
+This section replaces `docs/releases/nen-1.0-floor-checklist.md`, the pre-release repin checklist,
+which this repin removes.
 
 
 ## v0.31.0

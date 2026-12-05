@@ -78,7 +78,7 @@ satisfied. Failing closed on zero-byte trusted contracts is a separate matter, s
 two-step validator update (`workflow_runner_policy_check.rb` on `main` first).
 
 For the current pin, the script digest was computed from the exact `bootstrap/nen.sh` blob at
-reviewed Nen tag `v0.31.0`, commit `a9b41c756d0b7e090c79df8d389bd95a2d8d7a3a` (the bytes are unchanged since `v0.28.0`, so the digest did not move):
+reviewed Nen tag `v1.0.0`, commit `07024648bb3109c5dfbb59d820071a0f25b6e4a1` (the bytes are unchanged since `v0.28.0`, so the digest did not move):
 `abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70`.
 Repins review the source commit and script bytes independently of the download being verified,
 then update the ref, script digest/provenance, binary digest map and Cloud example together.
@@ -95,20 +95,20 @@ implement either policy, and `$`-prefixed metadata cannot enforce it.
 
 ## The range
 
-*Current pin, echoed for convenience:* **`nen >= 0.31`**, with the bootstrap installing **`v0.31.0`**.
-Those are two values and they move independently (`scripts/plugin_version_refs.sh --check-nen-pin` exits `1` when this line disagrees with the contract; the `plugin-version-refs-guard` lane runs it on the committed tree, and `unit-tests.yml` runs that lane on every pull request through `scripts/unit_tests_ci.mts`, so a repin that leaves this line stale fails the check; the lane is the pull request's own, so it catches a careless repin, not a hostile one, and the trusted workflows read their pin from `.trusted`). Hatsu adopts durable prompt receipts and receipt-bound slot release at the v0.31.0 floor (see the repin history § v0.31.0), after absorbing the v0.29.0 and v0.30.0 floors with no new verb adopted (v0.30.0; the exits, verdicts and output shapes that moved are absorbed in [`docs/history/nen-repins.md`](history/nen-repins.md) § v0.30.0), `nen canon lint` and its declared home `canon.lint`, the `review.excludedPersonas` and `precedenceRestatedIn` schema rows, the spec verb family, the durable effort ledgers in the git common dir, `pr converge --composite`, `pr ledger`, `run record` and the per-gate `stop` markers (v0.28.0, zheref/hatsu#449; the exits that moved are absorbed in [`docs/history/nen-repins.md`](history/nen-repins.md) § v0.28.0), `nen pr converge` and `nen issue criteria`, the criterion-coverage verdict en §§ 4–5, shibari § 4 and rikugan § 3 read (v0.26.0, zheref/hatsu#413), `nen review ledger`, the review-cycle ledger hanten and breath call (v0.26.0, zheref/hatsu#216), the phase and usage `--dial`, `nen session record`/`show` and report data `sessions[]` (v0.24.0, zheref/hatsu#321), the `nen parse` list slots and alternations and the `--label`/`--severity` filters on `nen backlog fetch` and `nen report data`, executed by `hatsu:backlog-state` and `hatsu:backlog-board` (v0.22.0, zheref/hatsu#297), nen's own reading of `nen/gates.json` — `checks.excluded` in place of Hatsu's retired `check_exclusions`, and `round_policy.minRounds`/`.maxRounds` as nen keys, with the request ceiling in `nen pr request-reviews` (v0.21.0, zheref/hatsu#227) — the `nen classify` and `nen direct` families, executed by `hatsu:classify` and `hatsu:direct`, and the round quorum that fulfils its members' rounds (v0.20.0), the `nen runner` family, introduced in
+*Current pin, echoed for convenience:* **`nen >= 1.0`**, with the bootstrap installing **`v1.0.0`**.
+Those are two values and they move independently (`scripts/plugin_version_refs.sh --check-nen-pin` exits `1` when this line disagrees with the contract; the `plugin-version-refs-guard` lane runs it on the committed tree, and `unit-tests.yml` runs that lane on every pull request through `scripts/unit_tests_ci.mts`, so a repin that leaves this line stale fails the check; the lane is the pull request's own, so it catches a careless repin, not a hostile one, and the trusted workflows read their pin from `.trusted`). At the v1.0.0 repin Hatsu moves onto nen's first stable major: every Nen `$schema` and contract id it ships is `/v1`, its readers accept `/v0.1` and `/v1` alike, and the absorbed breaking notes are in [`docs/history/nen-repins.md`](history/nen-repins.md) § v1.0.0. Before that, Hatsu adopted durable prompt receipts and receipt-bound slot release at the v0.31.0 floor (see the repin history § v0.31.0), after absorbing the v0.29.0 and v0.30.0 floors with no new verb adopted (v0.30.0; the exits, verdicts and output shapes that moved are absorbed in [`docs/history/nen-repins.md`](history/nen-repins.md) § v0.30.0), `nen canon lint` and its declared home `canon.lint`, the `review.excludedPersonas` and `precedenceRestatedIn` schema rows, the spec verb family, the durable effort ledgers in the git common dir, `pr converge --composite`, `pr ledger`, `run record` and the per-gate `stop` markers (v0.28.0, zheref/hatsu#449; the exits that moved are absorbed in [`docs/history/nen-repins.md`](history/nen-repins.md) § v0.28.0), `nen pr converge` and `nen issue criteria`, the criterion-coverage verdict en §§ 4–5, shibari § 4 and rikugan § 3 read (v0.26.0, zheref/hatsu#413), `nen review ledger`, the review-cycle ledger hanten and breath call (v0.26.0, zheref/hatsu#216), the phase and usage `--dial`, `nen session record`/`show` and report data `sessions[]` (v0.24.0, zheref/hatsu#321), the `nen parse` list slots and alternations and the `--label`/`--severity` filters on `nen backlog fetch` and `nen report data`, executed by `hatsu:backlog-state` and `hatsu:backlog-board` (v0.22.0, zheref/hatsu#297), nen's own reading of `nen/gates.json` — `checks.excluded` in place of Hatsu's retired `check_exclusions`, and `round_policy.minRounds`/`.maxRounds` as nen keys, with the request ceiling in `nen pr request-reviews` (v0.21.0, zheref/hatsu#227) — the `nen classify` and `nen direct` families, executed by `hatsu:classify` and `hatsu:direct`, and the round quorum that fulfils its members' rounds (v0.20.0), the `nen runner` family, introduced in
 v0.18.0 and executed by `hatsu:jusshin`, with its interactive desktop mode and `@@MODE@@` (v0.19.0), on top of `nen canon pin` and `nen canon mirror generate|check
 --surfaces` (v0.16.0, `hatsu:limbo`), the futon label selector, `then` skill chains and advance-go gate, the
 `library` kind, `nen release unit-check` and `nen pr merge --release-unit` (v0.15.0, fail-closed in
 v0.15.1); each feature requirement raised the minimum. Nen's compatibility floor stayed 0.7 until v0.17.0
-raised it to 0.17, v0.18.0 to 0.18, v0.19.0 to 0.19, v0.20.0 to 0.20, v0.21.0 to 0.21, v0.22.0 to 0.22, by v0.24.0 to 0.24, at v0.26.0 to 0.26, at v0.28.0 to 0.28, at v0.29.0 to 0.29 at v0.30.0 to 0.30 and at v0.31.0 to 0.31, each for breaking consumer notes, which this pin absorbs. **0.26 is also the floor that carries `pr converge` and `issue criteria`**: a 0.25 binary answers `unknown command` to each, the fail-closed reading a minimum exists to give. Every repin's adoptions and absorbed notes are in
+raised it to 0.17, v0.18.0 to 0.18, v0.19.0 to 0.19, v0.20.0 to 0.20, v0.21.0 to 0.21, v0.22.0 to 0.22, by v0.24.0 to 0.24, at v0.26.0 to 0.26, at v0.28.0 to 0.28, at v0.29.0 to 0.29, at v0.30.0 to 0.30, at v0.31.0 to 0.31 and at v1.0.0 to 1.0, each for breaking consumer notes, which the pin absorbed. From 1.0 the floor is not consulted (the table below). **0.26 is also the floor that carries `pr converge` and `issue criteria`**: a 0.25 binary answers `unknown command` to each, the fail-closed reading a minimum exists to give. Every repin's adoptions and absorbed notes are in
 [`docs/history/nen-repins.md`](history/nen-repins.md).
 
-**One capability is read off the binary rather than the pin, until the 1.0 floor.** `nen wc catch-up`'s
-`--trailer` (zheref/nen#445) is in no released nen yet, so ao § 3 and `scripts/publish_gate.sh` gate 1 pass
-it only where `nen wc --help` prints `[--trailer "Key: alias"]`. The probe is temporary: the repin that
-moves `minimum` to `1.0` makes the flag unconditional and retires it
-([`docs/releases/nen-1.0-floor-checklist.md`](releases/nen-1.0-floor-checklist.md) § 2, row 11).
+**One capability is still read off the binary rather than the pin, through the overlap.** `nen wc catch-up`'s
+`--trailer` (zheref/nen#445) is in every binary that satisfies `nen >= 1.0`, so on a satisfied host it is always
+passed. ao § 3 and `scripts/publish_gate.sh` gate 1 keep the `nen wc --help` probe for `[--trailer "Key: alias"]`
+anyway: while other checkouts on a machine still pin `v0.31.0`, the host link can hold a 0.31.0 binary, which
+refuses the flag at exit `2`. The probe goes once no checkout this plugin serves pins a 0.x nen.
 
 **The range is nen's answer, not this README's arithmetic — and not the warm-up's either.** The binary
 ships `COMPATIBLE_MINOR_FLOOR` (`src/version.ts`), the lowest `minimum` pin that build satisfies, and
@@ -128,6 +128,8 @@ pins already written. So a pin of `0.A` is satisfied by a build `0.B.z` with flo
 | `0.6` | `0.7.0` | `0.7` | **below the floor** — no build of the `0.7` line satisfies it; repin `0.6` → `0.7` |
 | `0.9` | `0.8.0` | `0.7` | the binary is **older than the pin** — install the pinned ref |
 | `1.4` | any | — | `>=1.4.0 <2.0.0`; above major zero the floor is not consulted at all |
+| `0.31` | `1.0.0` | `1.0` | **refused** — a 1.x binary satisfies no 0.x pin; repin to `1.0` |
+| `1.0` | `0.31.0` | `0.31` | the binary is **older than the pin** — install the pinned ref `v1.0.0` |
 
 **It is fail-closed at both ends.** An older binary never certifies a newer line it cannot know about, and
 a pin below the floor is refused by name however new the host's binary is. The widening only ever *adds*
@@ -148,8 +150,8 @@ unchanged file can turn a `not-ready` into a `ready`. That explains the original
 minimum to `0.10`. Breaking changes remain the other reason to raise it.
 `pinned_ref` may move on
 its own to a newer release inside the range, which is exactly what `v0.7.0` → `v0.8.0` was. The familiar
-"compatible within a major" reading applies from **`1.0` onward**, and the contract is bumped to say so
-when nen gets there.
+"compatible within a major" reading applies from **`1.0` onward**: `dependency.minimum_semantics` states it,
+and `dependency.zero_major_caveat_retired` keeps the 0.x reading as history.
 
 **A repin moves the digests with the pin.** `dependency.bootstrap.sha256` moves with `pinned_ref`, in
 the same pull request: the three workflows that bootstrap nen compare the linux-x64 binary with `main`'s

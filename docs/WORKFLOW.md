@@ -1638,7 +1638,7 @@ surface with no picker at all prints the lettered options in chat, closing with 
 letter*, and says the picker was unavailable.
 
 **The conditions that do NOT stop are data, from v0.41.0: [`nen/decisions.json`](../nen/decisions.json)**
-(`nen.decisions/v0.1`, validated by `nen schema check`). By the maintainer's rulings of 2026-09-19 the
+(`nen.decisions/v1`, validated by `nen schema check`). By the maintainer's rulings of 2026-09-19 the
 recurring stops have fixed defaults and every skill states its default in one line citing the row id: a
 dirty tree at breath is carried (`dirty-tree`); an owed reviewer round inside the configured maximum is
 requested on the maintainer's behalf (`cap-reached`); a red lint returns to rasengan (`red-lint`); a
