@@ -75,7 +75,7 @@ darwin-arm64 asset passed verification and printed `1.0.0`. The annotated tag `1
 `abf2bde0ebc207588bd078acbf861377d4755562514aec26d070aafd1267ba70`, and that script, run as two steps,
 bootstrapped `v1.0.0` into a scratch cache at exit `0`. The contract, script provenance, binary digests,
 the `NEN-CONTRACT` echo and the Cursor Cloud install example move together. The plugin moves to
-`0.203.0`: a minor, because the pinned dependency and caller behaviour change for every installed copy.
+`0.202.0`: a minor, because the pinned dependency and caller behaviour change for every installed copy.
 
 From major 1, `minimum` `1.0` reads `>=1.0.0 <2.0.0` and nen's compatibility floor is not consulted.
 `dependency.zero_major_caveat` became `zero_major_caveat_retired`, a history note: a 1.x binary refuses
