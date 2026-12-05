@@ -267,6 +267,45 @@ try {
     assert.ok(!spoof.some((x) => x.includes('Hatsu — G2: merge three')), 'a row-level listing id does not select the listing');
     assert.deepEqual(spoof.filter((x) => x.startsWith('clear')), [], 'a row-level listing id clears no gate marker');
   }
+  // 14. Urahara on HA-PR-#654: nen 1.0 files the retired `hatsu.stop-marker/v0.1` document under `unreadable[]` and
+  //     still prints a /v1 listing, so the hook must not exit before the single file. A fresh one rings and is
+  //     consumed; a stale one is consumed unrung; HATSU_ATTENTION=off consumes unrung; any other unreadable
+  //     document is left alone (no ring, no clear).
+  {
+    const retired = (dir: string, patch: Record<string, unknown> = {}): string => {
+      mkdirSync(join(dir, '.nen'), { recursive: true });
+      const single = join(dir, '.nen/last-stop.json');
+      writeFileSync(single, `${JSON.stringify({ contract: 'hatsu.stop-marker/v0.1', at: '2026-10-23T00:00:00.000Z', gate: 'G5', who: 'kurapika', title: 'retired marker', body: 'b', reportUrl: null, ...patch }, null, 2)}\n`);
+      return single;
+    };
+    const dir = repo();
+    const single = retired(dir);
+    const calls = hook(dir, { NEN_STUB_LIST: listing(dir, [], [single], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(calls.some((c) => c.includes('Hatsu — G5: retired marker')), 'a fresh retired marker in unreadable[] rings under a /v1 listing');
+    assert.deepEqual(calls.filter((c) => c.startsWith('clear')), [`clear --repo ${dir}`], 'and is consumed with the bare single-file clear');
+    const aged = repo();
+    const stale = retired(aged);
+    const old = new Date(Date.now() - 3600_000);
+    utimesSync(stale, old, old);
+    const staleCalls = hook(aged, { NEN_STUB_LIST: listing(aged, [], [stale], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!staleCalls.some((c) => c.includes('retired marker')), 'a stale retired marker is not rung (the single file keeps its ten-minute window)');
+    assert.deepEqual(staleCalls.filter((c) => c.startsWith('clear')), [`clear --repo ${aged}`], 'but is consumed');
+    const quiet = repo();
+    const off = retired(quiet);
+    const offCalls = hook(quiet, { HATSU_ATTENTION: 'off', NEN_STUB_LIST: listing(quiet, [], [off], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!offCalls.some((c) => c.includes('retired marker')), 'HATSU_ATTENTION=off rings nothing');
+    assert.deepEqual(offCalls.filter((c) => c.startsWith('clear')), [`clear --repo ${quiet}`], 'and still consumes it');
+    const other = repo();
+    const foreign = retired(other, { contract: 'nen.stop.mark/v0.9', title: 'another unreadable' });
+    const otherCalls = hook(other, { NEN_STUB_LIST: listing(other, [], [foreign], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!otherCalls.some((c) => c.includes('another unreadable')), 'any other unreadable document is never rung');
+    assert.deepEqual(otherCalls.filter((c) => c.startsWith('clear')), [], 'and never cleared');
+    // Read by nen (a 0.31 listing, source legacy): consumed by the listing loop, so the single file is not rung twice.
+    const legacy = repo();
+    const file = retired(legacy);
+    const legacyCalls = hook(legacy, { NEN_STUB_LIST: listing(legacy, [{ source: 'legacy', path: file, gate: 'G5' }]) });
+    assert.equal(legacyCalls.filter((c) => c.includes('retired marker')).length, 1, 'a marker nen did read rings once');
+  }
   console.log(`stop-bell fixture: ${cases} cases passed (one bell per gate, hour-old gates still ring, per-gate clears, off consumed, unreadable untouched, 0.26 and no-nen fallbacks, outside git, the real marking form, idle exit, hung and TERM-ignoring rungs bounded per rung and per run, the nen 1.0 /v1 listing)`);
 } finally {
   rmSync(temp, { recursive: true, force: true });

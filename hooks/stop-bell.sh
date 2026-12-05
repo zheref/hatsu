@@ -39,8 +39,8 @@
 # v0.1 carries the first five keys only. This hook reads `gate`, `title`,
 # `body` and `reportUrl`; a v0.1 marker rings with a generic title. The older
 # `hatsu.stop-marker/v0.1` shape (v0.38.0 and before; no writer is left, so it is a retired id with no `/v1`
-# alias) carried the same three strings under the same names and still rings: this hook never switches on
-# the stop MARKER's `contract` string. Freshness is the FILE's mtime,
+# alias) carried the same three strings under the same names and still rings: under a nen 1.0 listing it sits in
+# `unreadable[]`, so the single-file branch below reads it by its exact id. Freshness is the FILE's mtime,
 # not `at`: comparing a timestamp in a string needs a date parser, and the
 # mtime is the same fact without one.
 #
@@ -297,6 +297,28 @@ fi
 have_nen=0
 command -v nen >/dev/null 2>&1 && have_nen=1
 
+# The single file `.nen/last-stop.json`: consumed whatever happens, rung only when attention is on and the
+# file is fresh (the ten-minute window). The fallback below and the retired-id branch of the listing share it.
+ring_single_file() {
+  consume() {
+    if [ "$have_nen" -eq 1 ] && nen stop clear --repo "$cwd" >/dev/null 2>&1; then
+      return 0
+    fi
+    rm -f "$single"
+  }
+  if ! fresh "$single"; then
+    consume
+    return 0
+  fi
+  if [ "${HATSU_ATTENTION:-on}" = "off" ]; then
+    consume
+    return 0
+  fi
+  ring "$(cat "$single" 2>/dev/null || :)"
+  consume
+  return 0
+}
+
 # --- the per-gate markers, through nen ---------------------------------------
 listing=""
 if [ "$have_nen" -eq 1 ]; then
@@ -315,6 +337,7 @@ case "$listing" in
     printf '%s\n' "$listing" | sed -n '/"marks"[[:space:]]*:/,/"unreadable"[[:space:]]*:/p' \
       | sed -n -e 's/^      "source": "\([^"]*\)".*/source \1/p' -e 's/^      "path": "\([^"]*\)".*/path \1/p' > "$rows" 2>/dev/null || :
     source_kind=""
+    single_done=0
     while IFS= read -r line; do
       case "$line" in
         "source "*) source_kind=${line#source }; continue ;;
@@ -322,6 +345,7 @@ case "$listing" in
         *) continue ;;
       esac
       [ -f "$path" ] || continue
+      [ "$path" = "$single" ] && single_done=1
       document=$(cat "$path" 2>/dev/null || :)
       if [ "$source_kind" = "legacy" ]; then
         set -- stop clear --repo "$cwd"
@@ -343,6 +367,13 @@ case "$listing" in
       nen "$@" >/dev/null 2>&1 || :
     done < "$rows"
     rm -f "$rows"
+    # nen 1.0 files the retired `hatsu.stop-marker/v0.1` document under `unreadable[]` and still prints this
+    # listing, so a fresh marker of that exact id at the single-file path would be left behind unrung. Ring it
+    # here, with the same freshness window and attention setting as the fallback; a marker nen did read was
+    # consumed above, so the file is gone and nothing rings twice. Any other unreadable document stays untouched.
+    if [ "$single_done" -eq 0 ] && [ -f "$single" ] && [ "$(marker_str "$(cat "$single" 2>/dev/null || :)" contract)" = "hatsu.stop-marker/v0.1" ]; then
+      ring_single_file
+    fi
     exit 0
     ;;
 esac
@@ -350,20 +381,5 @@ esac
 # --- the fallback: the single file only (a nen without `stop list`, or a ------
 # listing whose contract id this hook does not know: per-gate markers unread) -
 [ -f "$single" ] || exit 0
-consume() {
-  if [ "$have_nen" -eq 1 ] && nen stop clear --repo "$cwd" >/dev/null 2>&1; then
-    return 0
-  fi
-  rm -f "$single"
-}
-if ! fresh "$single"; then
-  consume
-  exit 0
-fi
-if [ "${HATSU_ATTENTION:-on}" = "off" ]; then
-  consume
-  exit 0
-fi
-ring "$(cat "$single" 2>/dev/null || :)"
-consume
+ring_single_file
 exit 0
