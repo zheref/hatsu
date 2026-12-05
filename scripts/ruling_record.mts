@@ -443,9 +443,13 @@ function exportRecord(argv: string[]): number {
   if (existsSync(target)) {
     const held = readFileSync(target, 'utf8');
     if (held === body) { console.log(`ruling-record: ${target} already holds ${id}`); return 0; }
-    // The same record under the other accepted contract id is kept as it is, never rewritten.
+    // The same record under the other accepted contract id is kept as it is, never rewritten. The WHOLE held
+    // document is compared, the id alone folded: a key the export would not write is other content.
     let same = false;
-    try { same = isDeepStrictEqual(canonical(validate(JSON.parse(held))), canonical(record)); } catch { same = false; }
+    try {
+      const copy = validate(JSON.parse(held)) as unknown as Record<string, unknown>;
+      same = isDeepStrictEqual({ ...copy, contract: CANONICAL }, canonical(record));
+    } catch { same = false; }
     if (same) { console.log(`ruling-record: ${target} already holds ${id} (as ${(JSON.parse(held) as { contract: string }).contract}; kept)`); return 0; }
     console.log(`ruling-record: ${target} exists with other content; a record id is never reused, and a copy is never replaced`);
     return 1;

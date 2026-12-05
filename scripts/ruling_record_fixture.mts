@@ -399,6 +399,10 @@ function runHistoricalFixture(): void {
   assert.equal(readFileSync(join(out, `${stem(base)}.json`), 'utf8'), v01Copy, 'the /v0.1 copy is never rewritten');
   writeFileSync(show, JSON.stringify({ records: [{ ...base, contract: 'nen.stop.answer/v1', question: 'another question' }] }));
   expect('a /v1 record that differs beyond its id still conflicts', exp(), 1, /exists with other content/);
+  // HA-PR-#651 re-review: a held copy carrying a key the export never writes is other content, whatever its id.
+  writeFileSync(show, JSON.stringify({ records: [{ ...base, contract: 'nen.stop.answer/v1' }] }));
+  writeFileSync(join(out, `${stem(base)}.json`), `${JSON.stringify({ ...base, hostPath: '/x' }, null, 2)}\n`);
+  expect('a held /v0.1 copy with an extra key still conflicts with its /v1 re-export', exp(), 1, /exists with other content/);
   writeFileSync(show, JSON.stringify({ effortId: base.effortId, directory: '/x', records: [{ ...base, hostPath: '/Users/someone/private' }] }));
   expect('an id not in the ledger is a finding', exp(stubEnv, 'R-2026-10-23-77'), 1, /not in effort/);
   expect('a ledger nen could not read is wiring', exp({ ...stubEnv, STUB_EXIT: '1' }), 2, null, /could not read the ledger \(exit 1\)/);
