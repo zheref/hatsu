@@ -2370,10 +2370,10 @@ came from — for a bare `--git-dir` aimed at a linked worktree, that worktree's
 primary checkout's. The script's own header carries the fifty-seven cases this was
 verified against (by 2026-09-10), and [`ab/guard-base-branch.md`](ab/guard-base-branch.md) carries the transcripts.
 
-**The stop marker** is `hatsu.stop-marker/v1`, written by `jutaisho` and read by the hook:
+**The stop marker** is `hatsu.stop-marker/v0.1`, written by `jutaisho` and read by the hook:
 
 ```json
-{ "contract": "hatsu.stop-marker/v1", "at": "<ISO-8601>", "gate": "G5",
+{ "contract": "hatsu.stop-marker/v0.1", "at": "<ISO-8601>", "gate": "G5",
   "who": "kurapika", "title": "<one line>", "body": "<one line>",
   "reportUrl": "<url or path>", "sound": "<notifications.sound>", "rungs": ["os", "sound"] }
 ```
@@ -2473,7 +2473,7 @@ live, by 2026-09-10, and recorded in the matching `docs/ab/<skill>.md` under *Re
 | Residue | Where | Why it is still residue |
 |---|---|---|
 | **RETIRED at nen `0.13`**: the push (`wc publish`), the rebase and the merge (`wc catch-up`), the commit (`commit write`), the PR (`pr open`), the stash-and-restore (`shu warmup --carry`) and both sides of a conflict (`catch-up`'s `conflicted[]`) | `aka`, `murasaki`, `ao`, `kokusen`, `shibari`, `breath` | each is a verb in `0.13`; only a `:1:` base stage is still `git show` |
-| the marker's SHAPE — `hatsu.stop-marker/v1` | `jutaisho` | `nen stop --mark` writes a poorer document with no `title`, `sound` or `rungs`, and **replaces** the file; adopting it would ring the generic line on every gate. Kept deliberately |
+| the marker's SHAPE — `hatsu.stop-marker/v0.1` | `jutaisho` | `nen stop --mark` writes a poorer document with no `title`, `sound` or `rungs`, and **replaces** the file; adopting it would ring the generic line on every gate. Kept deliberately |
 | removing the marker on a hookless surface | `jutaisho` | `--mark` writes and never removes |
 | a coverage tool's own exclusions | `byakugan` | `--touched` narrows the rows nen parsed; it cannot know what was never instrumented |
 | embedding a capture as a `data:` URI | `spiritual-message` | no verb turns a PNG into one |
