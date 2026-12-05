@@ -391,6 +391,15 @@ function runHistoricalFixture(): void {
   expect('a second identical export is a no-op', exp(), 0, /already holds/);
   writeFileSync(join(out, `${stem(base)}.json`), '{}\n');
   expect('a conflicting copy is never replaced', exp(), 1, /exists with other content/);
+  // HATSU-W15 (HA-PR-#651 review 1): nen 1.0 shows a saved /v0.1 answer as /v1; the held /v0.1 copy is kept.
+  const v01Copy = `${JSON.stringify(base, null, 2)}\n`;
+  writeFileSync(join(out, `${stem(base)}.json`), v01Copy);
+  writeFileSync(show, JSON.stringify({ records: [{ ...base, contract: 'nen.stop.answer/v1' }] }));
+  expect('a /v1 re-export of a held /v0.1 copy is a no-op that keeps the copy', exp(), 0, /already holds R-2026-10-23-01 \(as nen\.stop\.answer\/v0\.1; kept\)/);
+  assert.equal(readFileSync(join(out, `${stem(base)}.json`), 'utf8'), v01Copy, 'the /v0.1 copy is never rewritten');
+  writeFileSync(show, JSON.stringify({ records: [{ ...base, contract: 'nen.stop.answer/v1', question: 'another question' }] }));
+  expect('a /v1 record that differs beyond its id still conflicts', exp(), 1, /exists with other content/);
+  writeFileSync(show, JSON.stringify({ effortId: base.effortId, directory: '/x', records: [{ ...base, hostPath: '/Users/someone/private' }] }));
   expect('an id not in the ledger is a finding', exp(stubEnv, 'R-2026-10-23-77'), 1, /not in effort/);
   expect('a ledger nen could not read is wiring', exp({ ...stubEnv, STUB_EXIT: '1' }), 2, null, /could not read the ledger \(exit 1\)/);
   writeFileSync(show, JSON.stringify({ records: [{ ...base, id: 'R-2026-10-23-11', typed: 'Ask zz-secret\nfirst', kind: 'typed', pick: null }] }));
@@ -684,6 +693,10 @@ export function runInventoryFixture(): void {
     expect('a same-record worktree rerender succeeds', local, 0);
     assert.equal(local.stdout, original.stdout);
     expect('a same-record render keeps its id', render(392, 'none', canonical), 1, null, /keeps HR-391 at effort worktree/);
+    // HATSU-W15 (HA-PR-#651 review 1): the same record under nen 1.0's /v1 id is one owner, never two.
+    const v1Same = recordFile(join(scratch, 'v1-same'), { ...base, contract: 'nen.stop.answer/v1' });
+    expect('a /v1 copy of the held /v0.1 record rerenders at its id', render(391, 'none', v1Same), 0);
+    expect('a /v1 copy of the held /v0.1 record keeps its id', render(392, 'none', v1Same), 1, null, /keeps HR-391 at effort worktree/);
     expect('moving a record onto an occupied PR id names the requested holder',
       render(384, 'open', canonical), 1, /^$/, /HR-384 is held by PR #572/);
     expect('a new record cannot take the worktree id', render(391, 'none', typed), 1, null, /held by effort worktree/);

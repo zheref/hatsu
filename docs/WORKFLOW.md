@@ -2370,17 +2370,20 @@ came from — for a bare `--git-dir` aimed at a linked worktree, that worktree's
 primary checkout's. The script's own header carries the fifty-seven cases this was
 verified against (by 2026-09-10), and [`ab/guard-base-branch.md`](ab/guard-base-branch.md) carries the transcripts.
 
-**The stop marker** is `hatsu.stop-marker/v0.1`, written by `jutaisho` and read by the hook:
+**The stop marker** is nen's `nen.stop.mark/v1` (nen 1.0; the `/v0.3` shape renamed), written by `jutaisho`
+through `nen stop --mark` ([`jutaisho` § 3](../claude/skills/jutaisho/SKILL.md)) and read by the hook
+(`hooks/stop-bell.sh`, which also reads `/v0.1`–`/v0.3` markers an older nen left):
 
 ```json
-{ "contract": "hatsu.stop-marker/v0.1", "at": "<ISO-8601>", "gate": "G5",
-  "who": "kurapika", "title": "<one line>", "body": "<one line>",
-  "reportUrl": "<url or path>", "sound": "<notifications.sound>", "rungs": ["os", "sound"] }
+{ "contract": "nen.stop.mark/v1", "who": "kurapika", "gate": "G5", "notified": true,
+  "at": "<ISO-8601>", "title": "<one line>", "body": "<one line>", "reportUrl": "<url or path>",
+  "options": [ … ] }
 ```
 
-The hook reads **`gate` and `title` only**; every other key is jutaisho's own record (the shape its
-SKILL.md § 3 states) and a future `nen stop --mark` may write a subset — `who`, `gate`, `notified`,
-`at` — which the hook reads the same way.
+The hook reads **`gate`, `title`, `body` and `reportUrl`**, never the id; `sound` and `rungs` are not in the
+marker, and the hook reads them from `nen/workflow.json`. *History:* through Hatsu v0.38.0 `jutaisho` hand-wrote its own
+`hatsu.stop-marker/v0.1` document (`title`, `sound`, `rungs` beside `gate`); that shape is retired, and nen 1.0
+rejects the id.
 
 Freshness is taken from the **file's mtime**, not from `at`: comparing a timestamp inside a string needs a
 date parser, and the mtime is the same fact without one. A marker older than ten minutes belongs to a stop
@@ -2473,7 +2476,7 @@ live, by 2026-09-10, and recorded in the matching `docs/ab/<skill>.md` under *Re
 | Residue | Where | Why it is still residue |
 |---|---|---|
 | **RETIRED at nen `0.13`**: the push (`wc publish`), the rebase and the merge (`wc catch-up`), the commit (`commit write`), the PR (`pr open`), the stash-and-restore (`shu warmup --carry`) and both sides of a conflict (`catch-up`'s `conflicted[]`) | `aka`, `murasaki`, `ao`, `kokusen`, `shibari`, `breath` | each is a verb in `0.13`; only a `:1:` base stage is still `git show` |
-| the marker's SHAPE — `hatsu.stop-marker/v0.1` | `jutaisho` | `nen stop --mark` writes a poorer document with no `title`, `sound` or `rungs`, and **replaces** the file; adopting it would ring the generic line on every gate. Kept deliberately |
+| **RETIRED**: the marker's SHAPE — `hatsu.stop-marker/v0.1` | `jutaisho` | `jutaisho` § 3 writes nen's marker through `nen stop --mark` (`nen.stop.mark/v1` at the 1.0 pin, carrying `title`), and the hook reads `sound` and `rungs` from `nen/workflow.json`; nen 1.0 rejects the Hatsu id |
 | removing the marker on a hookless surface | `jutaisho` | `--mark` writes and never removes |
 | a coverage tool's own exclusions | `byakugan` | `--touched` narrows the rows nen parsed; it cannot know what was never instrumented |
 | embedding a capture as a `data:` URI | `spiritual-message` | no verb turns a PNG into one |
