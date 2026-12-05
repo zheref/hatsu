@@ -107,7 +107,7 @@ raised it to 0.17, v0.18.0 to 0.18, v0.19.0 to 0.19, v0.20.0 to 0.20, v0.21.0 to
 **One capability is still read off the binary rather than the pin, through the overlap.** `nen wc catch-up`'s
 `--trailer` (zheref/nen#445) is in every binary that satisfies `nen >= 1.0`, so on a satisfied host it is always
 passed. ao § 3 and `scripts/publish_gate.sh` gate 1 keep the `nen wc --help` probe for `[--trailer "Key: alias"]`
-anyway: while other checkouts on a machine still pin `v0.31.0`, the host link can hold a 0.31.0 binary, which
+anyway: while other checkouts on a machine still depend on nen `v0.31.0`, the host link can hold a 0.31.0 binary, which
 refuses the flag at exit `2`. The probe goes once no checkout this plugin serves pins a 0.x nen.
 
 **The range is nen's answer, not this README's arithmetic — and not the warm-up's either.** The binary

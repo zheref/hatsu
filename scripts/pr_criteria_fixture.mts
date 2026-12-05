@@ -64,6 +64,10 @@ assert.equal("coverage" in JSON.parse(readFileSync(catalogue, "utf8")), false, "
 // 3. The catalogue as the verb reads it: list rows in the acceptance section, comments and fences
 // ignored, a body with no AC row not verifiable (never all verified).
 const nen = process.env.NEN || "nen";
+// PR CI installs main's pin (unit-tests.yml runs `.trusted`'s nen), so a repin's own fixtures meet the OLD binary and
+// main's later runs the new one: cases nen 1.0 changed (zheref/nen#553) branch on the major and hold on both.
+const nenMajor = Number(/^(\d+)\./.exec(spawnSync(nen, ["--version"], { encoding: "utf8" }).stdout.trim())?.[1] ?? NaN);
+assert.ok(Number.isInteger(nenMajor), "nen --version is unreadable");
 const criteria = (body: string) => {
   const file = join(dir, `body-${Math.random().toString(36).slice(2)}.md`);
   writeFileSync(file, body);
@@ -107,35 +111,40 @@ assert.equal(report.verifiable, false);
   for (const row of ["- ~~AC-12-002~~ withdrawn: folded (2026-10-22)", "- ~~AC-4~~ withdrawn: dropped (2026-10-26)"]) assert.equal(id(live, row), null, `a withdrawn row is never live: ${row}`);
   assert.ok(new RegExp(rows.prefix).test("- ~~AC-4~~ withdrawn: x") && new RegExp(rows.prefix).test("- AC-4: x"));
 }
-// Through nen at this pin: Akatsuki's Requirements heading is a criteria section, and its AC-{n} row
-// is read there. Both Akatsuki forms are still unrecognised by `nen issue criteria` (and so block
-// converge): misses owed to nen (zheref/nen#519 reads the id from the catalogue's pattern;
-// zheref/nen#553 reads the annotation and skips the resolved row), pinned so the repin that admits
-// them updates this case.
+// Akatsuki's Requirements heading is a criteria section, and its AC-{n} row is read there. On 0.x both
+// Akatsuki forms were unrecognised by `nen issue criteria` (and so blocked converge), misses owed to nen
+// (zheref/nen#519, zheref/nen#553); nen 1.0 reads the annotated epic row and skips the resolved row.
 report = criteria("## Problem\n\nx\n\n## Requirements\n\n- AC-1: Given a When b Then c\n");
 assert.deepEqual(report.criteria.map((c) => c.id), ["AC-1"], "the Requirements section is read for criteria");
 report = criteria(section("- AC-12-001 (P1): Given a When b Then c\n- ~~AC-12-002~~ withdrawn: folded (2026-10-22)"));
-assert.equal(report.verifiable, false);
-assert.deepEqual(report.unrecognised.map((u) => u.text), ["- AC-12-001 (P1): Given a When b Then c", "- ~~AC-12-002~~ withdrawn: folded (2026-10-22)"]);
+if (nenMajor >= 1) {
+  assert.deepEqual([report.verifiable, report.criteria.map((c) => c.id), report.unrecognised], [true, ["AC-12-001"], []], "1.0 reads the epic row and skips the withdrawn one");
+} else {
+  assert.equal(report.verifiable, false);
+  assert.deepEqual(report.unrecognised.map((u) => u.text), ["- AC-12-001 (P1): Given a When b Then c", "- ~~AC-12-002~~ withdrawn: folded (2026-10-22)"]);
+}
 // Requirements beside Acceptance criteria on an epic (HA-PR-#512 round 2, R2-1): one id names one criterion, so an
 // id repeated across the two sections is a duplicate (reported at 0.28; zheref/nen#553 refuses it), and distinct ids
 // are no duplicate -- the epic row itself still unrecognised at 0.28 (zheref/nen#519, zheref/nen#553).
 report = criteria("## Acceptance criteria\n\n- AC-1: Given a When b Then c\n\n## Requirements\n\n- AC-1: Given d When e Then f\n");
 assert.deepEqual((report as unknown as { duplicates: { id: string }[] }).duplicates.map((d) => d.id), ["AC-1"], "an id repeated across the two sections is a duplicate at 0.28");
 report = criteria("## Acceptance criteria\n\n- AC-1: Given a When b Then c\n\n## Requirements\n\n- AC-12-001 (P1): Given d When e Then f\n");
-assert.deepEqual([report.criteria.map((c) => c.id), (report as unknown as { duplicates: unknown[] }).duplicates.length, report.unrecognised.map((u) => u.text)], [["AC-1"], 0, ["- AC-12-001 (P1): Given d When e Then f"]], "distinct ids across the two sections are no duplicate");
-// body-check at 0.28 misreads an epic row's id as AC-{epic}: two rows of one epic read as AC-12 twice (a
-// pinned miss owed to zheref/nen#519 and zheref/nen#553; the honest row-shape miss on the base catalogue).
+assert.deepEqual([report.criteria.map((c) => c.id), (report as unknown as { duplicates: unknown[] }).duplicates.length, report.unrecognised.map((u) => u.text)],
+  nenMajor >= 1 ? [["AC-1", "AC-12-001"], 0, []] : [["AC-1"], 0, ["- AC-12-001 (P1): Given d When e Then f"]], "distinct ids across the two sections are no duplicate");
+// body-check on 0.x misreads an epic row's id as AC-{epic}: two rows of one epic read as AC-12 twice (a miss
+// owed to zheref/nen#519 and zheref/nen#553, fixed in nen 1.0).
 {
   const file = join(dir, "epic-rows.md");
   writeFileSync(file, section("- AC-12-001 (P1): Given a When b Then c\n- AC-12-002 (P2): Given a When b Then c"));
   const r = spawnSync(nen, ["issue", "body-check", "--body-file", file, "--requirements-from", catalogue, "--json"], { encoding: "utf8" });
   const misses = (JSON.parse(r.stdout) as { misses: { section: string; kind: string; detail: string }[] }).misses.filter((m) => m.section === "acceptance");
-  assert.deepEqual(misses.map((m) => m.kind), ["row-order", "row-order"], JSON.stringify(misses));
-  // 0.28 says "number"; from 0.29 the one criterion-id grammar (zheref/nen#548) says "id". CI installs the base pin until a
-  // repin merges, so both wordings are admitted; the row-shape miss itself is unchanged. Drop the `number` alternative at the
-  // next repin, once every pin CI can install is >= 0.29.
-  assert.match(misses[1].detail, /AC-12 repeats an earlier row's (number|id)/, misses[1].detail);
+  if (nenMajor >= 1) {
+    assert.deepEqual(misses, [], `1.0 reads an epic's AC-{epic}-{n} rows as ordered ids: ${JSON.stringify(misses)}`);
+  } else {
+    // From 0.29 the one criterion-id grammar (zheref/nen#548) says "id"; every pin CI installs is >= 0.31.
+    assert.deepEqual(misses.map((m) => m.kind), ["row-order", "row-order"], JSON.stringify(misses));
+    assert.match(misses[1].detail, /AC-12 repeats an earlier row's id/, misses[1].detail);
+  }
 }
 // `nen issue body-check` reads the resolved form at this pin, for AC-{n} rows: a withdrawn row keeps its number in order.
 {
