@@ -17,6 +17,10 @@
 # exit 2  refused, with the reason on stderr — nothing was cut
 # exit 3  no `tags.deploy` entry for this target: not declared, nothing cut, not an error
 # exit 1  `nen tag cut` itself failed; its own reason stands and is never routed around
+#
+# PREREQUISITE (nen 1.0): the cut is `--mode marker --previous-tag <vPrev>`, where <vPrev> is the nearest
+# release tag `v<digit>[0-9A-Za-z.+-]...` the built commit carries, itself included, and nen refuses it
+# unless it is published on origin at that commit. A repository with no such release tag gets exit 2.
 
 usage() {
   echo "usage: dist_tag.sh --repo <path> --target-file <file> [--dry-run]" >&2
@@ -211,6 +215,14 @@ self_test_main() {
     --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
   st_says "no release tag" "and says so"
 
+  d="$(st_copy oddtag)"
+  git -C "$d" tag -d v1.2.2 >/dev/null
+  git -C "$d" tag 'v1$(id)' "$st_sha"
+  st_run 2 "a release tag carrying shell syntax is refused, never printed into the would-run line" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says "not a plain version name" "and says so"
+  st_silent "would run" "and prints no command"
+
   # --- the declaration itself --------------------------------------------------------------------
   d="$(st_copy noworkflow)"
   rm -f "$d/nen/workflow.json"
@@ -361,8 +373,9 @@ say "trunk read from branch.base as data: $trunk"
 # tag (`v<digit>...`) the built commit carries, itself included; nen then refuses one that is not published on origin.
 prev="$(git -C "$repo" describe --tags --abbrev=0 --match 'v[0-9]*' "$built_at" 2>/dev/null)" \
   || { echo "dist_tag.sh: no release tag (v<digit>...) precedes $built_at, and nen 1.0 needs one as --previous-tag -- refused" >&2; exit 2; }
-git -C "$repo" check-ref-format "refs/tags/$prev" \
-  || { echo "dist_tag.sh: the previous release tag is not a legal git ref -- refused" >&2; exit 2; }
+# A legal refname may still carry `$(`, a backtick or a quote; the printed dry-run line must stay inert if pasted.
+printf '%s\n' "$prev" | grep -Eqx 'v[0-9][0-9A-Za-z.+-]*' && git -C "$repo" check-ref-format "refs/tags/$prev" \
+  || { echo "dist_tag.sh: the previous release tag is not a plain version name (v<digit>[0-9A-Za-z.+-]...) -- refused" >&2; exit 2; }
 say "previous release tag the build carries: $prev"
 
 if [ "$dry" -eq 1 ]; then

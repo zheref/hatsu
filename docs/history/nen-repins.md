@@ -99,6 +99,7 @@ two skill lines that tell a model to write a `nen.report.graph` document.
 | A declared-unsupported `nen shu` seat prints on stdout | No caller parses the old stderr sentence; kagutsuchi, mugetsu and tsukuyomi quote it without naming a stream, and `amaterasu_preview.mts` builds its own exit `4`. |
 | `nen direct` validates the registry on load | `direct registry` and `direct matrix` exit `0` on the 1.0.0 binary, and `direct_matrix_doc.sh --verify` agrees on 2019 claims (nn-389, absorbed before the pin). |
 | `nen parse` (zheref/nen#366) | Every skill with an unbracketed leading literal already decides its bare form before parsing; every bracketed introducer routes exit `2` to `missing-argument`. The 0.31-only clauses retire: hiraishin's dangling-`to` guard (`docs/config/ports.md`), senkaimon, jusshin, direct and `docs/PROCESS.md`. None of the 35 grammars mixes a word and a symbol introducer. |
+| Floor checklist row 10 (`workflow_runner_policy_check.rb` `PINNED_REF`) | No change: the value at its lines 3017 and 3022 is a synthetic environment for the drift-guard self-test and never reads the live pin. |
 | Git 2.44 / 2.45 for `tag cut`, `release preflight --expect-tag-at`, `release compare`, `wc ahead` | Every workflow runs on `ubuntu-latest`; no workflow calls those verbs. |
 
 ### Kept for the overlap, and owed elsewhere

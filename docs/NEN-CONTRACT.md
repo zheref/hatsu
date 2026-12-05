@@ -115,8 +115,8 @@ ships `COMPATIBLE_MINOR_FLOOR` (`src/version.ts`), the lowest `minimum` pin that
 `nen shu tools` applies it, prints it as `compat floor:` on every run, and carries it in `--json` as
 `compatibleMinorFloor`. Hatsu reads that verdict off the `nen` row and never recomputes it.
 
-**The rule, in the maintainer's words on 2026-09-10: *exact minor is fine, unless there is a breaking
-change*.** A nen release whose CHANGELOG `### Breaking / consumer notes` section carries a real bullet
+**History: the 0.x rule (retired at the v1.0.0 repin; a 1.x pin reads by the `1.4` row of the table below).** The rule, in the
+maintainer's words on 2026-09-10: *exact minor is fine, unless there is a breaking change*. A nen release whose CHANGELOG `### Breaking / consumer notes` section carries a real bullet
 sets the floor to its own minor; one that carries none leaves it where it stands and goes on accepting the
 pins already written. So a pin of `0.A` is satisfied by a build `0.B.z` with floor `0.F` when `A ≤ B`,
 `A ≥ F`, and `B` is at or below that build's own minor:
@@ -135,7 +135,7 @@ pins already written. So a pin of `0.A` is satisfied by a build `0.B.z` with flo
 a pin below the floor is refused by name however new the host's binary is. The widening only ever *adds*
 versions, which is why nen's own notes record that shipping it was not itself a breaking change.
 
-**Why the floor is `0.7`, and what would move it again.** At major version zero SemVer 2.0.0 clause 4 makes
+**Why the floor was `0.7` (0.x history).** At major version zero SemVer 2.0.0 clause 4 makes
 the *minor* the breaking-change vehicle, and nen's last three minors are the proof: `v0.5.0` **removed**
 something a consumer could rely on (the `schemas/` fallback), the first release since `v0.1.0` to do so;
 `v0.6.0` changed three behaviours **in place**; and `v0.7.0` changed four more, none of them announced by a
@@ -146,7 +146,7 @@ instead of the process's directory; a missing or malformed `--target` exits `2` 
 sixteen verbs, and so does an unreadable caller-named input on `split verify`, `changelog` and
 `canon mirror check`; and `nen pr ready` **reads** `nen/gates.json`'s `dependabot_carve_out`, so an
 unchanged file can turn a `not-ready` into a `ready`. That explains the original `0.7` minimum. A minimum also moves when Hatsu adopts a new capability:
-`device.extract` requires `0.9`; the explicit `review-round-only` approval policy raises the current
+`device.extract` requires `0.9`; the explicit `review-round-only` approval policy raised the
 minimum to `0.10`. Breaking changes remain the other reason to raise it.
 `pinned_ref` may move on
 its own to a newer release inside the range, which is exactly what `v0.7.0` → `v0.8.0` was. The familiar
