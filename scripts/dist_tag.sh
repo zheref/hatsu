@@ -262,6 +262,18 @@ self_test_main() {
     st_fails=$((st_fails + 1))
   fi
 
+  # The 255-byte filename limit (Urahara round 3): `+` triples, so a long identity can encode past what a ref file holds.
+  d="$(st_copy longok)"
+  st_identity "$d" "v$(printf '+%.0s' $(seq 1 83))"
+  st_run 0 "an identity whose encoded component is 250 bytes (the longest a .lock sibling allows) dry-runs" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  d="$(st_copy longbad)"
+  st_identity "$d" "v$(printf '+%.0s' $(seq 1 84))"
+  st_run 2 "an identity that encodes past the filename limit is refused, not previewed" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says "255" "and the refusal names the limit"
+  st_silent "would run" "and prints no command"
+
   d="$(st_copy dotdot)"
   st_identity "$d" 'v1..2'
   st_run 2 "an identity with '..' is refused, never a dry run that passes" \
@@ -493,6 +505,14 @@ printf '%s\n' "$name" | grep -Eqx '[A-Za-z0-9][A-Za-z0-9._/-]*' \
   && case "$name" in *..* | */) false ;; esac \
   && git -C "$repo" check-ref-format "refs/tags/$name" \
   || { echo "dist_tag.sh: the encoded tag name is not one nen 1.0 accepts as --name ([A-Za-z0-9][A-Za-z0-9._/-]*, no '..', no trailing '/') -- refused" >&2; exit 2; }
+# A NAME THE FILESYSTEM CANNOT HOLD IS REFUSED LOUDLY. Encoding triples a byte (`+` is `_2b`), and git writes the ref as
+# a file whose name is one path component plus a `.lock` sibling while it updates: a component over 255 bytes, or one
+# whose `.lock` would be, fails with ENAMETOOLONG only at the cut. Every component is ASCII by now, so its length in
+# characters is its length in bytes. 250 + 5 for `.lock` is the longest accepted.
+for part in "$enc_target" "$enc_identity"; do
+  [ $(( ${#part} + 5 )) -le 255 ] \
+    || { echo "dist_tag.sh: an encoded tag name component is ${#part} bytes; git needs ${#part}+5 for its .lock file and a filename holds 255 -- refused rather than a dry run that passes and a cut that fails" >&2; exit 2; }
+done
 if [ "$name" = "$raw_name" ]; then
   say "tag name needs no encoding: $name"
 else

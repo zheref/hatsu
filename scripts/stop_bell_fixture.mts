@@ -306,6 +306,33 @@ try {
     const otherCalls = hook(other, { NEN_STUB_LIST: listing(other, [], [{ path: foreign, reason: reasonFor('nen.stop.mark/v0.9') }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
     assert.ok(!otherCalls.some((c) => c.includes('another unreadable')), 'a nested retired id never selects an unreadable document nen read as another contract');
     assert.deepEqual(otherCalls.filter((c) => c.startsWith('clear')), [], 'and never clears it');
+    // Urahara round 3: the WHOLE reason must be nen's contract-mismatch sentence for the retired id. A malformed /v1
+    // marker's `unexpected key(s)` diagnostic echoes key names verbatim, so the same words can sit inside another
+    // reason; that file must never be rung or cleared.
+    const echoed = repo();
+    const echoedFile = retired(echoed, { contract: 'nen.stop.mark/v1' });
+    const echoedReason = `unexpected key(s) ${reasonFor('hatsu.stop-marker/v0.1')} for nen.stop.mark/v1`;
+    const echoedCalls = hook(echoed, { NEN_STUB_LIST: listing(echoed, [], [{ path: echoedFile, reason: echoedReason }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!echoedCalls.some((c) => c.includes('retired marker')), 'a reason that merely contains the retired sentence selects nothing');
+    assert.deepEqual(echoedCalls.filter((c) => c.startsWith('clear')), [], 'and a malformed /v1 marker is never cleared');
+    // A reason that is the sentence plus a suffix, or another expected id, is not the retired verdict either.
+    const suffixed = repo();
+    const suffixedFile = retired(suffixed);
+    const suffixCalls = hook(suffixed, { NEN_STUB_LIST: listing(suffixed, [], [{ path: suffixedFile, reason: `${reasonFor('hatsu.stop-marker/v0.1')} (and more)` }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!suffixCalls.some((c) => c.includes('retired marker')), 'the reason must be the complete sentence');
+    // The retired row's path as nen prints it: JSON-escaped (`\/`), and the hook's cwd with a trailing slash.
+    const escaped = repo();
+    const escapedFile = retired(escaped);
+    const escapedList = listing(escaped, [], [{ path: escapedFile, reason: reasonFor('hatsu.stop-marker/v0.1') }], 'nen.stop.list/v1');
+    writeFileSync(escapedList, readFileSync(escapedList, 'utf8').replace(/("path": ")([^"]*)(")/g, (_m, a: string, b: string, c: string) => `${a}${b.replace(/\//g, '\\/')}${c}`));
+    assert.ok(readFileSync(escapedList, 'utf8').includes('\\/'), 'the fixture listing carries JSON-escaped slashes');
+    const escapedCalls = hook(escaped, { NEN_STUB_LIST: escapedList, NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(escapedCalls.some((c) => c.includes('Hatsu — G5: retired marker')), 'a JSON-escaped path still selects the retired row');
+    const slashed = repo();
+    const slashedFile = retired(slashed);
+    const slashedCalls = hook(`${slashed}/`, { NEN_STUB_LIST: listing(slashed, [], [{ path: slashedFile, reason: reasonFor('hatsu.stop-marker/v0.1') }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(slashedCalls.some((c) => c.includes('Hatsu — G5: retired marker')), 'a trailing-slash cwd still selects the retired row');
+    assert.deepEqual(slashedCalls.filter((c) => c.startsWith('clear')), [`clear --repo ${slashed}/`], 'and consumes it');
     // The listing names a different file as unreadable: the single file, whatever its text, is untouched.
     const elsewhere = repo();
     retired(elsewhere);

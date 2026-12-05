@@ -2390,10 +2390,12 @@ The hook reads **`gate`, `title`, `body` and `reportUrl`**, never the marker's o
 marker, and the hook reads them from `nen/workflow.json`. *History:* through Hatsu v0.38.0 `jutaisho` hand-wrote its own
 `hatsu.stop-marker/v0.1` document (`title`, `sound`, `rungs` beside `gate`); that shape is retired and gets no `/v1`
 alias, and nen 1.0 rejects the id, listing the file under `unreadable[]` of its `nen.stop.list/v1` listing with a reason
-that names the contract. The hook still rings and consumes such a file: it takes nen's own verdict (an `unreadable[]`
-row whose path is the single file `.nen/last-stop.json` and whose reason names `hatsu.stop-marker/v0.1`), never the
-marker's text, so a nested `contract` key cannot select it; the single file keeps its ten-minute window and
-`HATSU_ATTENTION`. Any other unreadable document is left alone.
+that names the contract. The hook still rings and consumes such a file: it takes nen's own verdict, never the marker's
+text: one `unreadable[]` row whose decoded, normalised path is the single file `.nen/last-stop.json` and whose reason
+is, in full, nen's `contract is "hatsu.stop-marker/v0.1"; expected 'nen.stop.mark/v1' or a supported legacy marker`.
+A reason that only contains those words (nen echoes unexpected key names) selects nothing, a nested `contract` key
+cannot select a file, and a JSON-escaped path or a trailing-slash cwd still matches. The single file keeps its
+ten-minute window and `HATSU_ATTENTION`. Any other unreadable document is left alone.
 
 **A per-gate marker (one per gate and effort, nen 0.28 and later) rings whatever its age.** Only the legacy
 single-file marker, `.nen/last-stop.json`, keeps a freshness window: it is taken from the **file's mtime**, not

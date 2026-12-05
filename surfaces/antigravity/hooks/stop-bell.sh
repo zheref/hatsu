@@ -298,12 +298,42 @@ fi
 have_nen=0
 command -v nen >/dev/null 2>&1 && have_nen=1
 
-# Does nen's listing carry an `unreadable[]` row for the single file whose reason names the retired
-# `hatsu.stop-marker/v0.1` contract? (nen prints `contract is "<id>"; expected ...` for a root id it does not read.)
+# Does nen's listing carry ONE `unreadable[]` row that is the single file AND whose reason is, in full, nen's
+# contract-mismatch verdict for the retired `hatsu.stop-marker/v0.1` root id? nen prints
+#   contract is "hatsu.stop-marker/v0.1"; expected 'nen.stop.mark/v1' or a supported legacy marker
+# for exactly that case (src/stop/marker.ts), and a DIFFERENT reason can still carry the same words: a malformed
+# /v1 marker's `unexpected key(s) ...` diagnostic echoes key names verbatim. So the whole reason must equal that
+# sentence, never contain it. Both strings are JSON-decoded first (\" \\ \/ and \u00XX), and the paths are
+# normalised (duplicate slashes collapsed, trailing slash dropped), because nen prints the path JSON-escaped and a
+# trailing-slash cwd gives `//` here. The pair is judged per row, so one row's path never meets another's reason.
 retired_unreadable() {
   printf '%s\n' "$listing" | sed -n '/"unreadable"[[:space:]]*:/,$p' | awk -v want="$single" '
-    /"path"[[:space:]]*:/ { p = $0; sub(/^[^:]*:[[:space:]]*"/, "", p); sub(/",?[[:space:]]*$/, "", p); path = p }
-    /"reason"[[:space:]]*:/ { if (path == want && index($0, "contract is \\\"hatsu.stop-marker/v0.1\\\"") > 0) found = 1 }
+    function decode(t,    out, c, n, hex, hi, lo) {
+      out = ""
+      while (length(t) > 0) {
+        c = substr(t, 1, 1)
+        if (c != "\\") { out = out c; t = substr(t, 2); continue }
+        n = substr(t, 2, 1)
+        if (n == "u" && length(t) >= 6) {
+          hex = substr(t, 3, 4)
+          if (hex ~ /^00[0-7][0-9a-fA-F]$/) {
+            hi = index("0123456789abcdef", tolower(substr(hex, 3, 1))) - 1
+            lo = index("0123456789abcdef", tolower(substr(hex, 4, 1))) - 1
+            out = out sprintf("%c", hi * 16 + lo); t = substr(t, 7); continue
+          }
+          out = out "\\u"; t = substr(t, 3); continue
+        }
+        if (n == "n") { out = out "\n" } else if (n == "t") { out = out "\t" } else { out = out n }
+        t = substr(t, 3)
+      }
+      return out
+    }
+    function norm(t) { gsub(/\/+/, "/", t); if (length(t) > 1) sub(/\/$/, "", t); return t }
+    function field(line,    v) { v = line; sub(/^[^:]*:[[:space:]]*"/, "", v); sub(/",?[[:space:]]*$/, "", v); return decode(v) }
+    BEGIN { retired = "contract is \"hatsu.stop-marker/v0.1\"; expected \047nen.stop.mark/v1\047 or a supported legacy marker"; wantn = norm(want) }
+    /^[[:space:]]*"path"[[:space:]]*:/   { path = norm(field($0)); havepath = 1 }
+    /^[[:space:]]*"reason"[[:space:]]*:/ { reason = field($0); havereason = 1 }
+    /^[[:space:]]*},?[[:space:]]*$/ { if (havepath && havereason && path == wantn && reason == retired) found = 1; havepath = 0; havereason = 0 }
     END { exit found ? 0 : 1 }'
 }
 
