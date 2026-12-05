@@ -2376,18 +2376,26 @@ through `nen stop --mark` ([`jutaisho` § 3](../claude/skills/jutaisho/SKILL.md)
 
 ```json
 { "contract": "nen.stop.mark/v1", "who": "kurapika", "gate": "G5", "notified": true,
-  "at": "<ISO-8601>", "title": "<one line>", "body": "<one line>", "reportUrl": "<url or path>",
-  "options": [ … ] }
+  "at": "2026-12-05T05:00:00.000Z", "title": "HA-PR-#651 waits on a ruling",
+  "body": "Pick how the repin lands", "reportUrl": ".nen/reports/turn.html",
+  "options": [ { "key": "A", "label": "Land the repin first", "command": "hatsu:en on HA#651",
+                 "consequence": "the repin merges before W16", "recommended": true } ],
+  "proposedIssue": null, "effort": "opus/kurapika/ha-w15-nen-v1-readers" }
 ```
+
+Every key is present, `null` where empty; nen refuses a marker with a key missing or one it does not know
+(`nen schema check --ledger`). The example is checked against nen's parser by `scripts/stop_bell_fixture.mts`.
 
 The hook reads **`gate`, `title`, `body` and `reportUrl`**, never the id; `sound` and `rungs` are not in the
 marker, and the hook reads them from `nen/workflow.json`. *History:* through Hatsu v0.38.0 `jutaisho` hand-wrote its own
 `hatsu.stop-marker/v0.1` document (`title`, `sound`, `rungs` beside `gate`); that shape is retired, and nen 1.0
 rejects the id.
 
-Freshness is taken from the **file's mtime**, not from `at`: comparing a timestamp inside a string needs a
-date parser, and the mtime is the same fact without one. A marker older than ten minutes belongs to a stop
-already seen, and is removed without ringing. Absence of the marker and a stale marker are each a silent exit
+**A per-gate marker (one per gate and effort, nen 0.28 and later) rings whatever its age.** Only the legacy
+single-file marker, `.nen/last-stop.json`, keeps a freshness window: it is taken from the **file's mtime**, not
+from `at` (comparing a timestamp inside a string needs a date parser, and the mtime is the same fact without
+one), and a single-file marker older than ten minutes belongs to a stop already seen and is removed without
+ringing. Absence of the marker and a stale marker are each a silent exit
 `0` — a `Stop` hook runs after **every** turn, and a bell that rings on a turn that was not a gate stop is a
 bell nobody hears any more. **Where no hook is installed, `jutaisho` rings the bell itself and says that it
 did.**
