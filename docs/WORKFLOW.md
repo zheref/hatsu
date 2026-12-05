@@ -2386,10 +2386,14 @@ through `nen stop --mark` ([`jutaisho` § 3](../claude/skills/jutaisho/SKILL.md)
 Every key is present, `null` where empty; nen refuses a marker with a key missing or one it does not know
 (`nen schema check --ledger`). The example is checked against nen's parser by `scripts/stop_bell_fixture.mts`.
 
-The hook reads **`gate`, `title`, `body` and `reportUrl`**, never the id; `sound` and `rungs` are not in the
+The hook reads **`gate`, `title`, `body` and `reportUrl`**, never the marker's own id; `sound` and `rungs` are not in the
 marker, and the hook reads them from `nen/workflow.json`. *History:* through Hatsu v0.38.0 `jutaisho` hand-wrote its own
-`hatsu.stop-marker/v0.1` document (`title`, `sound`, `rungs` beside `gate`); that shape is retired, and nen 1.0
-rejects the id.
+`hatsu.stop-marker/v0.1` document (`title`, `sound`, `rungs` beside `gate`); that shape is retired and gets no `/v1`
+alias, and nen 1.0 rejects the id, listing the file under `unreadable[]` of its `nen.stop.list/v1` listing with a reason
+that names the contract. The hook still rings and consumes such a file: it takes nen's own verdict (an `unreadable[]`
+row whose path is the single file `.nen/last-stop.json` and whose reason names `hatsu.stop-marker/v0.1`), never the
+marker's text, so a nested `contract` key cannot select it; the single file keeps its ten-minute window and
+`HATSU_ATTENTION`. Any other unreadable document is left alone.
 
 **A per-gate marker (one per gate and effort, nen 0.28 and later) rings whatever its age.** Only the legacy
 single-file marker, `.nen/last-stop.json`, keeps a freshness window: it is taken from the **file's mtime**, not

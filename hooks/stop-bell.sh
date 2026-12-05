@@ -297,6 +297,15 @@ fi
 have_nen=0
 command -v nen >/dev/null 2>&1 && have_nen=1
 
+# Does nen's listing carry an `unreadable[]` row for the single file whose reason names the retired
+# `hatsu.stop-marker/v0.1` contract? (nen prints `contract is "<id>"; expected ...` for a root id it does not read.)
+retired_unreadable() {
+  printf '%s\n' "$listing" | sed -n '/"unreadable"[[:space:]]*:/,$p' | awk -v want="$single" '
+    /"path"[[:space:]]*:/ { p = $0; sub(/^[^:]*:[[:space:]]*"/, "", p); sub(/",?[[:space:]]*$/, "", p); path = p }
+    /"reason"[[:space:]]*:/ { if (path == want && index($0, "contract is \\\"hatsu.stop-marker/v0.1\\\"") > 0) found = 1 }
+    END { exit found ? 0 : 1 }'
+}
+
 # The single file `.nen/last-stop.json`: consumed whatever happens, rung only when attention is on and the
 # file is fresh (the ten-minute window). The fallback below and the retired-id branch of the listing share it.
 ring_single_file() {
@@ -368,10 +377,13 @@ case "$listing" in
     done < "$rows"
     rm -f "$rows"
     # nen 1.0 files the retired `hatsu.stop-marker/v0.1` document under `unreadable[]` and still prints this
-    # listing, so a fresh marker of that exact id at the single-file path would be left behind unrung. Ring it
-    # here, with the same freshness window and attention setting as the fallback; a marker nen did read was
-    # consumed above, so the file is gone and nothing rings twice. Any other unreadable document stays untouched.
-    if [ "$single_done" -eq 0 ] && [ -f "$single" ] && [ "$(marker_str "$(cat "$single" 2>/dev/null || :)" contract)" = "hatsu.stop-marker/v0.1" ]; then
+    # listing, so a fresh marker of that exact id at the single-file path would be left behind unrung. nen's own
+    # parser verdict is what selects it: an `unreadable[]` row whose path is the single file and whose reason
+    # names that retired contract (the marker's own text is never searched, so a nested `contract` key cannot
+    # pass for the root one). It rings with the same freshness window and attention setting as the fallback and
+    # is consumed. A marker nen did read was consumed above, so nothing rings twice; every other unreadable
+    # document is left untouched.
+    if [ "$single_done" -eq 0 ] && [ -f "$single" ] && retired_unreadable; then
       ring_single_file
     fi
     exit 0
