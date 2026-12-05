@@ -306,6 +306,30 @@ try {
     const legacyCalls = hook(legacy, { NEN_STUB_LIST: listing(legacy, [{ source: 'legacy', path: file, gate: 'G5' }]) });
     assert.equal(legacyCalls.filter((c) => c.includes('retired marker')).length, 1, 'a marker nen did read rings once');
   }
+  // 15. W15 (HA-PR-#651 re-review): WORKFLOW's marker example is a complete nen.stop.mark/v1 document.
+  {
+    // HA-PR-#651 re-review: WORKFLOW's marker example is a complete nen.stop.mark/v1 document, every key in
+    // nen's written order, and with a 1.x nen on hand nen's own parser (schema check --ledger) accepts it.
+    const workflow = readFileSync(join(ROOT, 'docs/WORKFLOW.md'), 'utf8');
+    const block = /\*\*The stop marker\*\*[\s\S]*?```json\n([\s\S]*?)```/.exec(workflow);
+    assert.ok(block, 'WORKFLOW.md carries the stop-marker example');
+    const example = JSON.parse(block[1] as string) as Record<string, unknown>;
+    assert.deepEqual(Object.keys(example), ['contract', 'who', 'gate', 'notified', 'at', 'title', 'body', 'reportUrl', 'options', 'proposedIssue', 'effort'], 'every nen.stop.mark/v1 key, in nen\'s written order');
+    assert.equal(example.contract, 'nen.stop.mark/v1');
+    cases += 1; console.log(`ok ${cases} - WORKFLOW's stop-marker example parses with every /v1 key`);
+    const nen = process.env.NEN || 'nen';
+    const version = spawnSync(nen, ['--version'], { encoding: 'utf8' });
+    if (version.status === 0 && /^1\./.test(version.stdout.trim())) {
+      const dir = repo();
+      mkdirSync(join(dir, '.nen'), { recursive: true });
+      writeFileSync(join(dir, '.nen/last-stop.json'), `${JSON.stringify(example, null, 2)}\n`);
+      const check = spawnSync(nen, ['schema', 'check', '--ledger', '--repo', dir], { encoding: 'utf8' });
+      assert.match(`${check.stdout}${check.stderr}`, /ok\s+\.nen\/last-stop\.json\s+valid nen\.stop\.mark\/v1/, 'nen 1.0 parses the documented marker');
+      cases += 1; console.log(`ok ${cases} - nen ${version.stdout.trim()} parses WORKFLOW's marker example`);
+    } else {
+      console.log(`stop-bell fixture: nen ${version.stdout.trim() || '(absent)'} is not 1.x; the documented /v1 marker is checked for shape only`);
+    }
+  }
   console.log(`stop-bell fixture: ${cases} cases passed (one bell per gate, hour-old gates still ring, per-gate clears, off consumed, unreadable untouched, 0.26 and no-nen fallbacks, outside git, the real marking form, idle exit, hung and TERM-ignoring rungs bounded per rung and per run, the nen 1.0 /v1 listing)`);
 } finally {
   rmSync(temp, { recursive: true, force: true });

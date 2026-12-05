@@ -20,10 +20,9 @@
 #
 # PREREQUISITE (nen 1.0): the cut is `--mode marker --previous-tag <vPrev>`, where <vPrev> is the nearest
 # release tag `v<digit>[0-9A-Za-z._-]...` the built commit carries, itself included (only names nen 1.0
-# accepts as --previous-tag are candidates, so `v1.2.3+build` is skipped, never chosen) that origin publishes
-# at that same commit: nen refuses any other, so the dry run reads origin's tags (`ls-remote`, read-only) and a
-# local-only or moved tag can neither be chosen nor hide a published one. A repository with no such tag, or
-# whose origin cannot be read, gets exit 2.
+# accepts as --previous-tag are candidates, so `v1.2.3+build` is skipped, never chosen), and nen refuses it
+# unless it is published on origin at that commit, so only a tag origin carries at this clone's commit is a
+# candidate (origin unreadable: exit 2). A repository with no such release tag gets exit 2.
 # nen 1.0's cut also reads RELEASE_HOLD through gh (so gh auth), needs branch.base to be origin's default
 # branch, and needs Git 2.45 or later on this host.
 
@@ -87,11 +86,11 @@ JSON
   git -C "$1" add -A
   git -c commit.gpgsign=false -c core.hooksPath=/dev/null -C "$1" commit -q -m base
   st_sha="$(git -C "$1" rev-parse HEAD)"
-  git -C "$1" tag v1.2.2 "$st_sha"
-  # origin, a bare repository beside the fixtures, publishes v1.2.2 at the baseline commit (read only below).
-  git init -q --bare "$st_tmp/origin.git" >/dev/null 2>&1 || return 1
-  git -C "$1" remote add origin "$st_tmp/origin.git"
-  git -C "$1" push -q origin refs/tags/v1.2.2 >/dev/null 2>&1 || return 1
+  git -c user.name=fixture -c user.email=fixture@example.invalid -C "$1" tag -a -m v1.2.2 v1.2.2 "$st_sha"
+  # A bare origin carrying main and the ANNOTATED v1.2.2: the previous tag must be published at its commit.
+  git init -q --bare "$1.origin.git" || return 1
+  git -C "$1" remote add origin "$1.origin.git"
+  git -C "$1" push -q origin "$st_sha:refs/heads/main" refs/tags/v1.2.2 || return 1
   printf 'v1.2.3\n%s\n' "$st_sha" >"$1/dist/identity.txt"
   git -C "$1" add -A
   git -c commit.gpgsign=false -c core.hooksPath=/dev/null -C "$1" commit -q -m identity
@@ -248,42 +247,40 @@ self_test_main() {
   st_says "no release tag nen 1.0 accepts" "and says so"
   st_silent "would run" "and prints no command"
 
-  # Urahara on HA-PR-#654: the predecessor must be published on origin at its commit, as nen requires at the cut.
-  d="$(st_copy localonly)"
-  git -C "$d" tag v1.2.3 "$st_sha"
-  st_run 0 "a newer local-only release tag does not hide the published v1.2.2" \
+  # HA-PR-#651 re-review: a higher local-only tag, or one origin carries at another commit, never outranks the
+  # published annotated v1.2.2.
+  d="$(st_copy localhigh)"
+  git -C "$d" tag v1.2.9 "$st_sha"
+  st_run 0 "a higher local-only lightweight tag beside the published annotated one is skipped" \
     --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
-  st_says "--previous-tag \"v1.2.2\"" "and the would-run line names the published tag"
-  st_silent "--previous-tag \"v1.2.3\"" "and never names the local-only tag"
-  st_says "published on origin at that commit" "and says the origin check ran"
+  st_says "--previous-tag \"v1.2.2\"" "and the would-run line names the published v1.2.2"
+  st_silent "--previous-tag \"v1.2.9\"" "and never the local-only v1.2.9"
 
-  d="$(st_copy onlylocal)"
-  git -C "$d" tag -d v1.2.2 >/dev/null
-  git -C "$d" tag v1.2.0 "$st_sha"
-  st_run 2 "a build whose only release tag is local-only is refused, never a dry run nen would refuse at the cut" \
+  d="$(st_copy movedtag)"
+  git clone -q --bare "$st_tmp/base.origin.git" "$d.origin.git"
+  git -C "$d" remote set-url origin "$d.origin.git"
+  git -C "$d" tag v1.2.9 "$st_sha"
+  git -C "$d" push -q origin "$(git -C "$d" rev-parse HEAD):refs/tags/v1.2.9"
+  st_run 0 "a tag origin carries at another commit is skipped for the one published where this clone has it" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says "--previous-tag \"v1.2.2\"" "and the would-run line names v1.2.2"
+  st_silent "--previous-tag \"v1.2.9\"" "and never the moved v1.2.9"
+
+  d="$(st_copy unpublished)"
+  git clone -q --bare "$st_tmp/base.origin.git" "$d.origin.git"
+  git -C "$d" remote set-url origin "$d.origin.git"
+  git -C "$d" push -q origin :refs/tags/v1.2.2
+  st_run 2 "a build whose only release tag origin does not carry is refused" \
     --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
   st_says "published on origin" "and says so"
   st_silent "would run" "and prints no command"
 
-  d="$(st_copy movedtag)"
-  git init -q --bare "$st_tmp/moved.git" >/dev/null 2>&1
-  git -C "$d" push -q "$st_tmp/moved.git" "HEAD:refs/tags/v1.2.2" >/dev/null 2>&1
-  git -C "$d" remote set-url origin "$st_tmp/moved.git"
-  st_run 2 "a release tag origin publishes at another commit is not the local one and is refused" \
-    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
-  st_says "published on origin" "and says so"
-
   d="$(st_copy noorigin)"
-  git -C "$d" remote remove origin
-  st_run 2 "a repository with no origin is refused, the origin check never silently skipped" \
+  git -C "$d" remote set-url origin "$st_tmp/nowhere.git"
+  st_run 2 "an origin whose tags cannot be read is unverified, never a pass" \
     --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
-  st_says "cannot read origin" "and says so"
-
-  d="$(st_copy deadorigin)"
-  git -C "$d" remote set-url origin "$st_tmp/does-not-exist.git"
-  st_run 2 "an unreachable origin is refused" \
-    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
-  st_says "cannot read origin" "and says so"
+  st_says "could not be read" "and says so"
+  st_silent "would run" "and prints no command"
 
   # --- the declaration itself --------------------------------------------------------------------
   d="$(st_copy noworkflow)"
@@ -439,30 +436,36 @@ say "trunk read from branch.base as data: $trunk"
 # The nearest is the fewest commits from the tag to the build; a tie keeps the highest version (-v:refname).
 release_tags="$(git -C "$repo" tag --merged "$built_at" --list 'v[0-9]*' --sort=-v:refname 2>/dev/null)" \
   || { echo "dist_tag.sh: cannot list the release tags $built_at carries -- refused" >&2; exit 2; }
-candidates="$(printf '%s\n' "$release_tags" | grep -Ex 'v[0-9][0-9A-Za-z._-]*' | grep -v '\.\.' \
-  | while IFS= read -r t; do printf '%s %s\n' "$(git -C "$repo" rev-list --count "refs/tags/$t..$built_at")" "$t"; done \
-  | sort -s -n -k1,1 | cut -d' ' -f2)"
-[ -n "$candidates" ] \
-  || { echo "dist_tag.sh: no release tag nen 1.0 accepts as --previous-tag (v<digit>[0-9A-Za-z._-]...) precedes $built_at in this clone (fetch tags if it was cloned without them) -- refused" >&2; exit 2; }
-# nen refuses a --previous-tag that origin does not publish at that commit, and only after a dry run said yes. So
-# the dry run reads origin's tags itself (read-only, `ls-remote`) and takes the nearest candidate whose peeled
-# commit there equals the local one: a local-only or moved tag can neither be chosen nor hide a published one.
-# An unreadable origin is a refusal, never a pass; nothing here is deferred to the cut.
-origin_tags="$(git -C "$repo" ls-remote --tags origin 2>/dev/null)" \
-  || { echo "dist_tag.sh: cannot read origin's tags (no origin remote, or it is unreachable) -- refused: nen needs the --previous-tag published there, and the dry run checks it" >&2; exit 2; }
-prev=""
+# PUBLISHED, AT THE SAME COMMIT, BEFORE RANKING: nen refuses a --previous-tag that origin does not carry at the
+# commit this clone's tag names (src/tag/preconditions.ts, src/release/postcut.ts), so a local-only or moved tag
+# is no candidate, however high its version. origin is read once; an unreadable origin is unverified, never a pass.
+remote_tags="$(git -C "$repo" ls-remote --tags origin 2>/dev/null)" \
+  || { echo "dist_tag.sh: origin's tags could not be read, so no previous release tag can be verified as published -- refused" >&2; exit 2; }
+candidates="$(printf '%s\n' "$release_tags" | grep -Ex 'v[0-9][0-9A-Za-z._-]*' | grep -v '\.\.')" || candidates=""
+ranked=""
+# Every name is [0-9A-Za-z._-] by the filter above: splitting on whitespace is exact and no name can glob.
 for t in $candidates; do
-  local_commit="$(git -C "$repo" rev-parse --verify -q "refs/tags/$t^{commit}" 2>/dev/null)" || continue
-  origin_commit="$(printf '%s\n' "$origin_tags" | awk -v ref="refs/tags/$t" '$2 == ref "^{}" { peeled = $1 } $2 == ref { plain = $1 } END { print (peeled != "" ? peeled : plain) }')"
-  if [ -n "$origin_commit" ] && [ "$origin_commit" = "$local_commit" ]; then prev="$t"; break; fi
+  local_sha="$(git -C "$repo" rev-parse --verify --quiet "refs/tags/$t^{commit}")" || continue
+  # An annotated tag is published at its PEELED commit (`^{}`); a lightweight one at its direct ref.
+  remote_sha="$(printf '%s\n' "$remote_tags" | awk -v r="refs/tags/$t^{}" '$2 == r { print $1; exit }')"
+  [ -n "$remote_sha" ] || remote_sha="$(printf '%s\n' "$remote_tags" | awk -v r="refs/tags/$t" '$2 == r { print $1; exit }')"
+  [ "$remote_sha" = "$local_sha" ] || continue
+  count="$(git -C "$repo" rev-list --count "refs/tags/$t..$built_at" 2>/dev/null)" \
+    || { echo "dist_tag.sh: the distance from $t to $built_at could not be read -- refused" >&2; exit 2; }
+  case "$count" in
+    ''|*[!0-9]*) echo "dist_tag.sh: the distance from $t to $built_at is not a number -- refused" >&2; exit 2 ;;
+  esac
+  ranked="$ranked$count $t
+"
 done
+prev="$(printf '%s' "$ranked" | sort -s -n -k1,1 | head -n 1 | cut -d' ' -f2)"
 [ -n "$prev" ] \
-  || { echo "dist_tag.sh: no release tag nen 1.0 accepts as --previous-tag is published on origin at its commit (a local-only or moved tag does not count) for $built_at -- refused" >&2; exit 2; }
+  || { echo "dist_tag.sh: no release tag nen 1.0 accepts as --previous-tag (v<digit>[0-9A-Za-z._-]...), published on origin at the commit this clone names, precedes $built_at (fetch tags if this clone was made without them) -- refused" >&2; exit 2; }
 # Kept as a second line: a legal refname may still carry `$(`, a backtick or a quote, and the printed dry-run line
 # must stay inert if pasted.
 printf '%s\n' "$prev" | grep -Eqx 'v[0-9][0-9A-Za-z._-]*' && git -C "$repo" check-ref-format "refs/tags/$prev" \
   || { echo "dist_tag.sh: the previous release tag is not a plain version name (v<digit>[0-9A-Za-z._-]...) -- refused" >&2; exit 2; }
-say "previous release tag the build carries, published on origin at that commit: $prev"
+say "previous release tag the build carries: $prev"
 
 if [ "$dry" -eq 1 ]; then
   echo "would run: nen tag cut --repo \"$repo\" --name \"$name\" --at $built_at --mode marker --previous-tag \"$prev\" --trunk \"$trunk\" ${push_flag}"
