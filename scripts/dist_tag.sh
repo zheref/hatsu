@@ -19,7 +19,8 @@
 # exit 1  `nen tag cut` itself failed; its own reason stands and is never routed around
 #
 # PREREQUISITE (nen 1.0): the cut is `--mode marker --previous-tag <vPrev>`, where <vPrev> is the nearest
-# release tag `v<digit>[0-9A-Za-z.+-]...` the built commit carries, itself included, and nen refuses it
+# release tag `v<digit>[0-9A-Za-z._-]...` the built commit carries, itself included (only names nen 1.0
+# accepts as --previous-tag are candidates, so `v1.2.3+build` is skipped, never chosen), and nen refuses it
 # unless it is published on origin at that commit. A repository with no such release tag gets exit 2.
 # nen 1.0's cut also reads RELEASE_HOLD through gh (so gh auth), needs branch.base to be origin's default
 # branch, and needs Git 2.45 or later on this host.
@@ -220,9 +221,25 @@ self_test_main() {
   d="$(st_copy oddtag)"
   git -C "$d" tag -d v1.2.2 >/dev/null
   git -C "$d" tag 'v1$(id)' "$st_sha"
-  st_run 2 "a release tag carrying shell syntax is refused, never printed into the would-run line" \
+  st_run 2 "a release tag carrying shell syntax is never a candidate, never printed into the would-run line" \
     --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
-  st_says "not a plain version name" "and says so"
+  st_says "no release tag nen 1.0 accepts" "and says so"
+  st_silent "would run" "and prints no command"
+
+  # HA-PR-#651 review 2: nen 1.0 refuses `+` in --previous-tag; such a tag is skipped, never chosen or hiding v1.2.2.
+  d="$(st_copy plustag)"
+  git -C "$d" tag 'v1.2.3+build' "$st_sha"
+  st_run 0 "a +build tag beside an eligible release tag is skipped for the eligible one" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says "--previous-tag \"v1.2.2\"" "and the would-run line names v1.2.2"
+  st_silent "--previous-tag \"v1.2.3+build\"" "and never names the +build tag as --previous-tag"
+
+  d="$(st_copy plusonly)"
+  git -C "$d" tag -d v1.2.2 >/dev/null
+  git -C "$d" tag 'v1.2.3+build' "$st_sha"
+  st_run 2 "a build carrying only a +build tag is refused, never a dry run that nen would refuse at the cut" \
+    --repo "$d" --target-file "$st_tmp/t-internal" --dry-run
+  st_says "no release tag nen 1.0 accepts" "and says so"
   st_silent "would run" "and prints no command"
 
   # --- the declaration itself --------------------------------------------------------------------
@@ -373,11 +390,21 @@ say "trunk read from branch.base as data: $trunk"
 # nen 1.0 requires --previous-tag on every cut (zheref/nen v1.0.0 notes). A distribution tag is a MARKER, not a
 # release: release mode would demand a collated CHANGELOG naming this tag. Its previous tag is the nearest release
 # tag (`v<digit>...`) the built commit carries, itself included; nen then refuses one that is not published on origin.
-prev="$(git -C "$repo" describe --tags --abbrev=0 --match 'v[0-9]*' "$built_at" 2>/dev/null)" \
-  || { echo "dist_tag.sh: no release tag (v<digit>...) precedes $built_at in this clone (fetch tags if it was cloned without them), and nen 1.0 needs one as --previous-tag -- refused" >&2; exit 2; }
-# A legal refname may still carry `$(`, a backtick or a quote; the printed dry-run line must stay inert if pasted.
-printf '%s\n' "$prev" | grep -Eqx 'v[0-9][0-9A-Za-z.+-]*' && git -C "$repo" check-ref-format "refs/tags/$prev" \
-  || { echo "dist_tag.sh: the previous release tag is not a plain version name (v<digit>[0-9A-Za-z.+-]...) -- refused" >&2; exit 2; }
+# Candidates are filtered to the names nen 1.0 accepts as --previous-tag (`[A-Za-z0-9][A-Za-z0-9._/-]*`, no `..`;
+# src/tag/preconditions.ts) BEFORE the nearest is chosen, so a newer `v1.2.3+build` can neither be picked (nen
+# would refuse it at the cut, after a dry run said yes) nor hide an eligible older one, as `git describe` would.
+# The nearest is the fewest commits from the tag to the build; a tie keeps the highest version (-v:refname).
+release_tags="$(git -C "$repo" tag --merged "$built_at" --list 'v[0-9]*' --sort=-v:refname 2>/dev/null)" \
+  || { echo "dist_tag.sh: cannot list the release tags $built_at carries -- refused" >&2; exit 2; }
+prev="$(printf '%s\n' "$release_tags" | grep -Ex 'v[0-9][0-9A-Za-z._-]*' | grep -v '\.\.' \
+  | while IFS= read -r t; do printf '%s %s\n' "$(git -C "$repo" rev-list --count "refs/tags/$t..$built_at")" "$t"; done \
+  | sort -s -n -k1,1 | head -n 1 | cut -d' ' -f2)"
+[ -n "$prev" ] \
+  || { echo "dist_tag.sh: no release tag nen 1.0 accepts as --previous-tag (v<digit>[0-9A-Za-z._-]...) precedes $built_at in this clone (fetch tags if it was cloned without them) -- refused" >&2; exit 2; }
+# Kept as a second line: a legal refname may still carry `$(`, a backtick or a quote, and the printed dry-run line
+# must stay inert if pasted.
+printf '%s\n' "$prev" | grep -Eqx 'v[0-9][0-9A-Za-z._-]*' && git -C "$repo" check-ref-format "refs/tags/$prev" \
+  || { echo "dist_tag.sh: the previous release tag is not a plain version name (v<digit>[0-9A-Za-z._-]...) -- refused" >&2; exit 2; }
 say "previous release tag the build carries: $prev"
 
 if [ "$dry" -eq 1 ]; then
