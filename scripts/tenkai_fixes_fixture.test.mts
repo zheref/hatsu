@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fixFor, fixRows, guide, OUTSTANDING, quote, resolveAction, type FixRow } from './tenkai_fixes.ts';
-import { adoptionRole, readReadinessTemplate, registryText } from './tenkai_readiness_policy.mts';
+import {
+  adoptionRole, CONSUMER_BAD_REF, CONSUMER_UNREADABLE, PROCESS_NO_PIN, readinessRunnerBlocked, readReadinessTemplate, registryText,
+} from './tenkai_readiness_policy.mts';
 
 // HA#535: every outstanding Tenkai item names its fix, and a re-run after a fix shows the count going down.
 const source = resolve(import.meta.dirname, '..');
@@ -69,10 +71,17 @@ test('readiness inputs distinguish absent declarations from unsafe or malformed 
   const templateRoot = temp();
   mkdirSync(join(templateRoot, 'nen'));
   mkdirSync(join(templateRoot, 'templates'));
+  // #554: a template renders only with the pin AND the linux-x64 bootstrap checksums.
   writeFileSync(join(templateRoot, 'nen/contract.json'), '{"dependency":{"pinned_ref":"v1"}}');
   const template = join(templateRoot, 'templates/pr-readiness.yml');
-  writeFileSync(template, 'name: readiness\r\n');
-  expect(readReadinessTemplate(templateRoot)).toEqual({ ref: 'v1', source: 'name: readiness\n' });
+  const readiness = readFileSync(join(source, 'templates/pr-readiness.yml'), 'utf8');
+  writeFileSync(template, readiness.replaceAll('\n', '\r\n'));
+  expect(readReadinessTemplate(templateRoot)).toBeNull();
+  const scriptSha256 = 'a'.repeat(64);
+  const binarySha256 = 'b'.repeat(64);
+  writeFileSync(join(templateRoot, 'nen/contract.json'), JSON.stringify({ dependency: { pinned_ref: 'v1',
+    bootstrap: { scriptSha256, sha256: { 'linux-x64': binarySha256 } } } }));
+  expect(readReadinessTemplate(templateRoot)).toEqual({ ref: 'v1', scriptSha256, binarySha256, source: readiness });
   writeFileSync(template, Buffer.from([0xff]));
   expect(() => readReadinessTemplate(templateRoot)).toThrow('must be UTF-8');
 });
@@ -132,6 +141,14 @@ test('engine strings map to a named fix; an unrenderable or unmatched item is un
     { id: 'workflow/test-results', state: 'routed', detail: '', action: "make lane 'ios' write a Nen-readable test result" },
     { id: 'lane/ios/build', state: 'routed', detail: "iteration.checks requires 'build' on lane 'ios', but no command is declared", action: '' },
     { id: 'lane/ios/archive', state: 'routed', detail: 'declared unsupported: PROPOSED SEAT', action: '' },
+    { id: '.github/workflows/pr-readiness.yml', state: 'blocked', detail: "Hatsu's dependency.bootstrap checksums are absent or malformed; the readiness workflow cannot bootstrap Nen", action: '' },
+    { id: '.github/workflows/pr-readiness.yml', state: 'blocked', detail: "the readiness checksum check is Linux-only (linux-x64): this repository's readiness pool [self-hosted, macOS, ARM64, pool-mac] cannot pass it; use a self-hosted Linux X64 pool or hosted ubuntu-latest", action: '' },
+    { id: '.github/workflows/pr-readiness.yml', state: 'blocked', detail: "this repository's nen/contract.json pins v0.30.0 but carries no valid dependency.bootstrap scriptSha256 / sha256[\"linux-x64\"]; the rendered readiness workflow exits before Nen bootstraps", action: '' },
+    { id: '.github/workflows/pr-readiness.yml', state: 'blocked', detail: readinessRunnerBlocked('[self-hosted, macOS, ARM64, pool-mac]', true)!.detail, action: '' },
+    { id: '.github/workflows/pr-readiness.yml', state: 'blocked', detail: CONSUMER_UNREADABLE, action: '' },
+    { id: '.github/workflows/pr-readiness.yml', state: 'blocked', detail: "this repository's nen/contract.json dependency must be a JSON object; the rendered readiness workflow exits before Nen bootstraps", action: '' },
+    { id: '.github/workflows/pr-readiness.yml', state: 'blocked', detail: CONSUMER_BAD_REF, action: '' },
+    { id: '.github/workflows/pr-readiness.yml', state: 'blocked', detail: PROCESS_NO_PIN, action: '' },
   ];
   for (const item of items) {
     const fix = fixFor(item, rows, context);
@@ -146,7 +163,28 @@ test('engine strings map to a named fix; an unrenderable or unmatched item is un
   expect(fixFor(items[8], rows, context).fill).toBe('route');
   expect(fixFor(items[10], rows, context).run).toEqual(['bash /opt/hatsu/scripts/config_values.sh set --repo \'/tmp/a repo\' --id workflow.review.scopes --value <answer-json>',
     'bash /opt/hatsu/scripts/config_values.sh set --repo \'/tmp/a repo\' --id contract.project.kind --value <answer-json>']);
+  expect(fixFor(items[6], rows, context)).toMatchObject({ fill: 'route', detect: 'nen schema check --repo /opt/hatsu' });
+  expect(fixFor(items[6], rows, context).edit).toContain('dependency.pinned_ref');
   expect(fixFor(items[13], rows, context)).toMatchObject({ fill: 'edit', run: [], detect: "nen schema check --repo '/tmp/a repo'" });
+  expect(fixFor(items[14], rows, context)).toMatchObject({ fill: 'route', detect: "bash /opt/hatsu/scripts/tenkai_adopt.sh diagnose --repo '/tmp/a repo'" });
+  expect(fixFor(items[14], rows, context).edit).toContain('dependency.bootstrap');
+  // #554 Linux-only ruling: a non-Linux readiness pool and a consumer pin without its own digests name their own edits.
+  expect(fixFor(items[15], rows, context)).toMatchObject({ fill: 'edit', run: [], guide: 'docs/config/workflow.json.md' });
+  expect(fixFor(items[15], rows, context).edit).toContain('[self-hosted, Linux, X64, pool-<id>]');
+  expect(fixFor(items[16], rows, context)).toMatchObject({ fill: 'edit', run: [], guide: 'docs/config/contract.json.md' });
+  expect(fixFor(items[16], rows, context).edit).toContain('sha256["linux-x64"]');
+  // #554 round 2: a kept runner routes to the visibility step, not to a pool edit it cannot use.
+  expect(fixFor(items[17], rows, context)).toMatchObject({ fill: 'route', run: [] });
+  expect(fixFor(items[17], rows, context).edit).toContain('--visibility <public|private> --self-hosted <n>');
+  // QA-18: each consumer-contract refusal maps to its own row, ahead of Hatsu's own pinned_ref row.
+  for (const index of [18, 19]) {
+    expect(fixFor(items[index], rows, context)).toMatchObject({ fill: 'route', guide: 'docs/config/contract.json.md' });
+    expect(fixFor(items[index], rows, context).edit).toContain("this repository's nen/contract.json: one regular");
+  }
+  expect(fixFor(items[20], rows, context)).toMatchObject({ fill: 'edit', run: [], guide: 'docs/config/contract.json.md' });
+  expect(fixFor(items[20], rows, context).edit).toContain('dependency.pinned_ref: a plain git ref');
+  expect(fixFor(items[21], rows, context)).toMatchObject({ fill: 'edit', run: [], guide: 'docs/config/contract.json.md' });
+  expect(fixFor(items[21], rows, context).edit).toContain('no fallback to Hatsu');
   // A target-controlled lane name never reaches a command: it falls to the catch-all instead.
   expect(fixFor({ id: 'lane/a\nb/build', state: 'routed', detail: 'no command is declared' }, rows, context).fill).toBe('unmapped');
   expect(fixFor({ id: "lane/x';touch y'/build", state: 'routed', detail: 'no command is declared' }, rows, context).fill).toBe('unmapped');
@@ -335,3 +373,56 @@ test('HA#605 AC-1..AC-5: non-blocking adoption notices flag missing declarations
   expect(fixFor({ id: 'pr.sections', state: 'blocked', detail: 'pr.sections: stamp bbbbbbb is newer or unknown to this plugin' }, rows,
     { repo: '/tmp/r', root: source, slug: 'acme/widget' })).toMatchObject({ fill: 'route', edit: expect.stringMatching(/bakuryuha/) });
 });
+
+const readinessTemplate = 'templates/pr-readiness.yml';
+const readinessConcurrency = 'concurrency:\n  group: pr-readiness-${{ github.event.pull_request.number }}\n  cancel-in-progress: false\n';
+
+test.each([readinessTemplate, '.github/workflows/pr-readiness.yml'])(
+  'HA#594 and HA#648: %s preserves active readiness runs for the same PR',
+  (path) => {
+    const workflow = readFileSync(join(source, path), 'utf8');
+    const concurrency = workflow.match(/^concurrency:\n(?:^  [^\n]+\n)+/m)?.[0];
+    expect(concurrency).toBe(readinessConcurrency);
+  },
+);
+
+test('HA#594: the template header explains queuing and routes action_required to Nen', () => {
+  const header = readFileSync(join(source, readinessTemplate), 'utf8').split(/^on:/m)[0];
+  expect(header).toContain('NON-CANCELLING READINESS');
+  expect(header).toContain('pending');
+  expect(header).toContain('action_required');
+  expect(header).toContain('zheref/nen#659');
+});
+
+test.each([
+  ['active cancellation', (yaml: string) => yaml.replace(/^  cancel-in-progress:.+$/m, '  cancel-in-progress: true')],
+  ['duplicate cancellation key after a comment', (yaml: string) => yaml.replace(/^  cancel-in-progress:.+$/m,
+    '$&\n# Repeated policy\n  cancel-in-progress: true')],
+  ['second workflow group', (yaml: string) => yaml + '\nconcurrency: duplicate\n'],
+  ['job override', (yaml: string) => yaml.replace('  readiness:\n', '  readiness:\n    concurrency: duplicate\n')],
+])('HA#594: adoption refuses %s in the readiness template', (_label, mutate) => {
+  const root = temp();
+  mkdirSync(join(root, 'nen'));
+  mkdirSync(join(root, 'templates'));
+  cpSync(join(source, 'nen/contract.json'), join(root, 'nen/contract.json'));
+  writeFileSync(join(root, readinessTemplate), mutate(readFileSync(join(source, readinessTemplate), 'utf8')));
+  expect(() => readReadinessTemplate(root)).toThrow('HA#594');
+});
+
+test('HA#648: Tenkai repairs concurrency-only drift on an existing legacy consumer', () => {
+  const repo = scaffold();
+  const workflow = '.github/workflows/pr-readiness.yml';
+  const path = join(repo, workflow);
+  const state = (mode: string) => tenkai(repo, mode).items.find((item: { id: string }) => item.id === workflow);
+  expect(state('apply').state).toBe('repaired');
+  const current = readFileSync(path, 'utf8');
+  const cancelling = current.replace('cancel-in-progress: false', 'cancel-in-progress: true');
+  expect(cancelling).not.toBe(current);
+  writeFileSync(path, cancelling);
+
+  expect(state('diagnose')).toMatchObject({ state: 'drift', detail: expect.stringContaining('readiness concurrency') });
+  expect(readFileSync(path, 'utf8')).toBe(cancelling);
+  expect(state('apply').state).toBe('repaired');
+  expect(readFileSync(path, 'utf8')).toBe(current);
+  expect(state('apply').state).toBe('satisfied');
+}, 120_000);

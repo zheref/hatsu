@@ -98,6 +98,13 @@
 # construction, so requiring it would assert nothing. It is a notification, and
 # the merge decision stays exactly where it was.
 
+# NON-CANCELLING READINESS (zheref/hatsu#594, zheref/hatsu#648): let the
+# active run finish when another event arrives for the same PR. A later run
+# may wait longer. GitHub can still replace runs pending before job creation.
+# On #647, run 46918345641 had the cancelled readiness job. Runs 46918429443
+# and 46918454712 had no jobs, and run 46918477767 succeeded. Preserving the
+# active run removes the cancelled readiness check from that sequence.
+
 on:
   # TWO EVENTS. `pull_request_review_thread` WAS TRIED AND REMOVED: it exists as a
   # WEBHOOK event but is not a supported Actions trigger, so a workflow naming it
@@ -116,7 +123,7 @@ on:
 
 concurrency:
   group: pr-readiness-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   checks: write
