@@ -29,6 +29,17 @@ is absent, what the value represents, and which workflows (skills) read it.
 | `contracts/skill-shape.json` | this plugin | **the skill shape**: the Residue, Authority and Hard limits sections every touched skill carries, and the reasoned exemption list | [`skill-shape.json.md`](skill-shape.json.md) |
 | `contracts/*`, `hooks/hooks.json`, the plugin manifests | this plugin | **plugin-owned registries** a consumer reads but does not edit: permissions, the classification taxonomy, the model registry, the config catalogue, scan rows, round-policy defaults, the hooks | [`plugin-registries.md`](plugin-registries.md) |
 
+## Contract ids are `/v1`, and what reads an older one
+
+Every `hatsu.*` contract or schema id Hatsu writes ends in `/v1` (W3 § 1.2.5, § 1.2.6; `/v1` is the id of the shape at Hatsu 1.0, and it bumps to `/v2` only with a major release). Two rules say what reads an older `v0.N` string, and both come from the Option A ruling of 4 Dec 2026:
+
+- **Persisted state is read in both forms, never written back in the old one.** A file an earlier Hatsu wrote to disk (a Futon run or effort record, a stop marker, a cleanup plan or declined row, a regression capture, a third-hand harvest, a port run record) keeps working: the reader accepts `v0.N` and `/v1`, and the writer emits `/v1` only. Removing that read support is a break, so it waits for 2.0.
+- **Plugin-owned registries are never legacy-read.** `contracts/*.json` ship with the plugin, so the plugin and its readers move together and no older copy of one exists to read. The two loaders that compare the id, `scripts/idle_permissions_check.mts` and `scripts/schedule_install.mts`, refuse a `v0.N` id and name the `/v1` one. The other loaders (the routine-permissions, prose-lint and skill-shape readers) read the shipped file and do not compare its id; `contracts/prose.lint.json` is plugin-owned too, and nen's own schema read checks its `$schema`.
+
+Retired ids are read as legacy and get no `/v1` alias: `hatsu.futon.run/v0.1` and `/v0.2` (they opened no nen manifest) and `hatsu.stop-marker/v0.1` (the hand-written marker shape, which no writer produces now; `hooks/stop-bell.sh` still rings and consumes a fresh one at the single-file path, including when nen 1.0 lists it as unreadable).
+
+**One id stays `v0.1` on purpose: `hatsu.spec.run/v0.1`.** nen owns that record schema (`src/run/schemas/spec-run.v0.1.json`, kept by nen 1.0.0) and `nen run record write|read --schema` accepts exactly that id, so `dowsing-chain` keeps naming it. It moves to `hatsu.spec.run/v1` in the release after a nen that keeps that id.
+
 ## The two files, and the line between them
 
 The first two files split along one line, and the split is not stylistic: `nen/contract.json` → `project`

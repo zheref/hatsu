@@ -1,6 +1,6 @@
 # `contracts/prose.lint.json` — the canon prose lint's rules, and the baseline that ratchets them
 
-> **Lives in** this plugin, at [`contracts/prose.lint.json`](../../contracts/prose.lint.json) with its baseline [`contracts/prose.lint.baseline.json`](../../contracts/prose.lint.baseline.json); a consumer carries neither · **Written by** the maintainer of `zheref/hatsu`, on a PR at its `G4` gate; the baseline only ever loses rows · **Validated by** `scripts/prose_ambiguity_check.mts` itself, which refuses a malformed contract or baseline at exit `2` (a `nen schema check` row for `nen.prose-lint/v0.1` is owed with `nen canon lint`, zheref/nen#481) · **Authority** [HR-13](../ROSTER.md#hr-13) (the ratchet, two rules empty from day one, the exemptions) and [HR-4](../ROSTER.md#hr-4) (the one marker shape)
+> **Lives in** this plugin, at [`contracts/prose.lint.json`](../../contracts/prose.lint.json) with its baseline [`contracts/prose.lint.baseline.json`](../../contracts/prose.lint.baseline.json); a consumer carries neither · **Written by** the maintainer of `zheref/hatsu`, on a PR at its `G4` gate; the baseline only ever loses rows · **Validated by** `scripts/prose_ambiguity_check.mts` itself, which refuses a malformed contract or baseline at exit `2` (a `nen schema check` row for `nen.prose-lint/v1` is owed with `nen canon lint`, zheref/nen#481) · **Authority** [HR-13](../ROSTER.md#hr-13) (the ratchet, two rules empty from day one, the exemptions) and [HR-4](../ROSTER.md#hr-4) (the one marker shape)
 
 ## What it decides
 
@@ -12,7 +12,7 @@ The baseline is a ratchet, not a truth: the findings the tree carried when the g
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `$schema`, `contract` | string | `nen.prose-lint/v0.1`, `hatsu.prose-lint/v0.1` | the shape | the guard |
+| `$schema`, `contract` | string | `nen.prose-lint/v1`, `hatsu.prose-lint/v1` | the shape | the guard |
 | `authority` | string | prose | the rulings the file answers to | a reader |
 | `paths.include[]` | glob[] | `claude/skills/*/SKILL.md`, `claude/agents/*.md`, `claude/rules/*.md`, `docs/**/*.md` | what is linted; `surfaces/**` never is | the guard's walk |
 | `exemptions` | object | `codeFences: true`, `quotedWords: true` | fenced code and quoted words are exempt from every rule (HR-13) | every rule |

@@ -64,7 +64,7 @@ the bare form is a no-clause default or an ask** (`ao`, `byakugan`, `cleanup`, `
 `third-hand`, `tsukuyomi`): a bare invocation (nothing after the skill's name) is never handed to
 `nen parse`, and the skill applies its own default or asks. A fully bracketed grammar (e.g. `bakuryuha`, `kido`) and a grammar carrying a required slot
 (e.g. `backlog-loop`, `emperor-time`, `ren`) keep parsing it. From
-the nen release carrying zheref/nen#366 (the 0.31 pin still parses it at exit `0`), an empty
+the nen 1.0 pin (zheref/nen#366; nen 0.31 parsed it at exit `0`), an empty
 `--line` against a grammar that opens with an unbracketed literal (`at [<gate>]`, `for [<scope>]`)
 exits `2`, while a bare anchor (`at`) and a line supplying a later clause (`against main`) still parse at exit
 `0`; a bracketed introducer typed with no value (`FI-PR-#42 to`) exits `2` naming the slot. A grammar

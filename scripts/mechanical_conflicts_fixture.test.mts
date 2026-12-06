@@ -17,7 +17,11 @@ type CatchUp = {
 
 const root = resolve(import.meta.dirname, '..');
 const nen = process.env.NEN || 'nen';
-const liveContract = JSON.parse(readFileSync(join(root, 'nen', 'contract.json'), 'utf8')) as { mechanical?: unknown };
+const liveContract = JSON.parse(readFileSync(join(root, 'nen', 'contract.json'), 'utf8')) as { $schema?: unknown; mechanical?: unknown };
+// PR CI runs these against main's pin and main runs them against the new one: a nen carrying nn-445 (1.0 onward)
+// refuses an unattributed merge at exit 2, and 0.31.0 refuses the flag, so the flag follows ao § 3's help probe.
+const trailer = spawnSync(nen, ['wc', '--help'], { encoding: 'utf8' }).stdout.includes('[--trailer "Key: alias"]')
+  ? ['--trailer', 'Hatsu-Agent: kurapika'] : [];
 
 // One identity for every git the fixture or nen spawns: a GitHub-hosted runner has none, and nen's own
 // 'git merge' refused with "empty ident name" there (HA-PR-#483's unit-tests run 40369572869).
@@ -57,7 +61,7 @@ function conflictRepo(parent: string, name: string, includeOther: boolean): stri
   // in its environment, and 'git merge' under nen refused with "empty ident name" (HA-PR-#483, runs 40369572869 and 40371479933).
   git(repo, 'config', 'user.name', 'Hatsu fixture');
   git(repo, 'config', 'user.email', 'fixture@example.invalid');
-  write(repo, 'nen/contract.json', `${JSON.stringify({ $schema: 'nen.contract/v0.1', mechanical: liveContract.mechanical }, null, 2)}\n`);
+  write(repo, 'nen/contract.json', `${JSON.stringify({ $schema: liveContract.$schema, mechanical: liveContract.mechanical }, null, 2)}\n`);
   write(repo, '.claude-plugin/plugin.json', '{"version":"0.0.1"}\n');
   write(repo, 'changelog.d/415.md', 'base changelog\n');
   write(repo, 'surfaces/codex/skills/example/SKILL.md', 'base mirror\n');
@@ -101,7 +105,7 @@ test('real Nen classes Hatsu mechanical conflicts and fails closed on one other 
   try {
     for (const [name, includeOther, expectedExit] of [['mechanical', false, 3], ['mixed', true, 1]] as const) {
       const repo = conflictRepo(scratch, name, includeOther);
-      const stopped = run(repo, nen, ['wc', 'catch-up', '--repo', repo, '--base', 'main', '--json']);
+      const stopped = run(repo, nen, ['wc', 'catch-up', '--repo', repo, '--base', 'main', ...trailer, '--json']);
       expect(stopped.status, stopped.stderr).toBe(expectedExit);
       const report = JSON.parse(stopped.stdout) as CatchUp;
       expect(report.declaration).toBe('declared');
@@ -116,7 +120,7 @@ test('real Nen classes Hatsu mechanical conflicts and fails closed on one other 
       const mirror = report.resolve.find((group) => group.class === 'mirror');
       expect(mirror?.steps).toContainEqual(['bash', 'scripts/surface_mirror_regenerate.sh']);
 
-      const printed = run(repo, nen, ['wc', 'catch-up', '--repo', repo, '--base', 'main']);
+      const printed = run(repo, nen, ['wc', 'catch-up', '--repo', repo, '--base', 'main', ...trailer]);
       expect(printed.status).toBe(expectedExit);
       expect(printed.stdout).toContain('$ bash scripts/surface_mirror_regenerate.sh');
       for (const path of report.conflicted.map((row) => row.path)) expect(printed.stdout).toContain(path);

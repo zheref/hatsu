@@ -155,7 +155,7 @@ execution data. It does not run `nen shu test` or `nen shu ui-test`.**
 
 Nen can parse coverage artifacts, but the pinned interface does not emit one durable
 regression-plus-coverage provenance envelope. Save those observed fields as transient JSON at
-`.nen/regression/<lane>.json`, with contract `hatsu.regression-capture/v0.1`; this is Hatsu
+`.nen/regression/<lane>.json`, with contract `hatsu.regression-capture/v1`; this is Hatsu
 residue, not Nen output, and must never claim fields the invocation and git tree did not prove.
 
 A mismatch against the current tree is stale evidence and returns to
@@ -325,7 +325,7 @@ artifact nen reads (a declaration defect, to propose at the **declaration gate**
 
 ## Residue
 
-1. **The capture file** (`.nen/regression/<lane>.json`, `hatsu.regression-capture/v0.1`) — Hatsu
+1. **The capture file** (`.nen/regression/<lane>.json`, `hatsu.regression-capture/v1`) — Hatsu
    residue, not Nen output (§ 3).
 2. **The touched set's exclusions** (§ 5, rules 2 and 2b) — read from the repository's own
    coverage configuration, since no declared exclusion set exists for nen to apply

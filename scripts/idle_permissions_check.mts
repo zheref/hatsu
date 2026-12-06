@@ -48,7 +48,7 @@ type Need = { command: string; by: string };
 let needs: Need[];
 try {
   const document = JSON.parse(readFileSync(needsPath, 'utf8')) as { contract?: unknown; needs?: unknown };
-  if (document.contract !== 'hatsu.idle-permissions/v0.1' || !Array.isArray(document.needs)) wiring(`${needsPath}: not a hatsu.idle-permissions/v0.1 document`);
+  if (document.contract !== 'hatsu.idle-permissions/v1' || !Array.isArray(document.needs)) wiring(`${needsPath}: not a hatsu.idle-permissions/v1 document`);
   needs = (document.needs as unknown[]).map((need, index): Need => {
     const n = need as Need;
     if (typeof n?.command !== 'string' || n.command.trim() === '' || typeof n.by !== 'string') wiring(`${needsPath}: needs[${index}] must carry a command and a by`);
@@ -73,7 +73,7 @@ const rows = needs.map((need) => ({
 }));
 const missing = rows.filter((row) => row.verdict !== 'allowed');
 
-if (json) console.log(JSON.stringify({ contract: 'hatsu.idle-permissions.check/v0.1', settings: read, rows, missing: missing.length }, null, 2));
+if (json) console.log(JSON.stringify({ contract: 'hatsu.idle-permissions.check/v1', settings: read, rows, missing: missing.length }, null, 2));
 else {
   for (const file of read) console.log(`settings ${file.state}: ${file.path}`);
   for (const row of missing) console.log(`${row.verdict}: ${row.command}  (${row.by})${row.rule ? `  [${row.rule}]` : ''}`);

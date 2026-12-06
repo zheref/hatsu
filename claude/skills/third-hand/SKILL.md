@@ -280,7 +280,7 @@ Write (or overwrite only when this sitting had not completed) `.nen/third-hand/<
 
 ```json
 {
-  "contract": "hatsu.third-hand.harvest/v0.1",
+  "contract": "hatsu.third-hand.harvest/v1",
   "at": "<ISO-8601>",
   "ref": "<CODE>#<N or branch slug>",
   "proposed": [{ "id": "p1", "owner": "Hatsu", "class": "determinism", "title": "…" }],
@@ -308,7 +308,7 @@ Do not start the next Ren turn. Do not prompt for `aka`, `mukai`, merge, `kaguts
    conversations (`docs/ab/ren.md` § 2.2). Named here, the same class as Hanten's Agent-tool raise
    and En's Illumi hand-off.
 2. **The harvest marker is Hatsu-owned JSON** at `.nen/third-hand/<slug>.json`, contract
-   `hatsu.third-hand.harvest/v0.1`. No verb writes it. A missing file means "not yet harvested",
+   `hatsu.third-hand.harvest/v1`. No verb writes it. A missing file means "not yet harvested",
    never "no findings".
 3. **The picker is the surface's**, never nen's (`docs/ab/jutaisho.md`). Codex's tool is
    `request_user_input`; Antigravity's is `ask_question`. A lettered paragraph is not a pick.

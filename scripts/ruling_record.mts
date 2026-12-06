@@ -33,7 +33,8 @@
 // by design` (WORKFLOW § 4 *Every picker answer is recorded*).
 //
 // The record shape below is a FROZEN copy of nen.stop.answer/v0.1 as nen 0.26.0 (the contract pin)
-// writes it; any other contract is wiring (exit 2), never rendered, and moves only with a repin.
+// writes it. nen 1.0 renames the id to nen.stop.answer/v1 with the shape unchanged, so both ids are read;
+// any other contract is wiring (exit 2), never rendered, and moves only with a repin.
 //
 // Exit codes: 0 ok · 1 a finding (a differing, unreadable, orphan or twice-cited record; an export id
 // not in the ledger or a conflicting copy; a render that would code a private repository or collide) · 2 wiring (usage,
@@ -60,6 +61,8 @@ import { inventory, InventoryError, MAX_HR, readBlob, readIndexBlob, readLocal }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTRACT = 'nen.stop.answer/v0.1';
+// nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15); a record of either id is the same shape.
+const CONTRACTS: ReadonlySet<string> = new Set([CONTRACT, 'nen.stop.answer/v1']);
 const RECORD_ID = /^R-\d{4}-\d{2}-\d{2}-\d{2,}$/;
 const LINK_DIR = 'ruling-records';
 const ROW = /^\| <a id="hr-(\d+)"><\/a>\*\*HR-(\d+)\*\* · \[([^\]]*)\]\(ruling-records\/([^)]*)\.json\) \|/;
@@ -92,7 +95,7 @@ function validate(value: unknown): AnswerRecord {
   const r = value as Partial<AnswerRecord> | null;
   const str = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
   if (!r || typeof r !== 'object' || Array.isArray(r)) throw new Error('not a JSON object');
-  if (r.contract !== CONTRACT) throw new Unsupported(`contract is not ${CONTRACT}, the shape frozen at the nen pin; a newer record moves with a repin`);
+  if (!CONTRACTS.has(r.contract as string)) throw new Unsupported(`contract is not ${[...CONTRACTS].join(' or ')}, the shape frozen at the nen pin; a newer record moves with a repin`);
   if (!str(r.effortId)) throw new Error('effortId is empty');
   if (!str(r.id) || !RECORD_ID.test(r.id)) throw new Error('id is not R-YYYY-MM-DD-nn');
   if (!str(r.question)) throw new Error('question is empty');
@@ -120,6 +123,13 @@ function readRecord(path: string): AnswerRecord {
 // Exactly the record's own keys, in nen's order: a key a later nen adds never rides into the public copy.
 function project(r: AnswerRecord): AnswerRecord {
   return Object.fromEntries(KEYS.map((k) => [k, r[k]])) as unknown as AnswerRecord;
+}
+
+// One record under either accepted id: nen 1.0 reads a saved /v0.1 answer and returns it as /v1, so an
+// identity or re-export comparison folds the contract id before it compares (Urahara, HA-PR-#651 review 1).
+const CANONICAL = 'nen.stop.answer/v1';
+function canonical(r: AnswerRecord): AnswerRecord {
+  return { ...project(r), contract: CANONICAL };
 }
 
 // Table-cell text: `<` `>` become entities and `[` `]` are escaped (a record's text never renders as
@@ -263,7 +273,7 @@ function renderClaim(repo: string, record: AnswerRecord, hr: number): string | u
       const copy = holder.revision === '' ? readIndexBlob(repo, path) ?? readLocal(repo, path)
         : holder.revision !== undefined ? readBlob(repo, holder.revision, path)
         : readLocal(repo, path);
-      return isDeepStrictEqual(project(validate(JSON.parse(copy))), project(record)) ? 'same' : 'different';
+      return isDeepStrictEqual(canonical(validate(JSON.parse(copy))), canonical(record)) ? 'same' : 'different';
     } catch { return 'unread'; }
   };
   let unread: (typeof holders)[number] | undefined;
@@ -417,7 +427,7 @@ function exportRecord(argv: string[]): number {
   const found = records.find((r) => (r as { id?: unknown })?.id === id);
   if (!found) { console.log(`ruling-record: ${id} is not in effort ${effort}'s ledger`); return 1; }
   let record: AnswerRecord;
-  try { record = project(validate(found)); } catch (e) { throw new Wiring(`record ${id} from nen is not ${CONTRACT}: ${(e as Error).message}`); }
+  try { record = project(validate(found)); } catch (e) { throw new Wiring(`record ${id} from nen is not ${[...CONTRACTS].join(' or ')}: ${(e as Error).message}`); }
   if (!STEM.test(stemOf(record))) throw new Wiring(`record ${id}'s effort makes no file stem`);
   const body = `${JSON.stringify(record, null, 2)}\n`;
   // The record goes public: its text, decoded, passes the private-name guard and the secret-shape pass.
@@ -431,7 +441,16 @@ function exportRecord(argv: string[]): number {
   if (guard.status !== 0) { console.log(`ruling-record: record ${id} names a private repository; placehold it in a re-recorded answer, nothing is written`); return 1; }
   const target = join(out, `${stemOf(record)}.json`);
   if (existsSync(target)) {
-    if (readFileSync(target, 'utf8') === body) { console.log(`ruling-record: ${target} already holds ${id}`); return 0; }
+    const held = readFileSync(target, 'utf8');
+    if (held === body) { console.log(`ruling-record: ${target} already holds ${id}`); return 0; }
+    // The same record under the other accepted contract id is kept as it is, never rewritten. The WHOLE held
+    // document is compared, the id alone folded: a key the export would not write is other content.
+    let same = false;
+    try {
+      const copy = validate(JSON.parse(held)) as unknown as Record<string, unknown>;
+      same = isDeepStrictEqual({ ...copy, contract: CANONICAL }, canonical(record));
+    } catch { same = false; }
+    if (same) { console.log(`ruling-record: ${target} already holds ${id} (as ${(JSON.parse(held) as { contract: string }).contract}; kept)`); return 0; }
     console.log(`ruling-record: ${target} exists with other content; a record id is never reused, and a copy is never replaced`);
     return 1;
   }

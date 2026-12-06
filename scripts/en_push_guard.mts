@@ -71,7 +71,7 @@ export interface CarryFallbackPlan {
 }
 
 export interface EnPushCheckResult {
-  readonly contract: 'hatsu.en-push-guard/v0.1';
+  readonly contract: 'hatsu.en-push-guard/v1';
   readonly command: 'check';
   readonly status:
     | 'allow-push'
@@ -100,7 +100,7 @@ export interface EnPushCheckResult {
 }
 
 export interface LedgerTargetResult {
-  readonly contract: 'hatsu.en-push-guard/v0.1';
+  readonly contract: 'hatsu.en-push-guard/v1';
   readonly command: 'ledger-target';
   readonly status: 'carrying-pr-ledger' | 'predecessor-pr-refused';
   readonly carryingPr: number;
@@ -353,7 +353,7 @@ export function evaluateEnPushGuard(
   ): { exitCode: number; result: EnPushCheckResult } => ({
     exitCode,
     result: {
-      contract: 'hatsu.en-push-guard/v0.1',
+      contract: 'hatsu.en-push-guard/v1',
       command: 'check',
       pushAllowed: false,
       repo,
@@ -500,7 +500,7 @@ export function resolveCarryingLedgerTarget(opts: LedgerTargetOptions): {
     return {
       exitCode: 1,
       result: {
-        contract: 'hatsu.en-push-guard/v0.1',
+        contract: 'hatsu.en-push-guard/v1',
         command: 'ledger-target',
         status: 'predecessor-pr-refused',
         carryingPr: opts.carryingPr,
@@ -518,7 +518,7 @@ export function resolveCarryingLedgerTarget(opts: LedgerTargetOptions): {
   return {
     exitCode: 0,
     result: {
-      contract: 'hatsu.en-push-guard/v0.1',
+      contract: 'hatsu.en-push-guard/v1',
       command: 'ledger-target',
       status: 'carrying-pr-ledger',
       carryingPr: opts.carryingPr,
