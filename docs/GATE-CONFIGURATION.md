@@ -427,7 +427,7 @@ the exact event head, and ordinary CI stays under the consumer's policy.
 
 Both `pull_request` and `pull_request_review` can run a changed workflow definition.
 Review workflow edits separately. A digest check can detect drift only if the job runs it.
-Load executable guards from `github.event.pull_request.base.sha` and treat the head as data.
+Portable readiness takes its guard from the declared base and treats the head as data.
 [GitHub Actions event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_review)
 
 Fresh apply renders all four files. Where a review can run before the declared base carries the

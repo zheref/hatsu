@@ -7,7 +7,8 @@ and reviewer settings in the consumer configuration.
 The [readiness workflow](pr-readiness.yml) listens for pull requests and reviews.
 The [trailer workflow](forbidden-commit-trailers.yml) listens for pull requests.
 Both skip fork heads. Keep actions pinned to complete commit IDs with release
-comments. Load executable policy from `github.event.pull_request.base.sha`.
+comments. The trailer job uses `github.event.pull_request.base.sha`. Portable
+readiness uses the repository's declared base even for a stacked PR.
 The event merge commit can include PR changes, including the workflow itself.
 An in-job guard cannot enforce its own presence. Review changes under
 `.github/workflows/` separately.

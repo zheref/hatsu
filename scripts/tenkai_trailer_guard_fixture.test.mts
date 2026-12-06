@@ -106,6 +106,15 @@ test('adoption renders, detects drift, repairs and stays idempotent; preserves f
     expect(run(repo, 'apply').state).toBe('repaired');
     expect(readFileSync(join(repo, relative), 'utf8')).toBe(template);
     expect(run(repo, 'apply').state).toBe('satisfied');
+    for (const changed of [
+      template.replace('  pull_request:', '  pull_request_target:'),
+      template.replace(/actions\/checkout@[a-f0-9]{40}/, 'actions/checkout@v7'),
+      template.replace(/actions\/setup-node@[a-f0-9]{40}/, 'actions/setup-node@v7'),
+    ]) {
+      expect(changed).not.toBe(template);
+      writeFileSync(join(repo, relative), changed);
+      expect(run(repo).state).toBe('drift');
+    }
     writeFileSync(join(repo, relative), template + '# stale\n');
     expect(run(repo).state).toBe('drift');
     expect(run(repo, 'apply').state).toBe('repaired');

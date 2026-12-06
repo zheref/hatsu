@@ -333,6 +333,8 @@ exit 1
   for (const [from, to] of [
     ["\n  checks: write\n", "\n  contents: write\n"],
     ["runs-on: ubuntu-latest", "runs-on: self-hosted"],
+    ["  pull_request:", "  pull_request_target:"],
+    ["actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7"],
     ["          ref: refs/heads/" + base, "          ref: " + headExpression],
     ["          persist-credentials: false", "          persist-credentials: true"],
   ]) {

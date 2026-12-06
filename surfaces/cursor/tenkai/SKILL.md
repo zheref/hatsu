@@ -432,7 +432,7 @@ remain under their repository's own policy.
 
 Review workflow edits separately. Both events can run a changed workflow definition.
 The digest detects drift only when the job reaches the guard. Load guard code from
-`github.event.pull_request.base.sha` and treat the head as data.
+the declared base and treat the head as data.
 [GitHub Actions event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_review)
 
 Fresh apply renders the reader, guard, manifest and workflow together. Where a review event can run
