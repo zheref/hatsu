@@ -20,7 +20,7 @@
 # creates, `prose-size-check`; adding it to main's required-checks ruleset is the maintainer's act,
 # not something this file can do (docs/GATE-CONFIGURATION.md). Renaming the job or the check
 # silently un-requires it.
-name: prose-size-check
+name: zz-probe-name
 
 on:
   pull_request:
