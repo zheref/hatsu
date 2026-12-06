@@ -36,7 +36,7 @@
 #
 # THE GUARD PREDICATE IS UNCHANGED IN SHAPE. It is still the two-limb
 # same-repository test: this repository AND a head that is not a fork. The fork
-# limb is what keeps a `pull_request_target` credential away from code the PR
+# limb is what keeps a `pull_request` credential away from code the PR
 # controls, and substituting the slug does not weaken it — a rendered slug that
 # is wrong fails CLOSED (the job is skipped), and the diagnosis is what turns
 # that closed failure into a visible one. ONE expression has to remain valid for
@@ -46,7 +46,7 @@
 # THE TRIGGER SET IS TWO EVENTS, AND IT IS CLOSED. The admitted set lives in one
 # place — `scripts/workflow_runner_policy_check.rb`'s ALLOWED_TRIGGERS — and
 # widening it is a maintainer ruling, not a template variation. Do not reduce
-# this to `pull_request_target` alone: the verdict would then be computed at push
+# this to `pull_request` alone: the verdict would then be computed at push
 # time while the checks are still pending and never recomputed, so the `ready`
 # transition would essentially never be published. And do not add a third:
 # `pull_request_review_thread` in particular WAS TRIED AND REMOVED, because it is
@@ -59,7 +59,7 @@
 #
 # `actions/checkout` IS PINNED BY COMMIT SHA, its EXACT tag as a trailing
 # comment (`# v7.0.1`, never the moving `v7` alias). This is a privileged
-# `pull_request_target` job holding a base-repository credential, and a
+# `pull_request` job holding a base-repository credential, and a
 # consumer that requires actions pinned to a full-length commit SHA (a
 # consumer repository's PR #98) would otherwise see its readiness check
 # refused on the next event. A hand pin in a rendering is drift by this
@@ -87,7 +87,7 @@
 # WHY A CHECK RUN AND NOT A LABEL OR A TITLE.
 #   * A LABEL needs `pull-requests: write`. `scripts/workflow_runner_policy_check.rb`
 #     refuses any workflow permission other than `checks: write` — deliberately,
-#     because a `pull_request_target` job holds a credential the PR's own head
+#     because a `pull_request` job holds a credential the PR's own head
 #     must never reach. Relaxing that to hang a label is a real widening of this
 #     repository's CI trust boundary, and that is the maintainer's call (G4), not
 #     a side effect of wanting a nicer signal.
@@ -138,12 +138,9 @@
 # last changing input is a check -- a re-run with no review after it -- stays
 # stale until something else happens.
 #
-# Hardening is inherited from `plugin-bump-check.yml` unchanged. On
-# `pull_request_target`, the event that runs the base branch's copy of this
-# file: the guard code and the nen pin come from the trusted workflow revision,
-# never from the PR (on `pull_request_review` GitHub runs the file from the PR's
-# merge ref, so these guarantees hold there once the change is merged);
-# both checkouts set `persist-credentials: false`; the job is same-repository
+# Both events can load a PR-controlled workflow definition. Review changes to
+# this file separately. Guard code and the Nen pin come from the event base.
+# Both checkouts set `persist-credentials: false`; the job is same-repository
 # only; and the pinned ref reaches the shell through `env`, never through a
 # `${{ }}` expansion inside a `run:` block.
 #
@@ -158,7 +155,7 @@ on:
   # cannot register. GitHub's own event reference lists `pull_request_review` and
   # `pull_request_review_comment` and not that one. Caught by the automated
   # reviewer on #78 and confirmed against the documentation.
-  pull_request_target:
+  pull_request:
     # `review_requested` / `review_request_removed` are inputs to CON-32(b) in
     # their own right: `nen pr ready` distinguishes a round that is IN FLIGHT
     # from one that is OWED, so adding or removing a reviewer changes the answer.
@@ -196,8 +193,7 @@ jobs:
           persist-credentials: false
 
       - name: Checkout guard code from the trusted workflow revision
-        # `github.event.pull_request.base.sha`, NOT `github.sha`. On
-        # `pull_request_target` those agree, but on `pull_request_review`
+        # `github.event.pull_request.base.sha`, NOT `github.sha`. On both events
         # `github.sha` is the LAST MERGE COMMIT ON THE PR BRANCH -- PR-controlled
         # content. Checking that out here would load the policy guard, the
         # dependency pin and the gates file from the pull request and then run

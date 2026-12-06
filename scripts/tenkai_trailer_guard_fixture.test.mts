@@ -49,10 +49,12 @@ test('offline reader bytes match the immutable published artifact', () => {
 });
 
 test('workflow has one read-only job, exact base/head data, immutable verified reader and no PR code execution', () => {
-  expect(Object.keys(document.on ?? document.true)).toEqual(['pull_request_target']);
-  expect((document.on ?? document.true).pull_request_target.types).toEqual(['opened', 'synchronize', 'reopened', 'ready_for_review', 'edited']);
+  expect(Object.keys(document.on ?? document.true)).toEqual(['pull_request']);
+  expect((document.on ?? document.true).pull_request.types).toEqual(['opened', 'synchronize', 'reopened', 'ready_for_review', 'edited']);
   expect(document.permissions).toEqual({ contents: 'read', checks: 'write' });
   expect(Object.keys(document.jobs)).toEqual(['forbidden-commit-trailers']);
+  expect(job.if).toBe('${{ github.event.pull_request.head.repo.full_name == github.repository }}');
+  for (const step of job.steps) if (step.uses) expect(step.uses).toMatch(/@[0-9a-f]{40}$/);
   expect(job['runs-on']).toBe('ubuntu-latest');
   expect(job.steps[0].with).toMatchObject({ ref: '${{ github.event.pull_request.base.sha }}', path: '.base', 'persist-credentials': false, 'fetch-depth': 0 });
   expect(job.steps).toHaveLength(3);

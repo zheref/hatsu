@@ -35,7 +35,7 @@ function withCheckout(extraGuards: Record<string, string>, run: (root: string) =
     // Duplicate workflow references still represent one derived guard.
     commands.push('          bash .trusted/scripts/prose_size_check.sh');
     writeFileSync(join(root, '.github', 'workflows', 'guards.yml'),
-      `on:\n  pull_request_target: {}\njobs:\n  guards:\n    steps:\n      - run: |\n${commands.join('\n')}\n`);
+      `on:\n  pull_request: {}\njobs:\n  guards:\n    steps:\n      - run: |\n${commands.join('\n')}\n`);
     git('init', '-q');
     git('config', 'user.name', 'Hatsu fixture');
     git('config', 'user.email', 'fixture@example.invalid');

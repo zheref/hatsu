@@ -19,7 +19,7 @@
 # runs against a checkout of the commit that just landed.
 #
 # THIS NEVER PUSHES TO MAIN, AND THE DRIFT CHECK RUNS IN THIS JOB, NOT ON THE
-# PR IT OPENS. `surface-mirror-check` is a `pull_request_target` job gated to
+# PR IT OPENS. `surface-mirror-check` is a `pull_request` job gated to
 # `github.event.pull_request.head.repo.full_name == github.repository`; a PR
 # opened by `GITHUB_TOKEN` (this workflow's own `peter-evans/create-pull-
 # request` step) never satisfies that gate for a *required* check the same
@@ -115,7 +115,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout main
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
@@ -245,7 +245,7 @@ jobs:
             This job already verified the regenerated tree against
             `scripts/surface_mirror_check.sh` before opening this PR (see the
             workflow's own header): `surface-mirror-check` itself will NOT
-            report on this PR (a `pull_request_target` job gated to the head
+            report on this PR (a `pull_request` job gated to the head
             repo matching `github.repository`, which a `GITHUB_TOKEN`-opened
             PR does not satisfy). If that check is a required context on
             `main`, merge on the strength of the in-job verification above,

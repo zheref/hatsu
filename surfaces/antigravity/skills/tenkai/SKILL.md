@@ -326,7 +326,7 @@ copied.
 
 **The gate predicate keeps its shape.** It is still the two-limb same-repository test — this
 repository **and** a head that is not a fork — and the fork limb is what keeps a
-`pull_request_target` credential away from code the pull request controls. Substituting the slug does
+`pull_request` credential away from code the pull request controls. Substituting the slug does
 not weaken it: a wrong slug fails **closed** (the job is skipped).
 
 **What turns that closed failure into a visible one is the diagnosis.** Every later run re-reads the
@@ -365,10 +365,10 @@ directions**.
 
 | Event | Types | The conjunct it exists for |
 |---|---|---|
-| `pull_request_target` | `opened, synchronize, reopened, review_requested, review_request_removed` | the head moving, **and** `CON-32(b)` in its own right — `nen pr ready` distinguishes a round *in flight* from one that is *owed*, so adding or removing a reviewer changes the answer. **No `edited`**: the verdict never reads the body or the title |
+| `pull_request` | `opened, synchronize, reopened, review_requested, review_request_removed` | the head moving, **and** `CON-32(b)` in its own right — `nen pr ready` distinguishes a round *in flight* from one that is *owed*, so adding or removing a reviewer changes the answer. **No `edited`**: the verdict never reads the body or the title |
 | `pull_request_review` | `submitted, edited, dismissed` | `CON-32(b)` / `CON-16` — a reviewer round landing, changing or being dismissed |
 
-**A missing trigger is a bug, not a simplification.** With `pull_request_target` alone the verdict is
+**A missing trigger is a bug, not a simplification.** With `pull_request` alone the verdict is
 computed at **push time — while the checks are still pending — and is never recomputed.** The
 `ready` transition, which is exactly the moment worth publishing, would essentially never be
 published and the check would read not-ready almost always. **A consumer provisioned with the
@@ -429,9 +429,9 @@ that declared base for policy even when the event targets a topic branch. The ma
 managed workflow's repository, runner, permissions and steps to the rendering. Other workflows
 remain under their repository's own policy.
 
-GitHub loads the `pull_request_review` workflow definition from the PR merge ref. The digest detects
-candidate drift when the base-defined `pull_request_target` job reaches the guard. Execution of the
-review workflow definition itself is outside the in-job digest check.
+Review workflow edits separately. Both events can run a changed workflow definition.
+The digest detects drift only when the job reaches the guard. Load guard code from
+`github.event.pull_request.base.sha` and treat the head as data.
 [GitHub Actions event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_review)
 
 Fresh apply renders the reader, guard, manifest and workflow together. Where a review event can run

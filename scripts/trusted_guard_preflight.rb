@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Run the base revision's pull_request_target guards before opening a PR.
+# Run the base revision's pull_request guards before opening a PR.
 require 'psych'
 require 'open3'
 require 'tmpdir'
@@ -40,7 +40,7 @@ def derive_guards(root)
   workflows.each do |workflow|
     data = Psych.safe_load(File.read(workflow, encoding: 'UTF-8'), aliases: false)
     next unless data.is_a?(Hash) && (data['on'] || data[true]).is_a?(Hash)
-    next unless (data['on'] || data[true]).key?('pull_request_target')
+    next unless (data['on'] || data[true]).key?('pull_request')
     (data['jobs'] || {}).each_value do |job|
       next unless job.is_a?(Hash)
       (job['steps'] || []).each do |step|
@@ -52,7 +52,7 @@ def derive_guards(root)
       end
     end
   end
-  fail_preflight('no trusted scripts derived from pull_request_target workflows') if guards.empty?
+  fail_preflight('no trusted scripts derived from pull_request workflows') if guards.empty?
   guards
 end
 
@@ -168,7 +168,7 @@ Dir.mktmpdir('hatsu-trusted-guards-') do |temporary|
   Dir.mkdir(trusted)
   command!('tar', '-xf', archive, '-C', trusted)
   guards = derive_guards(trusted)
-  puts "trusted-guard-preflight: base #{base_sha}; guards derived from pull_request_target workflows"
+  puts "trusted-guard-preflight: base #{base_sha}; guards derived from pull_request workflows"
   if list_only
     guards.sort.each { |name, sources| puts "  #{name} (#{sources.uniq.sort.join(', ')})" }
     exit 0

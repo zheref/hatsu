@@ -45,8 +45,8 @@ repository's *product is the process*. See [`ROSTER.md`](ROSTER.md) HR-76, HR-77
 
 A reported check name does not establish which workflow or App produced it. Until Nen's
 producer binding lands ([zheref/nen#546](https://github.com/zheref/nen/issues/546)), the Hatsu
-consumer workaround is a `pull_request_target` workflow that executes its guard from the trusted
-base/workflow revision and reads the event-selected PR head as data only. Preserve the trusted-base
+consumer workaround is a `pull_request` workflow that executes its guard from the trusted
+base commit and reads the event-selected PR head as data only. Preserve the trusted-base
 preflight and exact event-head checks when adopting it. The prepared readiness integrity form verifies its script
 against a reviewed trusted digest before Bash, then verifies the binary against the contract platform
 digest before execution. Under § 6, the preparer (`workflow_runner_policy_check.rb`'s
@@ -362,7 +362,7 @@ agree with each other. Land the validator first, accepting the old shape and the
 
 **Step two landed (zheref/hatsu#93 follow-up, Hatsu 0.44.0).** `plugin-bump-check.yml`,
 `surface-mirror-check.yml` and `pr-readiness.yml` now carry the hardened shape: `ready_for_review`
-in their `pull_request_target` `types:`, and the job `if:` guard carrying the draft-skip conjunct as
+in their `pull_request` `types:`, and the job `if:` guard carrying the draft-skip conjunct as
 one `${{ }}` expression. `surface-mirror-regenerate.yml` is installed live at
 `.github/workflows/surface-mirror-regenerate.yml`. This is no longer a follow-up to schedule; it is
 done.
@@ -425,9 +425,9 @@ pin from the declared base branch. During apply, Tenkai reads the corresponding 
 ref. A stacked PR's target branch does not supply those files. The candidate checkout still uses
 the exact event head, and ordinary CI stays under the consumer's policy.
 
-GitHub loads the `pull_request_review` workflow definition from the PR merge ref. The in-job digest
-check detects workflow drift when the base-defined `pull_request_target` run reaches it. Execution of
-the PR-merge-ref workflow definition is outside that check's enforcement boundary.
+Both `pull_request` and `pull_request_review` can run a changed workflow definition.
+Review workflow edits separately. A digest check can detect drift only if the job runs it.
+Load executable guards from `github.event.pull_request.base.sha` and treat the head as data.
 [GitHub Actions event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_review)
 
 Fresh apply renders all four files. Where a review can run before the declared base carries the
@@ -612,9 +612,7 @@ installed at `.github/workflows/prose-ambiguity-check.yml`, the staged file move
 rewritten (the frozen steps are byte for byte the ones step one froze), and its name moved to
 `PORTABLE_HOSTED_WORKFLOWS`; `PENDING_HOSTED_WORKFLOWS` is empty again. The self-test judges the
 installed copy, refuses its absence and refuses the nine hostile edits against it (step one's eight and
-the floating `setup-node` tag its record did not count). A
-`pull_request_target` workflow runs from the base branch's copy, so the pull request that installed it
-could not run it: its first live run is the first pull request opened after that merge. The check stays
+the floating `setup-node` tag its record did not count). The original rollout used a base-defined workflow. Today the job reads its guard from the event base. The check stays
 ADVISORY for the merge, in no ruleset, until the maintainer's own edit after one tagged release of green
 runs (HR-13); a red run still reads the pull request not-ready, because `nen pr ready`'s `CON-32(a)` row
 counts every reported check (§ 2; the clause text at the handbook pin says required checks, a gap for a

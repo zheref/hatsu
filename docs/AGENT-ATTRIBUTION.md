@@ -19,7 +19,7 @@ Consumers that merge a Tenkai adoption rendering `.github/workflows/forbidden-co
 carry the separate `forbidden-commit-trailers` check. Existing consumers do not receive it until their
 own adoption PR lands. The job scans every commit in `base.sha..head.sha`, including merge side
 history, using `commits.forbiddenTrailers` from the exact base commit. It runs on hosted Ubuntu
-under `pull_request_target` with `contents: read` and `checks: write`, no persisted checkout credentials,
+under `pull_request` with `contents: read` and `checks: write`, no persisted checkout credentials,
 and no execution of PR-controlled code. Tenkai copies `scripts/consumer_trailer_ci.mts` into the
 consumer alongside the workflow; only that publisher from the exact base checkout runs with the
 check-writing token. It fetches the numeric `refs/pull/<number>/head` from the base repository's fixed HTTPS URL into a
@@ -47,7 +47,7 @@ re-run supersedes it, because the publisher never looks a check up.
 
 Explicit publication follows GitHub's [check-run API](https://docs.github.com/en/rest/checks/runs#create-a-check-run),
 which identifies the target commit through `head_sha`. GitHub's [required-check troubleshooting](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
-lists `pull_request_target` as an eligible event for native job checks, requires the current
+requires the current
 commit and supports selecting an expected App. The native job reports the required context
 `forbidden-commit-trailers`. Its separate Checks API run, `forbidden-commit-trailers verdict`, supplies
 exact-head details. GitHub also supports checks from external Apps. Tenkai validates its own

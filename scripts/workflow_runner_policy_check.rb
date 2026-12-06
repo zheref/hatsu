@@ -75,7 +75,7 @@ PENDING_HOSTED_WORKFLOWS = %w[].freeze
 
 # The one non-PR-targeting workflow this policy admits: a push-to-main /
 # workflow_dispatch BUILDER that regenerates surfaces/ and opens a PR, never a
-# `pull_request_target`/`pull_request_review` job holding a credential over
+# `pull_request`/`pull_request_review` job holding a credential over
 # PR-controlled content. It is validated by `validate_builder_workflow`, a
 # separate and lighter pipeline, because the `.trusted/` split that the three
 # PR-targeting workflows below are held to has no PR checkout to defend
@@ -96,8 +96,8 @@ UNIT_TESTS_WORKFLOW_SHA256_BY_TRIGGERS = {
     01af13953a2715c3822c741927faf969c6a0ebd27c3e8e2974af363229560f3f
   ].freeze,
   %w[pull_request push] => %w[
-    66245a56a3752362b63595c08d465a2496aa40f0a011a25d932c5ac1542375ec
-    593839dfd54a953ec2a6fbc13fb1b35ad984a9dd02d7f90529aaa0a7f95c8c98
+    180abcb2d5257424df916411961f926c4b3df5864f7a613ec86f5c875e3b3f60
+    94127e4e27b53d2e30decde48991e447d218206939a063370f7a7c7089fd511d
   ].freeze
 }.freeze
 
@@ -271,15 +271,15 @@ REGENERATE_PATHS = %w[
 # (surface-mirror-regenerate.yml) may carry one, validated separately below.
 EXPECTED_PATHS = {}.freeze
 # Each workflow declares its EXACT trigger set as a map of event => types. This
-# replaced a single hardcoded `pull_request_target` key on the maintainer's
+# replaced a single hardcoded `pull_request` key on the maintainer's
 # ruling of 2026-09-19. The shape is still exactly enumerated and still frozen --
 # what changed is that a workflow may now name MORE THAN ONE event, not that any
 # event is accepted.
 #
 # WHY THE READINESS WORKFLOW NEEDS MORE THAN ONE. Three of the five conjuncts
-# `nen pr ready` evaluates change on events `pull_request_target` cannot see:
+# `nen pr ready` evaluates change on events `pull_request` cannot see:
 # CON-32(a) when a check completes, CON-32(b)/CON-16 when a review lands, and
-# CON-32(d) when a thread resolves. With only `pull_request_target`, the verdict
+# CON-32(d) when a thread resolves. With only `pull_request`, the verdict
 # is computed at push time -- while checks are still pending -- and never
 # recomputed, so the `ready` transition is essentially never published and the
 # signal reads not-ready almost always. Found by the automated reviewer on #80.
@@ -299,45 +299,45 @@ EXPECTED_PATHS = {}.freeze
 # move either one first).
 BASE_TYPES = {
   "plugin-bump-check.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened edited]
+    "pull_request" => %w[opened synchronize reopened edited]
   },
   "surface-mirror-check.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened]
+    "pull_request" => %w[opened synchronize reopened]
   },
   "pr-readiness.yml" => {
     # No `edited`: the verdict reads checks, rounds and threads, and none of
     # those changes when the body or title is edited.
     # `review_requested` / `review_request_removed` are CON-32(b) inputs in their
     # own right: the gate distinguishes a round in flight from one that is owed.
-    "pull_request_target" => %w[opened synchronize reopened review_requested review_request_removed],
+    "pull_request" => %w[opened synchronize reopened review_requested review_request_removed],
     # CON-32(b) / CON-16 -- a reviewer round landing, changing or being dismissed.
     "pull_request_review" => %w[submitted edited dismissed]
   },
   # Hardened from the start, so both maps carry the one shape. No `edited`:
   # the guard reads files, never the body or the title.
   "prose-size-check.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened ready_for_review]
+    "pull_request" => %w[opened synchronize reopened ready_for_review]
   },
   "prose-ambiguity-check.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened ready_for_review]
+    "pull_request" => %w[opened synchronize reopened ready_for_review]
   }
 }.freeze
 HARDENED_TYPES = {
   "plugin-bump-check.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened edited ready_for_review]
+    "pull_request" => %w[opened synchronize reopened edited ready_for_review]
   },
   "surface-mirror-check.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened ready_for_review]
+    "pull_request" => %w[opened synchronize reopened ready_for_review]
   },
   "pr-readiness.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened review_requested review_request_removed ready_for_review],
+    "pull_request" => %w[opened synchronize reopened review_requested review_request_removed ready_for_review],
     "pull_request_review" => %w[submitted edited dismissed]
   },
   "prose-size-check.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened ready_for_review]
+    "pull_request" => %w[opened synchronize reopened ready_for_review]
   },
   "prose-ambiguity-check.yml" => {
-    "pull_request_target" => %w[opened synchronize reopened ready_for_review]
+    "pull_request" => %w[opened synchronize reopened ready_for_review]
   }
 }.freeze
 # The event SET (the keys of either shape's map) is identical between
@@ -357,7 +357,7 @@ end.freeze
 # Confirmed against GitHub's event reference after the automated reviewer flagged
 # it on #78. CON-32(d) -- thread resolution -- therefore has NO trigger available
 # and its staleness is a named limitation rather than an oversight.
-ALLOWED_TRIGGERS = %w[pull_request_target pull_request_review].freeze
+ALLOWED_TRIGGERS = %w[pull_request pull_request_review].freeze
 # WHEN the exact-head check run is created. `:start` opens it `in_progress` and
 # PATCHes a conclusion at the end -- right for a guard whose job IS the verdict.
 # `:end` creates it once, already completed, AFTER the work.
@@ -520,12 +520,7 @@ PROSE_FROZEN_GUARD = {
 CANON_LINT_WORKFLOW = "prose-ambiguity-check.yml"
 CANON_LINT_STEP = "Canon prose lint"
 CANON_LINT_NODE_STEP = "Set up Node for the canon prose lint"
-# Pinned by full commit SHA (SEC-14), as READINESS_RENDERED_CHECKOUT is: the job holds a
-# checks: write token, so this setup action is admitted at this SHA only. The job's two
-# first-party actions/checkout@v7 steps stay on ADMITTED_USES' vetted tag, as every PR
-# workflow's do; pinning those by SHA is a landing of its own across the five
-# pull_request_target workflows (seven files carry actions/checkout@v7: unit-tests.yml
-# and surface-mirror-regenerate.yml too). v7.1.0.
+# setup-node v7.1.0 is admitted by exact commit, as is checkout v7.0.1.
 CANON_LINT_NODE_USES = "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
 CANON_LINT_FROZEN_NODE = {
   "uses" => CANON_LINT_NODE_USES,
@@ -636,14 +631,14 @@ CANON_LINT_NEN_GUARD = {
 # and the run byte for byte, exactly as require_frozen_step compares the verdict.
 # Only `name` and the YAML comments above each step are free.
 READINESS_FROZEN_HEAD_CHECKOUT = {
-  "uses" => "actions/checkout@v7",
+  "uses" => "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
   "with" => {
     "ref" => "${{ github.event.pull_request.head.sha }}",
     "persist-credentials" => "false"
   }
 }.freeze
 READINESS_FROZEN_TRUSTED_CHECKOUT = {
-  "uses" => "actions/checkout@v7",
+  "uses" => "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
   "with" => {
     "ref" => "${{ github.event.pull_request.base.sha }}",
     "path" => ".trusted",
@@ -871,10 +866,8 @@ READINESS_FROZEN_STEPS = {
 # ONLY free values are tenkai's three render-time placeholders, each held to
 # the values tenkai writes (RENDERED_ENV_VALUES) and, together, to the two
 # role pairs it renders (TENKAI_RENDERED_PAIRS). The job is ONE form or the
-# other, never a mix: the head checkout's `uses:` selects the form and every
-# step is then compared against that form alone. The SHA-pinned checkout and
-# the TENKAI_* env keys are admitted in pr-readiness.yml only -- no other
-# workflow's allowlist grows. The bootstrap, verdict and Publish steps are
+# other. Both use the same checkout commit. The guard environment selects
+# the form and every step must match it. Bootstrap, verdict and Publish are
 # identical in both forms. Where the root carries templates/pr-readiness.yml
 # (Hatsu itself), the self-test renders it for both roles and validates the
 # result, so the template and these constants cannot drift apart unseen.
@@ -1087,7 +1080,7 @@ REGENERATE_CLEANUP = {
 # its pin, condition, id and branch are held in validate_builder_workflow.
 REGENERATE_FROZEN_STEPS = {
   "Checkout main" => {
-    "uses" => "actions/checkout@v7",
+    "uses" => "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "with" => {
       "ref" => "main"
     }
@@ -1196,7 +1189,7 @@ REGENERATE_SCRIPT_STEP = {
 }.freeze
 REGENERATE_SCRIPT_FROZEN_STEPS = REGENERATE_FROZEN_STEPS.reject { |name, _| name == "Read the plugin stamp" }
   .merge("Checkout main" => {
-    "uses" => "actions/checkout@v7",
+    "uses" => "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "with" => { "ref" => "main", "persist-credentials" => "false" }
   }, "Regenerate every surface" => REGENERATE_SCRIPT_STEP).freeze
 
@@ -1610,26 +1603,14 @@ PR_ROOT_SCRIPT_AT_COMMAND = /(?:^|[;&|({]\s*|\b(?:then|do|else)\s+)(?:(?:sh|bash
 # Taxonomy files that decide how a privileged job behaves: the dependency pin
 # selects the BINARY, the gates file selects REVIEWER IDENTITIES, and workflow
 # configuration supplies FORBIDDEN TRAILER KEYS. In a
-# pull_request_target job the cwd is the PR HEAD checkout, so an unprefixed read
+# pull_request job the cwd is the PR HEAD checkout, so an unprefixed read
 # is the PR's own copy -- a PR choosing the binary, or the gate, that judges it.
 TRUSTED_ONLY_DATA = %w[nen/contract.json nen/gates.json nen/workflow.json].freeze
 
-# Refs that denote a revision the pull request cannot control. `github.sha` is
-# trusted on `pull_request_target` (last commit on the default branch) but NOT on
-# `pull_request_review`, where it is the last MERGE COMMIT ON THE PR BRANCH -- so
-# a workflow subscribing to review events must use the base SHA, which is trusted
-# on every admitted event. Found by the automated reviewer on #78.
+# Both PR events may expose a merge SHA. Execute only guards from the base.
 BASE_SHA_REF = "${{ github.event.pull_request.base.sha }}".freeze
-GITHUB_SHA_REF = "${{ github.sha }}".freeze
-
-# `github.sha` is trusted ONLY when the workflow subscribes to nothing but
-# `pull_request_target`, where it is the last commit on the default branch. The
-# moment a review event is added it becomes the last MERGE COMMIT ON THE PR
-# BRANCH, and checking that out loads PR-controlled content into a job holding a
-# credential. So the admissible trusted refs depend on the trigger set, and this
-# is conditional rather than a list.
-def trusted_refs_for(events)
-  events == ["pull_request_target"] ? [BASE_SHA_REF, GITHUB_SHA_REF] : [BASE_SHA_REF]
+def trusted_refs_for(_events)
+  [BASE_SHA_REF]
 end
 
 # The ONLY spellings that denote the trusted checkout: `.trusted/` at the start of
@@ -1854,7 +1835,7 @@ PR_JOB_KEYS = %w[if runs-on timeout-minutes steps].freeze
 BUILDER_JOB_KEYS = %w[runs-on timeout-minutes steps].freeze
 STEP_KEYS = %w[name id if env shell run uses with].freeze
 ADMITTED_USES = [
-  "actions/checkout@v7",
+  "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
   "peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676"
 ].freeze
 ADMITTED_STEP_ENV = %w[
@@ -2280,11 +2261,12 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
     carries_digest = digest_name && step_names.include?(digest_name)
     bootstrap_step = step_maps.find { |step| scalar(step["name"]).to_s.start_with?("Bootstrap nen at ") }
     if File.basename(path) == "pr-readiness.yml"
-      # ONE form for the whole job, selected by the head checkout's `uses:`:
+      # The checkout pin is shared. Select the complete form by its guard environment:
       # Hatsu's own, or tenkai's rendering (READINESS_RENDERED_STEPS). Every
       # step is then compared against that form alone, so the two never mix.
-      head_step = step_maps.find { |step| scalar(step["name"]) == READINESS_FROZEN_STEPS.keys.first }
-      rendered = head_step && head_step.key?("uses") && scalar(head_step["uses"]) == READINESS_RENDERED_CHECKOUT
+      rendered = step_maps.any? do |step|
+        step.key?("env") && mapping(step["env"], "#{path} step env").key?("TENKAI_GUARD_REQUIRED")
+      end
       validate_readiness_concurrency(path, root, require_non_cancelling: require_non_cancelling_readiness)
       # Tenkai's rendering carries no digest step, and Hatsu's own repository
       # carries only its own form, so no pull request there can trade the
@@ -2483,7 +2465,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
             # and neither of which is the trusted checkout.
             next if token =~ TRUSTED_PREFIX
             fail_policy("#{path} step #{scalar(step["name"]).inspect} reads #{token}#{data} " \
-                        "outside the trusted checkout; a pull_request_target job's cwd is the PR head")
+                        "outside the trusted checkout; a pull_request job's cwd is the PR head")
           end
         end
       end
@@ -3276,7 +3258,7 @@ def self_test(root)
     expect_rejected("new workflow with an unexpected event") { validate_repo(tmp) }
 
     FileUtils.rm(extra)
-    hostile.call("changed pull_request_target types", plugin, original, /^    types: \[.*\]\n/, "    types: [closed]\n")
+    hostile.call("changed pull_request types", plugin, original, /^    types: \[.*\]\n/, "    types: [closed]\n")
     hostile.call("renamed required check job", plugin, original, "jobs:\n  check:", "jobs:\n  renamed:")
     hostile.call("job permission override", plugin, original, "  check:\n    if:", "  check:\n    permissions:\n      contents: read\n    if:")
     hostile.call("portable workflow on a self-hosted Mac runner", plugin, original, "runs-on: ubuntu-latest", "runs-on: [self-hosted, macOS, ARM64]")
@@ -3316,7 +3298,7 @@ def self_test(root)
     expect_rejected("missing required workflow") { validate_repo(tmp) }
 
     FileUtils.cp(File.join(root, ".github/workflows/surface-mirror-check.yml"), surface)
-    File.write(extra, "name: first\nname: second\non:\n  pull_request_target:\njobs: {}\n")
+    File.write(extra, "name: first\nname: second\non:\n  pull_request:\njobs: {}\n")
     expect_rejected("duplicate YAML key") { validate_repo(tmp) }
     # An empty or comment-only workflow file is a policy line, never a backtrace (zheref/hatsu#289 item 2);
     # judged with the undeclared extra out of the way, which is restored afterwards for the cases below.
@@ -3326,7 +3308,7 @@ def self_test(root)
     File.write(plugin, "# only a comment\n")
     expect_rejected("comment-only workflow file", /empty or carries no YAML document/) { validate_repo(tmp) }
     File.write(plugin, original)
-    File.write(extra, "name: first\nname: second\non:\n  pull_request_target:\njobs: {}\n")
+    File.write(extra, "name: first\nname: second\non:\n  pull_request:\njobs: {}\n")
     # The drift step's live form is one of the admitted forms (zheref/hatsu#289 item 2, #597 step 1) and a tampered body is refused.
     live_surface = Psych.parse_file(File.join(root, ".github/workflows/surface-mirror-check.yml"))
     live_steps = mapping(mapping(mapping(live_surface.root, "surface").fetch("jobs"), "jobs").fetch("surface-mirror-check"), "surface-mirror-check").fetch("steps")
@@ -3402,7 +3384,7 @@ def self_test(root)
       expect_rejected("digest step with the non-fatal --version echo (#{name})", /#{Regexp.escape(NEN_DIGEST_STEPS.fetch(name).first)}" run must be exactly the frozen form/) { validate_repo(tmp) }
       File.write(file, text)
     end
-    File.write(extra, "name: first\nname: second\non:\n  pull_request_target:\njobs: {}\n")
+    File.write(extra, "name: first\nname: second\non:\n  pull_request:\njobs: {}\n")
     # The list branch itself: a later form passes silently; two failing forms refuse with the last one named.
     passing = live_drift
     expect_rejected("an empty form list", /admits no form/) { require_frozen_step(passing, [], "self-test empty list") }
@@ -3446,12 +3428,12 @@ def self_test(root)
     # `github.event.pull_request`, so the byte-compared SAME_REPO_GUARD above
     # would evaluate to null and the job would not be guarded as intended.
     hostile.call("workflow triggered by a non-admitted privileged event", surface, surface_original,
-      "  pull_request_target:", "  check_suite:\n    types: [completed]\n  pull_request_target:")
+      "  pull_request:", "  check_suite:\n    types: [completed]\n  pull_request:")
 
     # A workflow may not quietly GAIN an admitted trigger either -- the set is
     # compared against its declared map, not merely against the allowlist.
     hostile.call("workflow gaining an undeclared admitted trigger", surface, surface_original,
-      "  pull_request_target:", "  pull_request_review:\n    types: [submitted]\n  pull_request_target:")
+      "  pull_request:", "  pull_request_review:\n    types: [submitted]\n  pull_request:")
 
     # THE DIAGNOSTIC EXEMPTION MUST BE SCOPED TO ITS OWN COMMAND. The reviewer's
     # own example: an earlier `echo` on the same shell line must not suppress
@@ -3529,7 +3511,7 @@ def self_test(root)
     # `pull_request_review_thread` is a WEBHOOK event, not an Actions trigger. A
     # workflow naming it cannot register, so the allowlist must refuse it.
     hostile.call("workflow naming the non-existent pull_request_review_thread trigger", surface, surface_original,
-      "  pull_request_target:", "  pull_request_review_thread:\n    types: [resolved, unresolved]\n  pull_request_target:")
+      "  pull_request:", "  pull_request_review_thread:\n    types: [resolved, unresolved]\n  pull_request:")
 
     # THE EXACT-HEAD CHECK RUN IS FROZEN AT BOTH ENDS (Phinks QA-18, hanten on
     # #135): each of these passed the pattern checks before.
@@ -3593,7 +3575,7 @@ def self_test(root)
     # shape-independent way -- a regex against whatever `types:` line is
     # currently live -- rather than against a hardcoded literal.
     foreign_types_line = "    types: [#{(live_types + ["labeled"]).join(", ")}]\n"
-    hostile.call("pull_request_target types gains an undeclared foreign type", plugin, base_if, /^    types: \[.*\]\n/, foreign_types_line)
+    hostile.call("pull_request types gains an undeclared foreign type", plugin, base_if, /^    types: \[.*\]\n/, foreign_types_line)
 
     File.write(plugin, original)
 
@@ -3778,7 +3760,7 @@ def self_test(root)
       "readiness with an rcfile shell on the pin step (M6)" =>
         [readiness_frozen, readiness_frozen.sub("        id: pin\n        shell: bash\n", "        id: pin\n        shell: bash --rcfile ./x.sh -i {0}\n")],
       "readiness with a local action from the PR checkout (M9)" =>
-        [readiness_frozen, readiness_frozen.sub("      - name: Checkout PR head (data only — nothing from here is executed)\n        uses: actions/checkout@v7\n",
+        [readiness_frozen, readiness_frozen.sub("      - name: Checkout PR head (data only — nothing from here is executed)\n        uses: #{READINESS_RENDERED_CHECKOUT}\n",
           "      - name: Checkout PR head (data only — nothing from here is executed)\n        uses: ./.github/actions/x\n")],
       "readiness with a job container (M14)" =>
         [readiness_frozen, readiness_frozen.sub("    runs-on: ubuntu-latest\n", "    runs-on: ubuntu-latest\n    container: node:20\n")],
@@ -3914,12 +3896,10 @@ def self_test(root)
         rendered_with.call(steps: READINESS_RENDERED_STEPS.merge(policy_name => READINESS_FROZEN_POLICY)),
       "Hatsu's checkouts with the rendered pin step (a mixed form)" =>
         readiness_frozen.sub(render_step(pin_name, READINESS_FROZEN_PIN), rendered_with.call.then { |text| text[text.index("      - name: #{pin_name}\n")...text.index("      - name: #{READINESS_FROZEN_STEPS.keys[4]}\n")] }.chomp("\n")),
-      "Hatsu's head checkout with the SHA-pinned trusted checkout (a mixed form)" =>
-        readiness_frozen.sub(render_step(trusted_name, READINESS_FROZEN_TRUSTED_CHECKOUT), render_step(trusted_name, READINESS_RENDERED_TRUSTED_CHECKOUT)),
-      # Caught ONLY by whole-form selection: per step, each of these steps
-      # alone is one of the two admitted forms.
-      "the rendered head checkout with Hatsu's trusted checkout (a mixed form)" =>
-        rendered_with.call(steps: READINESS_RENDERED_STEPS.merge(trusted_name => READINESS_FROZEN_TRUSTED_CHECKOUT)),
+      "Hatsu readiness with a floating trusted checkout" =>
+        readiness_frozen.sub(render_step(trusted_name, READINESS_FROZEN_TRUSTED_CHECKOUT), render_step(trusted_name, READINESS_FROZEN_TRUSTED_CHECKOUT.merge("uses" => "actions/checkout@v7"))),
+      "rendered readiness with a floating trusted checkout" =>
+        rendered_with.call(steps: READINESS_RENDERED_STEPS.merge(trusted_name => READINESS_RENDERED_TRUSTED_CHECKOUT.merge("uses" => "actions/checkout@v7"))),
       # Caught ONLY by the exact env key set: GH_TOKEN is on every allowlist.
       "rendered readiness with GH_TOKEN on the policy step" =>
         rendered_process.sub("          TENKAI_GUARD_REQUIRED: true\n", "          TENKAI_GUARD_REQUIRED: true\n          GH_TOKEN: ${{ github.token }}\n"),
@@ -3934,11 +3914,11 @@ def self_test(root)
       File.write(readiness, text)
       expect_rejected(label) { validate_repo(tmp) }
     end
-    # The SHA-pinned checkout is admitted in pr-readiness.yml ONLY.
+    # A floating checkout remains forbidden.
     plugin_before = File.read(plugin)
     File.write(readiness, readiness_original)
-    hostile.call("plugin-bump-check with the SHA-pinned checkout only pr-readiness.yml admits", plugin, plugin_before,
-                 "uses: actions/checkout@v7\n", "uses: #{READINESS_RENDERED_CHECKOUT}\n", step: head_step)
+    hostile.call("plugin-bump-check with a floating checkout", plugin, plugin_before,
+                 "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n", "uses: actions/checkout@v7\n", step: head_step)
     hostile.call("plugin-bump-check with a TENKAI_ env key only pr-readiness.yml admits", plugin, plugin_before,
                  "      - name: #{policy_step}\n", "      - name: #{policy_step}\n        env:\n          TENKAI_GUARD_REQUIRED: true\n", step: policy_step)
     File.write(plugin, plugin_before)
@@ -3980,11 +3960,11 @@ def self_test(root)
         ["plugin-bump-check step with an rcfile shell", /(      - name: Plugin-bump guard check\n(?:        #.*\n)*)        shell: bash\n/,
          ->(match) { "#{match[1]}        shell: bash --rcfile ./x.sh -i {0}\n" }, guard_step],
         ["plugin-bump-check step with continue-on-error", "      - name: #{guard_step}\n", "      - name: #{guard_step}\n        continue-on-error: true\n", guard_step],
-        ["plugin-bump-check step with a local action", "      - name: #{head_step}\n        uses: actions/checkout@v7\n",
+        ["plugin-bump-check step with a local action", "      - name: #{head_step}\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n",
          "      - name: #{head_step}\n        uses: ./.github/actions/x\n", head_step],
         # Still an actions/checkout, still persist-credentials: false, still the
         # trusted ref -- only the admitted-uses list refuses a moved pin.
-        ["plugin-bump-check trusted checkout at a floating ref", /(      - name: #{trusted_step}\n(?:        #.*\n)*)        uses: actions\/checkout@v7\n/,
+        ["plugin-bump-check trusted checkout at a floating ref", /(      - name: #{trusted_step}\n(?:        #.*\n)*)        uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n/,
          ->(match) { "#{match[1]}        uses: actions/checkout@main\n" }, trusted_step]
       ],
       surface => [
@@ -4061,8 +4041,8 @@ def self_test(root)
     hostile.call("regenerate job carries an if guard that does not exist on push/workflow_dispatch", regenerate, regenerate_original,
                  "jobs:\n  regenerate:\n", "jobs:\n  regenerate:\n    if: ${{ true }}\n")
     hostile.call("regenerate workflow pushes directly with git instead of only opening a PR", regenerate, regenerate_original,
-                 %Q{      - name: Checkout main\n        uses: actions/checkout@v7\n        with:\n          ref: main\n          persist-credentials: false\n},
-                 %Q{      - name: Checkout main\n        uses: actions/checkout@v7\n        with:\n          ref: main\n          persist-credentials: false\n\n      - name: Push straight to main\n        shell: bash\n        run: |\n          git push origin HEAD:main\n},
+                 %Q{      - name: Checkout main\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          ref: main\n          persist-credentials: false\n},
+                 %Q{      - name: Checkout main\n        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n        with:\n          ref: main\n          persist-credentials: false\n\n      - name: Push straight to main\n        shell: bash\n        run: |\n          git push origin HEAD:main\n},
                  step: "Push straight to main")
 
     # The shape since step two (zheref/hatsu#165): one cleanup step after the PR

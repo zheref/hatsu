@@ -90,7 +90,7 @@ READINESS_READER_PATH = "scripts/readiness_ci_verdict.mts"
 # `scripts/workflow_runner_policy_check.rb`'s ALLOWED_TRIGGERS and is mirrored
 # here so a CONSUMER's rendered workflow is held to it too.
 #
-# WHY BOTH ARE REQUIRED, NOT MERELY PERMITTED. With `pull_request_target` alone
+# WHY BOTH ARE REQUIRED, NOT MERELY PERMITTED. With `pull_request` alone
 # the verdict is computed at PUSH time -- while the checks are still pending --
 # and is never recomputed. The conjuncts change on events that trigger cannot
 # see: CON-32(b)/CON-16 when a review lands. So the `ready` transition, which
@@ -112,7 +112,7 @@ READINESS_READER_PATH = "scripts/readiness_ci_verdict.mts"
 #
 # CON-32(d) -- unresolved threads -- therefore has NO TRIGGER AVAILABLE. That is
 # a named limitation, not an oversight, and § 5c of the skill states it.
-REQUIRED_TRIGGERS = ("pull_request_target", "pull_request_review")
+REQUIRED_TRIGGERS = ("pull_request", "pull_request_review")
 GUARD_PATH = "scripts/workflow_runner_policy_check.rb"
 
 # States, most-satisfied first. `apply` turns missing/drift into repaired; it
@@ -407,7 +407,7 @@ def matching_runner_online(slug, labels):
 #   if: ${{ github.repository == 'acme/widget' || true || '' && <fork limb> }}
 # which is valid YAML and reduces to `A || true || ('' && B)` -- CONSTANT TRUE,
 # because `&&` binds tighter than `||`. Both limbs die at once, and a
-# `pull_request_target` job holding `checks: write` and a token would then run on
+# `pull_request` job holding `checks: write` and a token would then run on
 # FORK pull requests. The template's "a wrong slug fails CLOSED" is true of a
 # wrong slug and false of a hostile one, so the slug is validated before anything
 # consumes it -- the workflow render AND the `gh api repos/<slug>` path.
@@ -1126,11 +1126,11 @@ class ReadinessWorkflow(Item):
                 name = re.search(r"- name:\s*(.+)", blk)
                 drifts.append(f"a checkout step is missing `persist-credentials: false` "
                               f"({name.group(1).strip() if name else 'unnamed'}), leaving a "
-                              f"credential in the workspace of a pull_request_target job")
+                              f"credential in the workspace of a pull_request job")
         # PINNED BY SHA, EXACTLY AS THE TEMPLATE RENDERS IT (zheref/hatsu#198, #199).
         # The template pins `actions/checkout` to a 40-hex commit with its exact tag
         # as a trailing comment: a consumer that requires full-length SHA pins
-        # refuses a floating `@v7` on the next pull_request_target event, and a
+        # refuses a floating `@v7` on the next pull_request event, and a
         # hand pin in a rendering is drift by the template's own rule. THE SHAPE IS
         # NOT THE CHECK (Feitan on this change): 40 hex plus a dotted comment would
         # pass an impostor commit with a lying comment, or a stale pin after the
@@ -1183,7 +1183,7 @@ class ReadinessWorkflow(Item):
                         bad.append(l.strip())
             if bad:
                 drifts.append(f"a permissions block grants write beyond `checks`: {', '.join(bad)} — "
-                              f"a pull_request_target job holds a base-repository credential")
+                              f"a pull_request job holds a base-repository credential")
         # EVERY SCALAR FORM. Only `run: |` was parsed, so `run: >` and an inline
         # `run: echo "${{ ... }}"` interpolated PR-controlled text into the shell
         # of the credentialed job without producing any drift.
@@ -1211,7 +1211,7 @@ class ReadinessWorkflow(Item):
             declared = set(REQUIRED_TRIGGERS)
         absent = [t for t in REQUIRED_TRIGGERS if t not in declared]
         if absent:
-            drifts.append(f"does not declare {', '.join(absent)} — with pull_request_target alone the "
+            drifts.append(f"does not declare {', '.join(absent)} — with pull_request alone the "
                           f"verdict is computed at push time while checks are still pending and is "
                           f"NEVER recomputed, so the `ready` transition is essentially never published")
         extra = sorted(t for t in declared if t not in REQUIRED_TRIGGERS)
@@ -1695,7 +1695,7 @@ def product_workflow_items(ctx):
 class PrivilegedWorkflows(Item):
     """Read-only. Names every OTHER privileged workflow, and the enforcement gap.
 
-    Tenkai installs a `pull_request_target` job — privileged, credentialed — and
+    Tenkai installs a `pull_request` job — privileged, credentialed — and
     installs NO policy guard. In a consumer with no
     `scripts/workflow_runner_policy_check.rb`, `GuardRegistration` scores `absent`
     as "no ordering constraint", which is true about the ORDERING and says nothing
@@ -1733,7 +1733,7 @@ class PrivilegedWorkflows(Item):
                   + (f"other privileged workflows: {'; '.join(others)}" if others
                      else "no other privileged workflow"))
         if guard == "ABSENT":
-            detail += ". Tenkai installs a privileged pull_request_target job and NO guard — "
+            detail += ". Tenkai installs a privileged pull_request job and NO guard — "
             detail += "this repository inherits no ongoing enforcement around it"
         return self.row(SATISFIED, detail)
 
@@ -2411,7 +2411,7 @@ def self_test() -> int:
               f"exit={reader_result.returncode}, stdout={reader_result.stdout!r}, "
               f"stderr={reader_result.stderr!r}, output={output.read_text() if output.is_file() else '(absent)'}")
     check("the engine mirrors the guard's own ALLOWED_TRIGGERS",
-          set(REQUIRED_TRIGGERS) == {"pull_request_target", "pull_request_review"})
+          set(REQUIRED_TRIGGERS) == {"pull_request", "pull_request_review"})
 
     print("\nOWNERSHIP — nen's items are routed, never written")
     hook_row = NenCommitMsgHook().detect(ctx_for(d))

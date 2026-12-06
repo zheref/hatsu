@@ -4,7 +4,7 @@
 name: forbidden-commit-trailers
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
@@ -18,11 +18,12 @@ concurrency:
 jobs:
   # This job name is the required context. The API detail uses a separate name.
   forbidden-commit-trailers:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout exact base policy
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .base
@@ -30,7 +31,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up trusted TypeScript runtime
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
           package-manager-cache: false

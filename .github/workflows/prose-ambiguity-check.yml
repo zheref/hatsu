@@ -4,9 +4,7 @@
 # shipped this file at templates/prose-ambiguity-check.yml, registered in
 # scripts/workflow_runner_policy_check.rb's PENDING_HOSTED_WORKFLOWS with its guard step frozen, so
 # `main`'s trusted validator knew its exact shape before the file existed here; step two moved the file
-# to .github/workflows/ and the name to PORTABLE_HOSTED_WORKFLOWS, so its absence is now a refusal. A
-# `pull_request_target` workflow runs from the base branch's copy, so its first live run is the first
-# pull request opened after step two merged.
+# to .github/workflows/ and the name to PORTABLE_HOSTED_WORKFLOWS, so its absence is now a refusal. The guard runs from the event base.
 #
 # scripts/prose_ambiguity_check.mts reads Hatsu's canon prose against contracts/prose.lint.json and
 # the shrink-only contracts/prose.lint.baseline.json; its own header names the rules and the exits.
@@ -26,7 +24,7 @@
 name: prose-ambiguity-check
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
@@ -56,15 +54,15 @@ jobs:
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
       - name: Checkout PR head (data only — nothing from here is executed)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Checkout guard code from the trusted workflow revision
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.base.sha }}
           path: .trusted
           persist-credentials: false
 

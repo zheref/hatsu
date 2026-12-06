@@ -252,7 +252,7 @@ exit 1
   const live = old.split("\n").filter((line) => line.trim() && !line.trimStart().startsWith("#"));
   const events = live.slice(live.indexOf("on:") + 1, live.indexOf("concurrency:"));
   equal(events, [
-    "  pull_request_target:",
+    "  pull_request:",
     "    types: [opened, synchronize, reopened, review_requested, review_request_removed, ready_for_review]",
     "  pull_request_review:",
     "    types: [submitted, edited, dismissed]",

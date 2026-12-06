@@ -14,7 +14,7 @@
 # WHY A CHECK RUN AND NOT A LABEL OR A TITLE.
 #   * A LABEL needs `pull-requests: write`. `scripts/workflow_runner_policy_check.rb`
 #     refuses any workflow permission other than `checks: write` — deliberately,
-#     because a `pull_request_target` job holds a credential the PR's own head
+#     because a `pull_request` job holds a credential the PR's own head
 #     must never reach. Relaxing that to hang a label is a real widening of this
 #     repository's CI trust boundary, and that is the maintainer's call (G4), not
 #     a side effect of wanting a nicer signal.
@@ -84,12 +84,9 @@
 # last changing input is a check -- a re-run with no review after it -- stays
 # stale until something else happens.
 #
-# Hardening is inherited from `plugin-bump-check.yml` unchanged. On
-# `pull_request_target`, the event that runs the base branch's copy of this
-# file: the guard code and the nen pin come from the trusted workflow revision,
-# never from the PR (on `pull_request_review` GitHub runs the file from the PR's
-# merge ref, so these guarantees hold there once the change is merged);
-# both checkouts set `persist-credentials: false`; the job is same-repository
+# Both events can load a PR-controlled workflow definition. Review changes to
+# this file separately. Guard code and the Nen pin come from the event base.
+# Both checkouts set `persist-credentials: false`; the job is same-repository
 # only; and the pinned ref reaches the shell through `env`, never through a
 # `${{ }}` expansion inside a `run:` block.
 #
@@ -111,7 +108,7 @@ on:
   # cannot register. GitHub's own event reference lists `pull_request_review` and
   # `pull_request_review_comment` and not that one. Caught by the automated
   # reviewer on #78 and confirmed against the documentation.
-  pull_request_target:
+  pull_request:
     # `review_requested` / `review_request_removed` are inputs to CON-32(b) in
     # their own right: `nen pr ready` distinguishes a round that is IN FLIGHT
     # from one that is OWED, so adding or removing a reviewer changes the answer.
@@ -143,21 +140,20 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout PR head (data only — nothing from here is executed)
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
 
       - name: Checkout guard code from the trusted workflow revision
-        # `github.event.pull_request.base.sha`, NOT `github.sha`. On
-        # `pull_request_target` those agree, but on `pull_request_review`
+        # `github.event.pull_request.base.sha`, NOT `github.sha`. On both events
         # `github.sha` is the LAST MERGE COMMIT ON THE PR BRANCH -- PR-controlled
         # content. Checking that out here would load the policy guard, the
         # dependency pin and the gates file from the pull request and then run
         # them with GH_TOKEN, which is the whole trust boundary inverted. The
         # base SHA is a commit on the base branch on every event this workflow
         # subscribes to.
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: .trusted

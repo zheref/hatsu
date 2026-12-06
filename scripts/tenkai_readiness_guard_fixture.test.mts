@@ -302,3 +302,15 @@ test('the frozen engine relays a kept non-Linux runner with the visibility step 
     rmSync(work, { recursive: true, force: true });
   }
 }, 120_000);
+
+test('readiness uses only PR and review events, immutable actions and the event base', () => {
+  const yaml = readFileSync(join(root, 'templates/pr-readiness.yml'), 'utf8');
+  expect(yaml).toMatch(/^  pull_request:$/m);
+  expect(yaml).toMatch(/^  pull_request_review:$/m);
+  expect(yaml).not.toMatch(/^  pull_request_target:/m);
+  expect(yaml).toContain('github.event.pull_request.head.repo.full_name == github.repository');
+  const actions = [...yaml.matchAll(/^ +(?:- )?uses: (.+)$/gm)];
+  expect(actions.length).toBeGreaterThan(0);
+  for (const [, action] of actions) expect(action).toMatch(/@[0-9a-f]{40} # v[0-9.]+$/);
+  expect(yaml).not.toContain('ref: ${{ github.sha }}');
+});

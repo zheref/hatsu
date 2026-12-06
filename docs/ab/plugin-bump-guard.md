@@ -343,13 +343,13 @@ criterion, met against real content rather than a fixture.
 
 ## 5. The CI wiring, and what it deliberately does not do
 
-`.github/workflows/plugin-bump-check.yml` fires on trusted-base `pull_request_target` (`opened`,
+`.github/workflows/plugin-bump-check.yml` fires on `pull_request` (`opened`,
 `synchronize`, `reopened`, `edited`) and does five things before calling the script. Its exact
 same-repository job guard is evaluated before runner assignment, so fork PRs allocate no runner:
 
 1. checks out the **PR head** as data only, `persist-credentials: false`;
 2. asserts the guard script's **exec bit in-tree** on that head (§ 5.1);
-3. checks out the trusted workflow SHA into `.trusted/`, runs that copy of the workflow-policy validator,
+3. checks out the event base SHA into `.trusted/`, runs that copy of the workflow-policy validator,
    and later runs **that** copy of the guard — a PR must not be able to rewrite either guard judging it;
 4. reads the changed-files list and the base `.claude-plugin/plugin.json` **over the API** with the
    workflow's own `contents: read` / `pull-requests: read` token, so no git credential is needed and neither
@@ -381,7 +381,7 @@ document asserted the opposite.
 
 The privileged workflow now has no PR-copy fallback. A missing guard in the trusted workflow checkout is a
 hard configuration failure. The PR checkout remains data only, and every executable policy or guard comes
-from the trusted workflow SHA selected by `pull_request_target`.
+from `github.event.pull_request.base.sha` on each pull request.
 
 **The exec-bit assertion, and a named gap.** `<reference-repo>` catches this whole class with
 `tests/workflow_script_exec_bit.bats`. **Hatsu has no bats harness, and adding one is out of this PR's

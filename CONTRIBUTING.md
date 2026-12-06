@@ -85,7 +85,7 @@ wording there is a patch bump. Beside a bump the line is inert, and the pass lin
 
 **The check is required on `main`** by the repository ruleset *main: plugin-bump guard required*
 (`enforcement: active`), so a failing `plugin-bump-check` blocks the merge. It runs through
-`pull_request_target`: GitHub selects the workflow at the trusted workflow SHA, and the job-level
+`pull_request`: the job checks out guard code at the event base SHA, and the job-level
 same-repository guard skips fork PRs before assigning a runner. The PR head is checked out as data with no
 persisted credential; executable guards, the workflow policy, and dependency pins come from the trusted
 workflow checkout. Its fixed-endpoint API helper makes three total attempts (at most two retries) for

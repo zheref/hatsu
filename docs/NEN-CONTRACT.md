@@ -85,8 +85,8 @@ then update the ref, script digest/provenance, binary digest map and Cloud examp
 A digest fetched beside an artifact from the same release is not independent review evidence.
 
 Until Nen binds a required status to its producing workflow and App, a check name alone is
-insufficient producer evidence. The Hatsu consumer workaround is a `pull_request_target`
-workflow whose executable guard comes from its trusted base/workflow revision; the event's
+insufficient producer evidence. The Hatsu consumer workaround is a `pull_request`
+workflow whose executable guard comes from its event base SHA; the event's
 selected PR head is data only. Keep the trusted-base preflight and exact event-head checks.
 Producer workflow/App binding remains a Nen-owned gap tracked by
 [zheref/nen#546](https://github.com/zheref/nen/issues/546); bootstrap producer metadata remains
