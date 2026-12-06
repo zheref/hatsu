@@ -1,0 +1,12 @@
+name: zz-probe-checks-write
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  checks: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "probe with checks write"
