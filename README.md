@@ -28,6 +28,7 @@ CLI: Nen detects, computes, formats and verifies; a skill supplies only the judg
 | Understand **the loop**, the two configuration files, and the phases only a human calls | [`docs/WORKFLOW.md`](docs/WORKFLOW.md) |
 | Meet **the roster** and read the maintainer's rulings | [`docs/ROSTER.md`](docs/ROSTER.md) · [`claude/agents/`](claude/agents/) |
 | Read a skill's full contract | [`claude/skills/<name>/SKILL.md`](claude/skills/) · the longer index at [`claude/skills/README.md`](claude/skills/README.md) |
+| Upgrade from 0.x and check what stays compatible in 1.x | [Stability contract and upgrade guide](docs/UPGRADING-TO-1.md) |
 | Understand the **Nen dependency**: the pin, the range, the bootstrap, the halt | [`docs/NEN-CONTRACT.md`](docs/NEN-CONTRACT.md) |
 | Make a repository a **consumer** | `hatsu:tenkai`, and [`docs/WORKFLOW.md` § *Consumer adoption*](docs/WORKFLOW.md#consumer-adoption--how-another-repository-becomes-a-hatsu-consumer) |
 | Change something **in this repository** | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
