@@ -72,7 +72,7 @@ nen report data --repo <path> --base origin/<branch.base> --effort <branch> [--t
 
 `--effort` keeps this effort's ledgers only: they are shared by every worktree (WORKFLOW § *The effort's ledgers*).
 
-One `nen.report.data/v0.1` document: `commits[]`, `files[]`, `evidence[]`, `coverage`, `proof`,
+One `nen.report.data/v1` document: `commits[]`, `files[]`, `evidence[]`, `coverage`, `proof`,
 `lastStop`, `phases[]`, `usage[]`, the header fields, plus `objects[]` where a target was named. It
 never writes; **every absence is `null` with the reason on stderr**, quoted not replaced; an
 unresolvable base is exit `2`. Three companions: `nen shu evidence --base <ref>`, `nen shu test-report --from-artifacts`, the
@@ -127,7 +127,7 @@ link (hatsu#56).
 
 ## 5. The graph document
 
-The delta is **conceptual and session-wide**, never a file list. Author `nen.report.graph/v0.1` — `{ contract, caption, nodes[{id,label,kind,change}],
+The delta is **conceptual and session-wide**, never a file list. Author `nen.report.graph/v1` — `{ contract, caption, nodes[{id,label,kind,change}],
 edges[{from,to,rel,change}] }`, [worked example](../../../templates/graph.example.json).
 
 `change` is `added | changed | removed | unchanged` on nodes and edges; every edge endpoint names a

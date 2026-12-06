@@ -89,12 +89,12 @@ setTimeout(() => {}, Number(msArg || 1500));
   );
   writeFileSync(join(coreDir, 'index.html'), '<h1>Main Checkout</h1>\n', 'utf8');
   writeJson(join(coreDir, 'nen', 'workflow.json'), {
-    $schema: 'nen.workflow/v0.1',
+    $schema: 'nen.workflow/v1',
     branch: { base: 'main', template: '{model}/{persona}/{descriptor}' },
     launch: { default: 'browser', fallback: null },
   });
   writeJson(join(coreDir, 'nen', 'contract.json'), {
-    $schema: 'nen.contract/v0.1',
+    $schema: 'nen.contract/v1',
     project: {
       lanes: { web: { stack: 'static-html', cwd: '.' } },
       defaultLane: 'web',
@@ -134,7 +134,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
       const { rootTmp, coreDir, wtDir, browserLog, coreHeadBefore } = setupSampleWorkspace();
       try {
         writeJson(join(wtDir, 'nen', 'contract.json'), {
-          $schema: 'nen.contract/v0.1',
+          $schema: 'nen.contract/v1',
           project: {
             lanes: { web: { stack: 'static-html', cwd: '.' } },
             defaultLane: 'web',
@@ -286,7 +286,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
         }
 
         writeJson(join(wtDir, 'nen', 'contract.json'), {
-          $schema: 'nen.contract/v0.1',
+          $schema: 'nen.contract/v1',
           project: { lanes, defaultLane: 'p4', preconditions, verbs, launch },
         });
         mustGit(wtDir, ['add', 'feature-page.html', 'nen/contract.json']);
@@ -382,7 +382,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
       try {
         const holderPidFile = join(rootTmp, 'sim-holder.pid');
         writeJson(join(wtDir, 'nen', 'contract.json'), {
-          $schema: 'nen.contract/v0.1',
+          $schema: 'nen.contract/v1',
           project: {
             lanes: {
               sim: { stack: 'ios', cwd: '.' },
@@ -521,7 +521,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
         // --dry-run preserves non-zero nen exits (4 unsupported seat, 3 excluded host, 2 path precondition)
         const hostExcluded = process.platform === 'linux' ? 'win32' : 'linux';
         writeJson(join(wtDir, 'nen', 'contract.json'), {
-          $schema: 'nen.contract/v0.1',
+          $schema: 'nen.contract/v1',
           project: {
             lanes: {
               seated: { stack: 'static-html', cwd: '.' },
@@ -555,7 +555,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
 
         // Missing CLI tool (exit 5) must NOT trigger device fallback to workflow.launch.fallback
         writeJson(join(wtDir, 'nen', 'workflow.json'), {
-          $schema: 'nen.workflow/v0.1',
+          $schema: 'nen.workflow/v1',
           branch: { base: 'main', template: '{model}/{persona}/{descriptor}' },
           launch: { default: 'iosmiss', fallback: 'web' },
         });
@@ -576,7 +576,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
         symlinkSync(join(rootTmp, 'does-not-exist-wf.json'), wfPath);
         assert.equal((await runAmaterasuPreview({ repo: wtDir, target: 'web', automatic: false, dryRun: true, json: true, nen: NEN, quiet: true })).exitCode, 2);
         rmSync(wfPath, { force: true });
-        writeJson(wfPath, { $schema: 'nen.workflow/v0.1', launch: { default: null } });
+        writeJson(wfPath, { $schema: 'nen.workflow/v1', launch: { default: null } });
 
         const coreContractPath = join(coreDir, 'nen', 'contract.json');
         const coreContractBackup = readFileSync(coreContractPath, 'utf8');
@@ -588,7 +588,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
 
         // Out-of-range port precondition returns structured exit 1 from nen schema check without uncaught throw
         writeJson(join(wtDir, 'nen', 'contract.json'), {
-          $schema: 'nen.contract/v0.1',
+          $schema: 'nen.contract/v1',
           project: {
             lanes: { badp: { stack: 'static-html', cwd: '.' } },
             defaultLane: 'badp',
@@ -612,7 +612,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
 
         // Target-level unsupported entry exits 4 before dry-run
         writeJson(join(wtDir, 'nen', 'contract.json'), {
-          $schema: 'nen.contract/v0.1',
+          $schema: 'nen.contract/v1',
           project: {
             lanes: { web: { stack: 'static-html', cwd: '.' } },
             defaultLane: 'web',
@@ -634,12 +634,12 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
 
         // Absent default device falls back to workflow.launch.fallback
         writeJson(join(wtDir, 'nen', 'workflow.json'), {
-          $schema: 'nen.workflow/v0.1',
+          $schema: 'nen.workflow/v1',
           branch: { base: 'main', template: '{model}/{persona}/{descriptor}' },
           launch: { default: 'missing-phone', fallback: 'browser' },
         });
         writeJson(join(wtDir, 'nen', 'contract.json'), {
-          $schema: 'nen.contract/v0.1',
+          $schema: 'nen.contract/v1',
           project: {
             lanes: {
               ios: { stack: 'ios', cwd: '.' },
@@ -674,7 +674,7 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
 
         // Null default without --target refuses cleanly; undeclared --target refuses
         writeJson(join(wtDir, 'nen', 'workflow.json'), {
-          $schema: 'nen.workflow/v0.1',
+          $schema: 'nen.workflow/v1',
           branch: { base: 'main', template: '{model}/{persona}/{descriptor}' },
           launch: { default: null, fallback: null },
         });
@@ -713,9 +713,9 @@ export const amaterasuPreviewCases: AmaterasuCase[] = [
         assert.equal(corruptWf.output.status, 'error');
 
         // Empty project.launch -> no launch target declared; skipped
-        writeJson(join(wtDir, 'nen', 'workflow.json'), { $schema: 'nen.workflow/v0.1', launch: { default: null } });
+        writeJson(join(wtDir, 'nen', 'workflow.json'), { $schema: 'nen.workflow/v1', launch: { default: null } });
         writeJson(join(wtDir, 'nen', 'contract.json'), {
-          $schema: 'nen.contract/v0.1',
+          $schema: 'nen.contract/v1',
           project: { lanes: { web: { stack: 'static-html', cwd: '.' } }, verbs: { web: {} }, launch: {} },
         });
         const skipRes = await runAmaterasuPreview({

@@ -29,7 +29,7 @@ A port run outlives a session: it waits on a spec PR at **G2**, on setup declara
 
 | Field | Type | Meaning |
 |---|---|---|
-| `schema` | string | exactly `hatsu.port.run/v0.1`; any other value is refused |
+| `schema` | string | `hatsu.port.run/v1` when written; a record an earlier Hatsu wrote with `hatsu.port.run/v0.1` is read, never rewritten; any other value is refused |
 | `caller` | `kamui` \| `hiraishin` | the skill whose `resume` grammar continues it; a `resume` by the other skill is refused |
 | `runId` | string | equal to the file's basename; `<caller>-<code>-<is\|pr>-<n>-<yyyymmdd>[-<ordinal>]`, lowercase, the source object's `#` dropped — the exact pattern below |
 | `source` | string | the source object in object notation (`RA-IS-#12`) |
@@ -88,7 +88,7 @@ The proof is lane `resume-proof` (`scripts/resume_proof.mts`), recorded in [`doc
 | **The watch read-back** | after `nen watch until` exits `0`, `gh pr view … --json state`: `MERGED` continues, `CLOSED` ends the run *spec declined*; anything else returns to `wait`; a `gh` failure is reported, never read as a state |
 | **The two multi-select pickers on Codex** | `request_user_input` takes at most three single-select questions a call, so on the Codex CLI `port-siblings` and the start picker ask **one yes/no question per item, pages of three**; Claude Code (`multiSelect`), Cursor (`allow_multiple`) and Antigravity (`is_multi_select`) take the multi-select form paged in fours (jutaisho § 4) |
 | **`run_id` validation** | whole-string, newline-refusing: Python `re.fullmatch` or an equivalent that refuses any whitespace inside the token; `grep -Ex` alone accepts a newline-spanning token and is not the validator |
-| **A dangling `to`** | Below the pin carrying zheref/nen#366, `nen parse` drops a trailing `to` with no code at exit `0`: the skill refuses when the target slot is absent while the raw line's last token (before `--dry-run`) is `to`. From that pin nen refuses it at exit `2`, naming `<target>` with the corrected line, and this interim guard retires at the repin |
+| **A dangling `to`** | From the nen 1.0 pin (zheref/nen#366), `nen parse` refuses a trailing `to` with no code at exit `2`, naming `<target>` with the corrected line; the skill asks through `missing-argument`. The interim guard that read the raw line's last token under the 0.31 pin retired at the v1.0.0 repin |
 | **A build's end** | kamui § 7 and hiraishin § 8 hold `build`'s phase 6 (the wrap-up), while en § 8's `rikugan` renders as usual; a G5 stops the chain; any other end (`direct-mismatch` **B**, an existing PR handed to `en`) is recorded `stopped` and the chain continues; an off-surface pick answers build § 2b's `direct-mismatch` *continue* from that decision | A `next` of `done` or `declined` is reported as finished and nothing runs. A missing file is refused naming the path it looked for. **A fresh invocation whose `runId` already has a record** (the same source, the same day) never overwrites it: a record not yet `done`/`declined` is offered as `resume <run-id>` (`missing-argument`); a finished one takes the id with an ordinal suffix `-2`, `-3`, ….
 
 ## Mirror versus map — the enumerated list

@@ -33,7 +33,7 @@
 //                 baseline, found once; nothing older is read), `history-start` or `scan-cap` (more
 //                 than HATSU_PROSE_HISTORY_SCAN commits, default 5000), each said. A shallow
 //                 repository, a baseline absent at HEAD, --base, --base-baseline or --self-test with it
-//                 is wiring. --json prints `hatsu.prose-lint.history/v0.1`; exit 0 printed, 2 wiring
+//                 is wiring. --json prints `hatsu.prose-lint.history/v1`; exit 0 printed, 2 wiring
 //   --self-test   runs scripts/prose_ambiguity_check_fixture.mts and relays its exit; with any other
 //                 flag it is wiring
 //
@@ -597,7 +597,7 @@ function history(root: string, c: Contract, baselineRel: string, nArg: string, j
   if (prs.length >= want) end = 'complete';
   const findings = atHead.reduce((t, r) => t + r.count, 0);
   const sum = prs.reduce((t, p) => t + (p.removed ?? 0), 0);
-  if (json) return JSON.stringify({ contract: 'hatsu.prose-lint.history/v0.1', root, head, requested: want, end, ratchetStart: start, scanned: log.length, pullRequests: prs, removed: sum, skippedNonMergeProse, skippedNonPrMergeProse, baselineFindings: findings }, null, 2) + '\n';
+  if (json) return JSON.stringify({ contract: 'hatsu.prose-lint.history/v1', root, head, requested: want, end, ratchetStart: start, scanned: log.length, pullRequests: prs, removed: sum, skippedNonMergeProse, skippedNonPrMergeProse, baselineFindings: findings }, null, 2) + '\n';
   let out = '';
   for (const p of prs) out += `history · #${p.number} · ${p.commit.slice(0, 9)} · ${p.kind} · ${p.files} prose file${p.files === 1 ? '' : 's'} · ${p.baselineAbsent ? 'baseline absent in its tree or its parent\'s, not counted' : `${p.removed} removed`}\n`;
   const why = {
@@ -706,7 +706,7 @@ export function run(argv: string[]): { code: number; out: string; err: string } 
     const code = fresh.length || stale.length || grown.length ? 1 : 0;
     if (a.has('--json')) {
       out = JSON.stringify({
-        contract: 'hatsu.prose-lint.result/v0.1', root, base: baseRef ?? null, files: files.length, exit: code, counts,
+        contract: 'hatsu.prose-lint.result/v1', root, base: baseRef ?? null, files: files.length, exit: code, counts,
         findings: findings.filter((f) => f.severity === 'fail').map(({ key: _k, ...f }) => f),
         advisory: findings.filter((f) => f.severity === 'advisory').map(({ key: _k, inBaseline: _i, ...f }) => f),
         staleBaseline: stale, grownBaseline: grown, removedBaseline: removed, notice: notice.trim() || null,

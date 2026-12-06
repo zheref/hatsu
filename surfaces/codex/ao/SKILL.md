@@ -114,13 +114,13 @@ nen wc catch-up --repo <path> --base <base> [--strategy rebase|merge|auto] --tra
 
 **`--trailer` names who made the merge (zheref/nen#445, zheref/nen#617), and whether to pass it is read off the
 binary, never guessed.** Read `nen wc --help` once per run: where its catch-up usage prints
-`[--trailer "Key: alias"]` (every nen after v0.31.0 that carries nn-445, the nen 1.0 floor included),
+`[--trailer "Key: alias"]` (every nen that carries nn-445: the pinned nen 1.0.0 and every later 1.x),
 pass it on **every** call that can merge — `auto` on a published branch, `--strategy merge`, a dry run
 of either, and the re-run after the harness switch in § 5 — because without it that nen exits `2`
 before anything is written. A rebase, a no-op and `--abort` need none, but whenever the flag is
 passed nen checks its form and key first, whatever the strategy, so a key the target does not admit
-refuses even a no-op. Where the usage line is absent — **the released nen v0.31.0, the current pin**
-(a nen `main` build also prints `0.31.0`; the help text, not the version, decides) — drop the flag:
+refuses even a no-op. Where the usage line is absent — **a host link still on nen v0.31.0**, the pin before 1.0, while
+other checkouts on the machine pin it (the help text, not the version, decides) — drop the flag:
 that binary refuses it as an unknown option at exit `2`. The form is `Key: alias`, a colon and one space
 (not `nen commit format`'s `Key=value`), and the key is the one the target repository's
 `commits.allowedAttributionTrailers` admits for this run: `Hatsu-Agent`, never `Akatsuki-Agent` (§ 5).

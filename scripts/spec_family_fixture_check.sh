@@ -89,7 +89,8 @@ read_record() {
 coverage_reading() {
   "$nen" spec coverage --issue-body "$1" --pr-body "$2" --json >"$work/out" 2>&1
   local code=$?
-  if grep -q '"contract": "nen.spec.coverage/v0.1"' "$work/out"; then
+  # nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15): either id is the same coverage document.
+  if grep -Eq '"contract": "nen\.spec\.coverage/(v0\.1|v1)"' "$work/out"; then
     if [ "$code" -eq 0 ] && grep -q '"verdict": "accounted"' "$work/out"; then echo accounted; else echo spec-coverage; fi
   elif [ "$code" -eq 2 ] && ! "$nen" spec coverage --help 2>&1 | grep -q -- '--issue-body'; then echo absent
   else echo wiring; fi

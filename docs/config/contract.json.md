@@ -12,11 +12,11 @@ Every phase that runs a declared verb depends on it: `hatsu:breath`, `hatsu:rase
 
 ### Top level
 
-The `$schema` is `nen.contract/v0.1`. Beside nen's two blocks, Hatsu's own file carries prose keys that nen's loader preserves verbatim and reads nothing from; they are listed so a reader knows which keys are nen's shape and which are Hatsu's rationale.
+The `$schema` is `nen.contract/v1`. Beside nen's two blocks, Hatsu's own file carries prose keys that nen's loader preserves verbatim and reads nothing from; they are listed so a reader knows which keys are nen's shape and which are Hatsu's rationale.
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `$schema` | string | **`nen.contract/v0.1`** | The shape nen validates the file against | `nen schema check` |
+| `$schema` | string | **`nen.contract/v1`** | Metadata naming the shape; nen 0.31 echoes it and validates nothing against it, and nen 1.0 refuses a `/v0.N` value | — (echoed by `nen schema check`) |
 | `dependency` | object | see below | The Nen CLI this repository depends on | `hatsu:ten`, `nen shu tools`, `nen bootstrap`, `scripts/nen_global.sh`, `hooks/session-start.sh` |
 | `project` | object | see below | What nen executes for this repository | every `nen shu` verb, `nen repo classify`, the skills named per key below |
 | `contract`, `contract_version`, `decision`, `authority`, `summary` | string, integer, string, string, string | Hatsu's own values | The contract's name (`hatsu-nen-dependency`), its revision, the decision it records (`D10`), the single-source-of-truth clause and the one-paragraph summary | nothing in nen; `hatsu:ten` quotes `authority` |
@@ -26,7 +26,7 @@ The `$schema` is `nen.contract/v0.1`. Beside nen's two blocks, Hatsu's own file 
 
 ### `dependency`
 
-The pin and the build move independently: `minimum` is the `MAJOR.MINOR` capability pin this repository declares, `pinned_ref` is the release tag its bootstrap installs. **The range `minimum` stands for is nen's answer, not a document's**: the binary ships its compatibility floor, `nen shu tools` applies it and prints it as `compat floor:`, and `hatsu:ten` § 1 reads that verdict rather than computing it. At the time of writing, `dependency.pinned_ref` reads `v0.22.0` and `dependency.minimum` reads `0.22` in Hatsu's own file; neither is a fact to remember, and the deep treatment is [docs/NEN-CONTRACT.md](../NEN-CONTRACT.md).
+The pin and the build move independently: `minimum` is the `MAJOR.MINOR` capability pin this repository declares, `pinned_ref` is the release tag its bootstrap installs. **The range `minimum` stands for is nen's answer, not a document's**: the binary ships its compatibility floor, `nen shu tools` applies it and prints it as `compat floor:`, and `hatsu:ten` § 1 reads that verdict rather than computing it. Hatsu's own values are the ones `nen/contract.json` → `dependency` reads, the only authoritative copy; no guide repeats them as a fact to remember, and the deep treatment is [docs/NEN-CONTRACT.md](../NEN-CONTRACT.md). CI reads the pin from the base branch's copy, so a repin is first installed by CI once it has merged (`pinned_ref_bootstrap_caveat`).
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
@@ -34,8 +34,8 @@ The pin and the build move independently: `minimum` is the `MAJOR.MINOR` capabil
 | `source` | string | **`zheref/nen`** | The `owner/name` release assets are fetched from; the bootstrap's `--source` | `hatsu:ten`, `nen bootstrap` |
 | `repository` | string | the repository URL | The dependency's home | prose only |
 | `minimum` | string | `MAJOR.MINOR`, no patch | The capability pin: the oldest release carrying every verb the plugin executes. Moves to the newest adoption and never back; also moves when nen raises its compatibility floor | `nen shu tools` (the `nen` row's verdict), `hatsu:ten` § 1 |
-| `minimum_semantics` | string | prose | The minimum rule in one sentence; the adoption-by-adoption history is [`docs/history/nen-repins.md`](../history/nen-repins.md) | nothing in nen |
-| `zero_major_caveat` | object | `applies_while`, `rule`, `why`, `on_a_higher_minor`, `from_1_0_onward` | How a `0.x` pin is read: for pin `0.A`, build `0.B.z` and floor `0.F`, accepted when `A <= B` and `A >= F`, bounded by the build's own minor; from `1.0` the ordinary within-major reading applies | `hatsu:ten` (quotes it); the verdict itself is `nen shu tools`'s |
+| `minimum_semantics` | string | prose | The minimum rule in one sentence: from major 1, `X.Y` means `>=X.Y.0 <(X+1).0.0` and nen's compatibility floor is not consulted; the adoption-by-adoption history is [`docs/history/nen-repins.md`](../history/nen-repins.md) | nothing in nen |
+| `zero_major_caveat_retired` | string | prose | History only: how a `0.x` pin was read while both majors were 0 (pin `0.A`, build `0.B.z`, floor `0.F`, accepted when `F <= A <= B`), retired at the v1.0.0 repin, when a 1.x binary began refusing every 0.x pin. It replaced the `zero_major_caveat` object | nothing; prose only |
 | `pinned_ref` | string | a release tag, `v`-prefixed | The build the bootstrap installs. May move on its own to a newer release inside the range; never `latest`, never an unpublished ref | the bootstrap's `--ref`, `hatsu:ten` § 2, `scripts/nen_global.sh`, the three workflows that bootstrap nen (`.github/workflows/surface-mirror-check.yml`, `pr-readiness.yml`, `surface-mirror-regenerate.yml`) |
 | `pinned_ref_semantics` | string | prose | The release record for every pin the file has carried, with each platform's sha256 | `scripts/nen_global_fixture_check.sh` (holds the digests to `bootstrap.sha256`, and its first record to `pinned_ref`) |
 | `pinned_ref_bootstrap_caveat` | string | prose | *A tag is not a release*: a tag with no published release exits `6`, a tag that does not exist fails at `curl` with `22` or `56` and never reaches the script | `hatsu:ten` § 3 |
@@ -44,9 +44,9 @@ The pin and the build move independently: `minimum` is the `MAJOR.MINOR` capabil
 | `bootstrap.vendored` | boolean | **`false`** | Hatsu never carries a copy of the bootstrap script | `hatsu:ten` |
 | `bootstrap.vendoring_forbidden` | string | prose | A vendored copy would be a second, unreviewed supply chain | nothing in nen |
 | `bootstrap.script_path_in_source` | string | **`bootstrap/nen.sh`** | Where the script lives in nen's tree | `hatsu:ten` |
-| `bootstrap.scriptSha256` | string | 64 lowercase hex digits | Independently reviewed SHA256 of the exact pinned `bootstrap/nen.sh` bytes; checked before Bash executes them | Hatsu host binder and Cursor Cloud Build; prepared readiness form after a separate activation PR; Nen preserves this raw key but does not type, produce or enforce it |
-| `bootstrap.scriptSha256Provenance` | object | `ref`, `commit`, `path`, `sha256` | Review provenance for the script digest. A repin must update it with the script digest and binary platform digests; the fixture rejects mismatched metadata; typed renderer extraction is deferred | Hatsu offline integrity fixture; not a Nen schema guarantee or active renderer policy |
-| `bootstrap.sha256` | object | `darwin-arm64`, `linux-x64`, `windows-x64` → hex digest | The release digests of the pinned binary, by platform. A platform with no key is never linked unverified. A repin moves `linux-x64` together with `pinned_ref`, in the same PR, or every later PR fails closed in CI | `scripts/nen_global.sh` (refuses a binary whose digest differs), `hooks/session-start.sh` step 0, and the three workflows that bootstrap nen, through their digest step (`NEN_DIGEST_FROZEN` in `scripts/workflow_runner_policy_check.rb`: `linux-x64`, read from `main`'s copy) |
+| `bootstrap.scriptSha256` | string | 64 lowercase hex digits | Independently reviewed SHA256 of the exact pinned `bootstrap/nen.sh` bytes; checked before Bash executes them. A consumer whose own file sets `dependency.pinned_ref` must carry this key and `bootstrap.sha256["linux-x64"]` for that ref: the rendered readiness pin step reads them from the consumer's trusted copy with no fallback, and Tenkai blocks adoption until both are valid. With no `pinned_ref`, a product's rendering falls back to Hatsu's; a process repository's has no fallback, so Tenkai blocks it too. Tenkai also blocks every other state that pin step refuses (a `pinned_ref` that is empty, not a string or not a plain ref, a non-object root or `dependency`, malformed JSON) and a contract its bounded reader cannot read | Hatsu host binder, Cursor Cloud Build, `scripts/tenkai_readiness_policy.mts` (the reader; `scripts/tenkai_readiness_guard.mts` is its CLI and gate), and Tenkai-rendered `pr-readiness.yml` (the `linux-x64` binary only: the readiness check is Linux-only, and Tenkai blocks adoption on any runner but hosted `ubuntu-latest` or a self-hosted Linux X64 pool); Nen preserves this raw key but does not type, produce or enforce it |
+| `bootstrap.scriptSha256Provenance` | object | `ref`, `commit`, `path`, `sha256` | Review provenance for the script digest. A repin updates it with the script digest and binary platform digests; the fixture rejects mismatched metadata | Hatsu offline integrity fixture (`scripts/bootstrap_integrity_fixture.test.mts`) |
+| `bootstrap.sha256` | object | `darwin-arm64`, `linux-x64`, `windows-x64` → hex digest | The release digests of the pinned binary, by platform. A platform with no key is never linked unverified. A repin moves `linux-x64` together with `pinned_ref`, in the same PR, or every later PR fails closed in CI. Readiness reads only `linux-x64`; a consumer that sets its own `pinned_ref` carries that key too (see `bootstrap.scriptSha256`) | `scripts/nen_global.sh` (refuses a binary whose digest differs), `scripts/tenkai_readiness_policy.mts` (`linux-x64` only), `hooks/session-start.sh` step 0, and the three workflows that bootstrap nen, through their digest step (`NEN_DIGEST_FROZEN` in `scripts/workflow_runner_policy_check.rb`: `linux-x64`, read from `main`'s copy) |
 | `bootstrap.url`, `bootstrap.fetch` | string | the raw URL at `pinned_ref`; the `curl -fsSL <url> -o <local-file>` line | Where the script is fetched from and how | `hatsu:ten` § 2, `hatsu:bakuryuha` |
 | `bootstrap.fetch_must_be_two_step` | object | `rule`, `why`, `wrong`, `right` | Always fetch to a file, then run that file; never pipe into `bash` | `hatsu:ten` |
 | `bootstrap.flags` | object | `--ref` (required), `--source`, `--cache-dir` | The script's flags and their defaults | `hatsu:ten` |
@@ -103,7 +103,7 @@ Every key of `project.lanes` in Hatsu's own file is named here, with the scripts
 | `redaction-tree` | test: `scripts/private_name_check.sh` |
 | `prose-guard` | test: `scripts/prose_size_check_fixture.sh`, `scripts/prose_size_check.sh` |
 | `canon-lint` | test: `scripts/prose_ambiguity_check_fixture.mts` |
-| `tenkai-guard` | test: `scripts/tenkai_adopt.sh` |
+| `tenkai-guard` | test: `scripts/tenkai_guard_fixture.sh`, `scripts/tenkai_adopt.sh`, `scripts/readiness_checksum_fixture.test.mts`, `scripts/tenkai_readiness_guard_fixture.test.mts`, `scripts/tenkai_readiness_guard_coverage.test.mts` |
 | `pr-composition-guard` | test: `scripts/pr_composition_check_fixture.sh` |
 | `report-markdown-guard` | test: `scripts/report_markdown_check_fixture.sh` |
 | `config-values-guard` | test: `scripts/config_values_fixture.sh` |
@@ -263,7 +263,7 @@ Illustrative only: a plain product repository with one lane, a focused test verb
 
 ```json
 {
-  "$schema": "nen.contract/v0.1",
+  "$schema": "nen.contract/v1",
   "dependency": {
     "name": "nen",
     "source": "zheref/nen",

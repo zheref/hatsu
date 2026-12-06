@@ -460,7 +460,7 @@ type UsageLedger = { entries: UsageEntry[] };
 }
 
 const diverged = results.filter((r) => r.verdict === 'diverged');
-if (json) console.log(JSON.stringify({ contract: 'hatsu.resume-proof/v0.1', nen: must(tmpdir(), ['--version']).trim(), results, diverged: diverged.length }, null, 2));
+if (json) console.log(JSON.stringify({ contract: 'hatsu.resume-proof/v1', nen: must(tmpdir(), ['--version']).trim(), results, diverged: diverged.length }, null, 2));
 else {
   for (const r of results) console.log(`${r.verdict.padEnd(9)} ${r.composite.padEnd(20)} ${r.case.padEnd(36)} ${r.detail}`);
   console.log(`resume-proof: ${results.length - diverged.length}/${results.length} converged`);

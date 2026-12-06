@@ -1,5 +1,5 @@
 {
-  "contract": "nen.report.data/v0.1",
+  "contract": "nen.report.data/v1",
   "repo": "zheref/hatsu",
   "branch": "fable/kurapika/ha-215-markdown-report-templates",
   "base": "origin/main",

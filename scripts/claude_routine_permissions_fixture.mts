@@ -603,7 +603,7 @@ export function cases(test: Test) {
     for (const verb of intended) assert.equal(exemplars.filter((command: string) => command.startsWith(`nen ${verb} `)).length, 1, verb);
     const needs = join(dir, 'word-boundary.json');
     const permissions = join(dir, 'word-boundary-settings.json');
-    data(needs, { contract: 'hatsu.idle-permissions/v0.1', needs: ['nen provoke', 'nen pr', 'nen pr open'].map((command) => ({ command, by: 'boundary' })) });
+    data(needs, { contract: 'hatsu.idle-permissions/v1', needs: ['nen provoke', 'nen pr', 'nen pr open'].map((command) => ({ command, by: 'boundary' })) });
     data(permissions, { permissions: { allow: ['Bash(nen pr:*)'] } });
     const boundary = run(process.execPath, [join(root, 'scripts/idle_permissions_check.mts'), '--needs', needs, '--settings', permissions, '--json'], dir, env);
     assert.equal(boundary.status, 1, output(boundary));

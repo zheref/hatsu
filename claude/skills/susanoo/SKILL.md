@@ -218,7 +218,7 @@ always described. An archive is a package on disk; it stays one.
 
 | Key | Meaning |
 |---|---|
-| `nameFrom` | A repo-relative path written by the repository's own `archive` row. **Line 1 is the tag's IDENTITY** — `v1.0.0+1217`, no prefix — at the one moment both the version and the build number are known. **Line 2 is the COMMIT SHA the archive was built from.** |
+| `nameFrom` | A repo-relative path written by the repository's own `archive` row. **Line 1 is the tag's IDENTITY** — `v1.0.0+1217`, no prefix — at the one moment both the version and the build number are known. Its tag name is encoded for nen 1.0 (`+` is `_2b`; `docs/config/workflow.json.md`). **Line 2 is the COMMIT SHA the archive was built from.** |
 
 **Two lines, and the second one is load-bearing.** susanoo and
 [`hatsu:kagutsuchi`](../kagutsuchi/SKILL.md) are separate invocations with a human decision between
@@ -389,7 +389,7 @@ are not one flag apart here.
    this skill again in a fresh worktree at that tip so the property holds by construction.
    **Existence is still not freshness; the send now checks.**
 3. **RETIRED at nen `0.5`: build proof.** A green `nen shu build` writes
-   `.nen/proof/<lane>.json` (`nen.shu.proof/v0.1`: `contract`, `lane`, `verb`, `treeHash`, `at`,
+   `.nen/proof/<lane>.json` (`nen.shu.proof/v1`: `contract`, `lane`, `verb`, `treeHash`, `at`,
    `exitCode`), a red one removes it, and `nen commit check --repo <path> --require-proof <lane>`
    reads it back against **this working copy's** tree — all verified live, by 2026-09-10, at the pin, exit `0`
    (`docs/ab/susanoo.md` § *Retired at nen 0.5*). So before archiving, run that check and quote its
