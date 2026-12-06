@@ -101,6 +101,11 @@ product family, `/hatsu:hiraishin` ports one merged PR to one sibling, and `/hat
 rulings both of them ask for. They are described in [the hub's *Porting work between sibling
 repositories*](README.md#porting-work-between-sibling-repositories); run each with `--dry-run` first.
 
+**Ending a session on a checkable goal.** `/goal` judges the conversation and runs no command. A `Stop`
+hook running `nen goal check --hook claude-code` blocks the stop while the tracker reports the goal
+unmet, and lets the session go on a check error or after three unchanged checks; [`goals.md`](goals.md)
+has the fixed-scope rules, the worked examples and this surface's `.claude/settings.json` wiring.
+
 ## 4 · Maintenance
 
 **To update**, type `/hatsu:bakuryuha` in any session: it fast-forwards the checkout, re-proves the

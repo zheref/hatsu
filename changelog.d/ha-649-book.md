@@ -1,1 +1,0 @@
-`hatsu:book` finds governing declarations by rule ID or description, ranks up to three Hatsu skills for a task and explains named skills with examples. It links the verified source and offers drafts for gaps without executing the results (plugin `0.201.0`, HA#649).
