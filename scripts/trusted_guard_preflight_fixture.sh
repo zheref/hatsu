@@ -30,6 +30,41 @@ ruby "$preflight" --root "$checkout" --check-adapters
 grep -q '  readiness_ci_verdict.mts: not run (' "$fixture/pass.log" \
   || { cat "$fixture/pass.log"; echo 'trusted-guard-preflight-fixture: the readiness verdict was not named as not run' >&2; exit 1; }
 
+# Archive both path forms, irrespective of which one origin/main carries.
+hosted_guards=(plugin-bump-check pr-readiness prose-size-check prose-ambiguity-check surface-mirror-check)
+workflow_dir=.github/workflows
+for name in "${hosted_guards[@]}"; do
+  if [ -f "$checkout/$workflow_dir/$name-pr.yml" ]; then
+    git -C "$checkout" mv "$workflow_dir/$name-pr.yml" "$workflow_dir/$name.yml"
+  fi
+done
+git -C "$checkout" commit -q --allow-empty -m 'fixture: original hosted guard paths'
+git -C "$checkout" update-ref refs/remotes/origin/preflight-original-paths HEAD
+for name in "${hosted_guards[@]}"; do
+  git -C "$checkout" mv "$workflow_dir/$name.yml" "$workflow_dir/$name-pr.yml"
+done
+git -C "$checkout" commit -qm 'fixture: replacement hosted guard paths'
+git -C "$checkout" update-ref refs/remotes/origin/preflight-replacement-paths HEAD
+ruby "$preflight" --root "$checkout" --check-adapters
+for form in original replacement; do
+  ruby "$preflight" --root "$checkout" --base-ref "origin/preflight-$form-paths" --list \
+    | sed -n '/^  /p' > "$fixture/$form-paths.txt"
+  [ "$(grep -vc ' \[PR-only\]$' "$fixture/$form-paths.txt")" -eq 11 ]
+  [ "$(grep -c ' \[PR-only\]$' "$fixture/$form-paths.txt")" -eq 1 ]
+  grep -q '^  readiness_ci_verdict[.]mts .* \[PR-only\]$' "$fixture/$form-paths.txt"
+done
+sed -E 's/-pr[.]yml/.yml/g' "$fixture/replacement-paths.txt" > "$fixture/normalized-paths.txt"
+diff -u "$fixture/original-paths.txt" "$fixture/normalized-paths.txt"
+for name in "${hosted_guards[@]}"; do
+  grep -Fq "$name-pr.yml" "$fixture/replacement-paths.txt"
+done
+echo 'trusted-guard-preflight-fixture: both filename sets list 11 runnable guards and 1 PR-only verdict'
+git -C "$checkout" reset -q --hard refs/remotes/origin/main
+plugin_workflow="$workflow_dir/plugin-bump-check.yml"
+if [ ! -f "$checkout/$plugin_workflow" ]; then
+  plugin_workflow="$workflow_dir/plugin-bump-check-pr.yml"
+fi
+
 # A broken candidate contract must be rejected by the trusted canon guard.
 printf '{invalid json\n' > "$checkout/contracts/direct.registry.json"
 set +e
@@ -107,7 +142,7 @@ git -C "$checkout" clean -q -fd
 for owned in scripts/prose_ambiguity_check.mts contracts/prose.lint.json contracts/prose.lint.baseline.json; do
   [ -f "$checkout/$owned" ] || { echo "trusted-guard-preflight-fixture: origin/main has no $owned" >&2; exit 1; }
 done
-cat >> "$checkout/.github/workflows/plugin-bump-check.yml" <<'YAML'
+cat >> "$checkout/$plugin_workflow" <<'YAML'
   fixture-canon-lint:
     runs-on: ubuntu-latest
     steps:
@@ -117,7 +152,7 @@ git -C "$checkout" add -A
 git -C "$checkout" commit -qm 'fixture: a base workflow running the canon lint'
 git -C "$checkout" update-ref refs/remotes/origin/preflight-canon HEAD
 ruby "$preflight" --root "$checkout" --base-ref origin/preflight-canon --list > "$fixture/canon-list.log" 2>&1 \
-  && grep -Eq '^  prose_ambiguity_check[.]mts [(][^)]*plugin-bump-check[.]yml([,)]|$)' "$fixture/canon-list.log" \
+  && grep -Eq '^  prose_ambiguity_check[.]mts [(][^)]*plugin-bump-check(-pr)?[.]yml([,)]|$)' "$fixture/canon-list.log" \
   || { cat "$fixture/canon-list.log"; echo 'trusted-guard-preflight-fixture: the .mts canon lint was not derived' >&2; exit 1; }
 set +e
 ruby "$preflight" --root "$checkout" --base-ref origin/preflight-canon > "$fixture/canon-lint.log" 2>&1
@@ -174,7 +209,7 @@ set -e
 git -C "$checkout" reset -q --hard refs/remotes/origin/preflight-canon
 
 # Discover unknown scripts from the base workflow and refuse missing wiring.
-cat >> "$checkout/.github/workflows/plugin-bump-check.yml" <<'YAML'
+cat >> "$checkout/$plugin_workflow" <<'YAML'
   fixture-unknown-guard:
     runs-on: ubuntu-latest
     steps:
@@ -188,7 +223,7 @@ set -e
 [ "$code" -eq 2 ] && grep -q 'unrecognized_guard.sh: no local invocation' "$fixture/candidate.log" \
   || { cat "$fixture/candidate.log"; echo 'trusted-guard-preflight-fixture: candidate adapter check did not name the gap' >&2; exit 1; }
 
-git -C "$checkout" add .github/workflows/plugin-bump-check.yml scripts/unrecognized_guard.sh
+git -C "$checkout" add "$plugin_workflow" scripts/unrecognized_guard.sh
 git -C "$checkout" commit -qm 'fixture: add unknown trusted guard'
 git -C "$checkout" update-ref refs/remotes/origin/preflight-unknown HEAD
 set +e

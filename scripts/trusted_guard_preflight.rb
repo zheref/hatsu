@@ -39,6 +39,8 @@ def derive_guards(root)
   fail_preflight('no workflows to inspect') if workflows.empty?
   guards = {}
   workflows.each do |workflow|
+    # Discover by event and script reference at the installed path. A hosted
+    # guard's -pr replacement uses the same adapters as its original filename.
     name = File.basename(workflow)
     # The read-only test runner has its own local lanes.
     next if name == 'unit-tests.yml'
@@ -175,7 +177,10 @@ Dir.mktmpdir('hatsu-trusted-guards-') do |temporary|
   guards = derive_guards(trusted)
   puts "trusted-guard-preflight: base #{base_sha}; guards derived from pull_request_target or pull_request workflows"
   if list_only
-    guards.sort.each { |name, sources| puts "  #{name} (#{sources.uniq.sort.join(', ')})" }
+    guards.sort.each do |name, sources|
+      status = NOT_BEFORE_PR.key?(name) ? ' [PR-only]' : ''
+      puts "  #{name} (#{sources.uniq.sort.join(', ')})#{status}"
+    end
     exit 0
   end
 
