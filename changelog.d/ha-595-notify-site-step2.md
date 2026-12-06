@@ -1,0 +1,3 @@
+### Added
+
+- **The release notifier, step two** (plugin 1.0.4, zheref/hatsu#595): `.github/workflows/notify-site.yml` is installed from the staged template, registered in `REQUIRED_RELEASE_WORKFLOWS`, and `templates/notify-site.yml` is removed. Publishing a release (not a draft or a prerelease) now mints a Jiraiya Bankai App token for `zheref/bankai-site` alone and sends one `source-released` dispatch, so the Bankai site refreshes at once instead of at its next poll. The two secrets live in the GitHub Environment `bankai-site-notify`, restricted to `v*` tags, never as repository secrets. This change should merge only after Hatsu v1.0.3 is tagged, so the first live dispatch is a later, deliberate published release (#595).
