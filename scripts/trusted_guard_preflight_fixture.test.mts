@@ -8,7 +8,11 @@ const scripts = import.meta.dirname;
 const preflight = join(scripts, 'trusted_guard_preflight.rb');
 const baseRef = 'origin/preflight-fixture';
 
-function withCheckout(extraGuards: Record<string, string>, run: (root: string) => void): void {
+const prEvents = ['pull_request_target', 'pull_request'] as const;
+
+function withCheckout(
+  extraGuards: Record<string, string>, run: (root: string) => void, event: (typeof prEvents)[number] = 'pull_request_target',
+): void {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'hatsu-preflight runtime-')));
   function git(...args: string[]): void {
     const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', timeout: 5_000 });
@@ -35,7 +39,9 @@ function withCheckout(extraGuards: Record<string, string>, run: (root: string) =
     // Duplicate workflow references still represent one derived guard.
     commands.push('          bash .trusted/scripts/prose_size_check.sh');
     writeFileSync(join(root, '.github', 'workflows', 'guards.yml'),
-      `on:\n  pull_request_target: {}\njobs:\n  guards:\n    steps:\n      - run: |\n${commands.join('\n')}\n`);
+      `on:\n  ${event}: {}\njobs:\n  guards:\n    steps:\n      - run: |\n${commands.join('\n')}\n`);
+    writeFileSync(join(root, '.github', 'workflows', 'unit-tests.yml'),
+      'on:\n  pull_request: {}\njobs:\n  unit-tests:\n    steps:\n      - run: node .trusted/scripts/unit_tests_ci.mts\n');
     git('init', '-q');
     git('config', 'user.name', 'Hatsu fixture');
     git('config', 'user.email', 'fixture@example.invalid');
@@ -69,21 +75,22 @@ const knownGuards = [
   'workflow_runner_policy_check.rb',
 ];
 
-test('preflight executes the archived API CLI offline and explicitly defers PR-only guards', () => {
+test.each(prEvents)('preflight runs %s guards and excludes the read-only unit-test runner', (event) => {
   withCheckout({}, (root) => {
     // The archived revision supplies executable code even when the candidate changes it.
     writeFileSync(join(root, 'scripts', 'plugin_bump_api_retry.mts'),
       'throw new Error("candidate code must not execute");\n');
     const result = invoke(root, '--base-ref', baseRef);
+    expect(invoke(root, '--check-adapters').status).toBe(0);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toContain('  plugin_bump_api_retry.mts: exit 0\n    changed files: 1\n');
     expect(result.stdout).toContain('  readiness_ci_verdict.mts: not run (');
     expect(result.stdout).toContain('every runnable trusted guard passed');
     expect(reportedNames(result.stdout)).toEqual(knownGuards);
-  });
+  }, event);
 });
 
-test('unknown adapters fail candidate checks while runtime reports every derived guard once', () => {
+test.each(prEvents)('unknown %s adapters fail candidate checks and runtime reports each guard once', (event) => {
   withCheckout({ 'unrecognized_guard.sh': '#!/bin/sh\nexit 0\n' }, (root) => {
     const candidate = invoke(root, '--check-adapters');
     expect(candidate.status).toBe(2);
@@ -96,7 +103,7 @@ test('unknown adapters fail candidate checks while runtime reports every derived
     expect(result.stdout).toContain('  workflow_runner_policy_check.rb: exit 0\n    fixture policy guard ran\n');
     expect(reportedNames(result.stdout)).toEqual([...knownGuards, 'unrecognized_guard.sh'].sort());
     expect(result.stdout).not.toContain('every runnable trusted guard passed');
-  });
+  }, event);
 });
 
 test('a failed guard reports its exit and still runs later guards', () => {

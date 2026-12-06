@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Run the base revision's pull_request_target guards before opening a PR.
+# Run the base revision's pull-request guards before opening a PR.
 require 'psych'
 require 'open3'
 require 'tmpdir'
@@ -32,27 +32,32 @@ VERDICT_LINES = {
   'prose_ambiguity_check.mts' => /^canon-lint: /,
   'plugin_bump_api_retry.mts' => /^changed files: 1$/
 }.freeze
+PULL_REQUEST_EVENTS = %w[pull_request_target pull_request].freeze
 
 def derive_guards(root)
   workflows = Dir[File.join(root, '.github', 'workflows', '*.{yml,yaml}')].sort
   fail_preflight('no workflows to inspect') if workflows.empty?
   guards = {}
   workflows.each do |workflow|
+    name = File.basename(workflow)
+    # The read-only test runner has its own local lanes.
+    next if name == 'unit-tests.yml'
     data = Psych.safe_load(File.read(workflow, encoding: 'UTF-8'), aliases: false)
-    next unless data.is_a?(Hash) && (data['on'] || data[true]).is_a?(Hash)
-    next unless (data['on'] || data[true]).key?('pull_request_target')
+    next unless data.is_a?(Hash)
+    events = data['on'] || data[true]
+    next unless events.is_a?(Hash) && PULL_REQUEST_EVENTS.any? { |event| events.key?(event) }
     (data['jobs'] || {}).each_value do |job|
       next unless job.is_a?(Hash)
       (job['steps'] || []).each do |step|
         next unless step.is_a?(Hash) && step['run'].is_a?(String)
         step['run'].scan(%r{\.trusted/scripts/([A-Za-z0-9_.-]+\.(?:sh|rb|mts|ts))}) do |match|
           guards[match.first] ||= []
-          guards[match.first] << File.basename(workflow)
+          guards[match.first] << name
         end
       end
     end
   end
-  fail_preflight('no trusted scripts derived from pull_request_target workflows') if guards.empty?
+  fail_preflight('no trusted scripts derived from pull_request_target or pull_request workflows') if guards.empty?
   guards
 end
 
@@ -168,7 +173,7 @@ Dir.mktmpdir('hatsu-trusted-guards-') do |temporary|
   Dir.mkdir(trusted)
   command!('tar', '-xf', archive, '-C', trusted)
   guards = derive_guards(trusted)
-  puts "trusted-guard-preflight: base #{base_sha}; guards derived from pull_request_target workflows"
+  puts "trusted-guard-preflight: base #{base_sha}; guards derived from pull_request_target or pull_request workflows"
   if list_only
     guards.sort.each { |name, sources| puts "  #{name} (#{sources.uniq.sort.join(', ')})" }
     exit 0
