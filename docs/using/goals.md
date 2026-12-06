@@ -8,10 +8,9 @@ freeze` and `nen goal check`, merged as zheref/nen#666 at `da985d21`
 sections *`nen goal freeze`* and *`nen goal check`*). Where this page and that reference disagree, the
 reference is right.
 
-> **Availability.** The verbs are on nen's `main` through zheref/nen#666. The latest nen release at the
-> time of writing (2026-12-04), `v0.31.0`, predates it: its `nen goal --help` answers `unknown command
-> 'goal'`. Run `nen goal --help` first; a nen that prints the usage has the verbs, one that does not
-> needs the release that carries zheref/nen#666. Hatsu enables no goal hook on any surface (the ruling
+> **Availability.** The verbs ship in nen `v1.0.0`, the release Hatsu's contract pins. Run
+> `nen goal --help` first; a nen that prints the usage has the verbs, one that does not
+> is older than `v1.0.0`. Hatsu enables no goal hook on any surface (the ruling
 > on HA#551 is recipe only), so everything below is something you install in your own repository.
 
 ## 1 · Why `/goal` alone is not enough
@@ -171,7 +170,7 @@ stdin and **always exits `0` once invoked**, whatever the verdict:
   goal met.
 
 That guarantee starts once the adapter is invoked. The reference leaves errors before family dispatch
-and hook timeouts to the host, and a nen without the `goal` verb is one: on nen `0.31.0`,
+and hook timeouts to the host, and a nen without the `goal` verb is one: on nen below `1.0.0`,
 `nen goal check ... --hook claude-code` exits `2` with a usage error. A host reads that exit by its own
 rule, and the Claude Code and Codex hook references treat exit `2` on `Stop` as keep working, so a hook
 installed on a nen that lacks the verbs can hold every stop until the host's own cap. Run `nen goal --help` and the test
