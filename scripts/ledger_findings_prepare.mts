@@ -44,7 +44,7 @@ type Finding = { id?: unknown; scope?: unknown; severity?: unknown; disposition?
 const unsettled = (record.findings as Finding[]).filter((f) => f?.scope === 'security' && (f.severity === 'critical' || f.severity === 'high') && f.disposition?.state !== 'fixed');
 if (unsettled.length > 0) {
   const ids = unsettled.map((f) => String(f.id));
-  if (json) console.log(JSON.stringify({ contract: 'hatsu.ledger-findings/v0.1', verdict: 'security-unsettled', ids }));
+  if (json) console.log(JSON.stringify({ contract: 'hatsu.ledger-findings/v1', verdict: 'security-unsettled', ids }));
   else console.log(`security-unsettled: ${ids.join(', ')} -- a security finding of severity critical or high is not fixed; the slice is not posted`);
   process.exit(1);
 }
@@ -70,5 +70,5 @@ const copy = walk(record);
 const text = `${JSON.stringify(copy, null, 2)}\n`;
 if (/\/(?:Users|home|private|var|tmp)\//.test(text)) wiring('an absolute path survived relativising; nothing written');
 writeFileSync(flags.out as string, text, { mode: 0o600 });
-if (json) console.log(JSON.stringify({ contract: 'hatsu.ledger-findings/v0.1', verdict: 'prepared', out: flags.out }));
+if (json) console.log(JSON.stringify({ contract: 'hatsu.ledger-findings/v1', verdict: 'prepared', out: flags.out }));
 else console.log(`prepared: ${flags.out} -- ${(record.findings as unknown[]).length} finding(s), absolute paths relativised`);

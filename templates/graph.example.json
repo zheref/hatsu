@@ -1,5 +1,5 @@
 {
-  "contract": "nen.report.graph/v0.1",
+  "contract": "nen.report.graph/v1",
   "caption": "The reporting path after #89: one render verb, two templates, one renderer.",
   "nodes": [
     { "id": "spiritual-message", "label": "hatsu:spiritual-message", "kind": "skill", "change": "changed" },

@@ -385,7 +385,7 @@ suite: __Snapshots__
   added    Settings                 src/__Snapshots__/test_snapshot_Settings.png
 ```
 
-`--json` publishes `nen.shu.evidence/v0.1`. **A repository with no `project.evidence` block is exit
+`--json` publishes `nen.shu.evidence/v1`. **A repository with no `project.evidence` block is exit
 `2` naming it** — the one usage refusal this verb has — and **no changed file matching a glob is exit
 `0` with an empty row set**, never an error. Read those two apart: the first is a declaration to
 write, the second is a truthful "this change re-recorded nothing".

@@ -331,7 +331,7 @@ function runHistoricalFixture(): void {
     assert.ok(!lead.includes('\\[HR-3') && !lead.includes('&lt;surface'), `the lead's link and code span are not escaped\n${lead}`);
     console.log('ok - the status and settles cells are the lead\'s markdown, only a pipe escaped');
   }
-  expect('a record of another contract is refused, never rendered', run(['render', '--record', bad, '--hr', 'HR-1', '--status', 'ruled', '--settles', 'x']), 2, null, /contract is not nen\.stop\.answer\/v0\.1/);
+  expect('a record of another contract is refused, never rendered', run(['render', '--record', bad, '--hr', 'HR-1', '--status', 'ruled', '--settles', 'x']), 2, null, /contract is not nen\.stop\.answer\/v0\.1 or nen\.stop\.answer\/v1,/);
   const badPick = recordFile(join(scratch, 'bp'), { ...base, id: 'R-2026-10-23-06', pick: 'Z' });
   expect('a pick that is no option key is refused', run(['render', '--record', badPick, '--hr', 'HR-1', '--status', 'ruled', '--settles', 'x']), 2, null, /pick is none of the option keys/);
   expect('a malformed --hr is refused', run(['render', '--record', picked, '--hr', 'HR-x', '--status', 'ruled', '--settles', 'x']), 2, null, /--hr must be HR-<n>/);
@@ -353,6 +353,10 @@ function runHistoricalFixture(): void {
   const d5 = join(scratch, 'd5', 'ruling-records');
   recordFile(d5, { ...base, contract: 'nen.stop.answer/v0.2' });
   expect('a record of a newer contract is wiring in check', run(['check', '--roster', roster(join(scratch, 'd5'), [row])]), 2, null, /frozen at the nen pin/);
+  // HATSU-W15: nen 1.0 renames the id to nen.stop.answer/v1 with the shape unchanged; that record checks clean.
+  const d5v1 = join(scratch, 'd5v1', 'ruling-records');
+  recordFile(d5v1, { ...base, contract: 'nen.stop.answer/v1' });
+  expect('a nen 1.0 nen.stop.answer/v1 record matches its row', run(['check', '--roster', roster(join(scratch, 'd5v1'), [row])]), 0, /1 ROSTER rows match their records/);
   const d6 = join(scratch, 'd6', 'ruling-records');
   recordFile(d6, base);
   writeFileSync(join(d6, 'x\n::warning::forged.json'), '{}');
@@ -387,6 +391,19 @@ function runHistoricalFixture(): void {
   expect('a second identical export is a no-op', exp(), 0, /already holds/);
   writeFileSync(join(out, `${stem(base)}.json`), '{}\n');
   expect('a conflicting copy is never replaced', exp(), 1, /exists with other content/);
+  // HATSU-W15 (HA-PR-#651 review 1): nen 1.0 shows a saved /v0.1 answer as /v1; the held /v0.1 copy is kept.
+  const v01Copy = `${JSON.stringify(base, null, 2)}\n`;
+  writeFileSync(join(out, `${stem(base)}.json`), v01Copy);
+  writeFileSync(show, JSON.stringify({ records: [{ ...base, contract: 'nen.stop.answer/v1' }] }));
+  expect('a /v1 re-export of a held /v0.1 copy is a no-op that keeps the copy', exp(), 0, /already holds R-2026-10-23-01 \(as nen\.stop\.answer\/v0\.1; kept\)/);
+  assert.equal(readFileSync(join(out, `${stem(base)}.json`), 'utf8'), v01Copy, 'the /v0.1 copy is never rewritten');
+  writeFileSync(show, JSON.stringify({ records: [{ ...base, contract: 'nen.stop.answer/v1', question: 'another question' }] }));
+  expect('a /v1 record that differs beyond its id still conflicts', exp(), 1, /exists with other content/);
+  // HA-PR-#651 re-review: a held copy carrying a key the export never writes is other content, whatever its id.
+  writeFileSync(show, JSON.stringify({ records: [{ ...base, contract: 'nen.stop.answer/v1' }] }));
+  writeFileSync(join(out, `${stem(base)}.json`), `${JSON.stringify({ ...base, hostPath: '/x' }, null, 2)}\n`);
+  expect('a held /v0.1 copy with an extra key still conflicts with its /v1 re-export', exp(), 1, /exists with other content/);
+  writeFileSync(show, JSON.stringify({ effortId: base.effortId, directory: '/x', records: [{ ...base, hostPath: '/Users/someone/private' }] }));
   expect('an id not in the ledger is a finding', exp(stubEnv, 'R-2026-10-23-77'), 1, /not in effort/);
   expect('a ledger nen could not read is wiring', exp({ ...stubEnv, STUB_EXIT: '1' }), 2, null, /could not read the ledger \(exit 1\)/);
   writeFileSync(show, JSON.stringify({ records: [{ ...base, id: 'R-2026-10-23-11', typed: 'Ask zz-secret\nfirst', kind: 'typed', pick: null }] }));
@@ -680,6 +697,10 @@ export function runInventoryFixture(): void {
     expect('a same-record worktree rerender succeeds', local, 0);
     assert.equal(local.stdout, original.stdout);
     expect('a same-record render keeps its id', render(392, 'none', canonical), 1, null, /keeps HR-391 at effort worktree/);
+    // HATSU-W15 (HA-PR-#651 review 1): the same record under nen 1.0's /v1 id is one owner, never two.
+    const v1Same = recordFile(join(scratch, 'v1-same'), { ...base, contract: 'nen.stop.answer/v1' });
+    expect('a /v1 copy of the held /v0.1 record rerenders at its id', render(391, 'none', v1Same), 0);
+    expect('a /v1 copy of the held /v0.1 record keeps its id', render(392, 'none', v1Same), 1, null, /keeps HR-391 at effort worktree/);
     expect('moving a record onto an occupied PR id names the requested holder',
       render(384, 'open', canonical), 1, /^$/, /HR-384 is held by PR #572/);
     expect('a new record cannot take the worktree id', render(391, 'none', typed), 1, null, /held by effort worktree/);

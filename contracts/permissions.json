@@ -1,5 +1,5 @@
 {
-  "contract": "hatsu.permissions/v0.1",
+  "contract": "hatsu.permissions/v1",
   "$comment": "The ONE source of every permission pack (zheref/hatsu#85). These are the commands Hatsu's skills actually run, scoped to the repository the session stands in, its linked worktrees, and the repositories nen/repos.json declares as associated (consumers, maintained_tools). Anything outside that scope -- another repository, a system setting, a credential store, an elevation -- is deliberately absent and keeps prompting. scripts/permissions_pack.sh renders this file into each surface's own permission and hook files; the maintainer's rulings of 2026-09-19: a session is never asked about an action scoped to the current project or its associated repositories. The deny rows are a second line: hooks/guard-base-branch.sh is the guard that parses a push and refuses the base branch and force forms whatever the spelling.",
   "scope": {
     "repository": "the checkout the session stands in",

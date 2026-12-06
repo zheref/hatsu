@@ -76,8 +76,8 @@ nen review ledger decide --repo <path> --branch <branch> [--pr <N>] --json \
 
 **Raise only `raise[]`'s personas.** A returned reviewer, raised or adapted, is `record --outcome
 ran`, a budget skip `--outcome skipped-exhausted`; either misused, exit `2`. **A spent reviewer meeting a new head gets one bounded delta pass**: the diff since its last head, both
-named; `used` never passes the cap. Record `delta` only after the 0.31 pin is on main and every
-participating runner bootstrapped 0.31.0. Until then, retain the bounded review separately; write no delta row.
+named; `used` never passes the cap. Record `delta` only on a nen reading delta rows (0.31 or later; all 1.0
+binaries do); on an older one keep the bounded review separate, no delta row.
 
 ## 3. An unread persona is a **gap**
 

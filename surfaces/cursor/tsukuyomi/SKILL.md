@@ -243,7 +243,7 @@ nen shu test-report --repo <path> [--lane <lane>] [--from-artifacts] [--json]
 It declares nothing of its own — it runs `project.verbs.<lane>.test` and reads *that* row's
 `artifacts` — and parses JUnit XML (one file, or a whole directory of them, merged), the
 `testResults[].assertionResults[]` JSON a JavaScript runner writes, and the JSON summary a **declared**
-result-bundle extraction step writes, into `nen.shu.test-report/v0.1`: a row per test (`name`, `suite`,
+result-bundle extraction step writes, into `nen.shu.test-report/v1`: a row per test (`name`, `suite`,
 `status`, `durationMs`) and the four counts. Verified live, by 2026-09-10, at `v0.5.0` against a declared `test` row,
 exit `1` with the report absent — *"no test report at Reports/junit.xml. The declaration names it
 under the lane's 'test' verb 'artifacts' and it is not there: either the runner writes its report
