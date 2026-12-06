@@ -81,7 +81,7 @@ read from a registry that does not know it.
 (exit 1)
 
 $ nen repo scenario --repo <reference-repo checkout> --target zheref/kro-pwa
-nen: 'zheref/kro-pwa' is not a consumer in <checkout>\schemas\repos.json. Its scenario cannot be
+nen: 'zheref/kro-pwa' is not a consumer. Its scenario cannot be
 read from a registry that does not know it.
 (exit 1)
 ```
