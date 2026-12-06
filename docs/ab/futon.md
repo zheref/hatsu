@@ -163,11 +163,11 @@ repo: <reference-repo>
 band: medium -> medium
 terminal: (none -- build-only)
 ```
-The same refusal reproduces for `RF` (`<product-repo-F>`), which `schemas/repos.json` records under
+The same refusal reproduces for `RF` (`kro-pwa`), which is recorded under
 `pending_onboarding`, not `consumers`:
 ```
 $ nen parse futon --repo <reference-repo> "RF@high"
-nen: 'RF' resolves to '<product-repo-F>' in this registry's own product_codes, but no owner is
+nen: 'RF' resolves to 'zheref/kro-pwa' in this registry's own product_codes, but no owner is
 recorded for it (it names no consumer) ...
 exit 2
 ```

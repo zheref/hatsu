@@ -161,7 +161,7 @@ nen pr: could not fetch zheref/hatsu#14 reviews: gh: Unprocessable Entity (HTTP 
 
 **A live target reproducing the schema-validation shape today was not found.** Checked, at
 `2026-09-02T02:28:17Z`, every other currently-open PR this session has read access to
-(the migration tracker (private), `RA-PR-#509`, `RF-PR-#86`, `RB-PR-#186`,
+(the migration tracker (private), `RA-PR-#509`, `zheref/kro-pwa`, `RB-PR-#186`,
 `BS-PR-#21`, `BS-PR-#23`, `RD-PR-#22`) — none carries a lone `PENDING` review;
 each has either zero, or two or more, reviews. The bug class stays documented on the strength of the
 original live reproduction (both transcripts above are genuine, not fabricated) and the reviewer's
