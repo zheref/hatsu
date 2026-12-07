@@ -25,13 +25,19 @@ set -uo pipefail
 
 root="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 workflow="$root/.github/workflows/surface-mirror-check.yml"
+replacement="$root/.github/workflows/surface-mirror-check-pr.yml"
 guard="$root/scripts/surface_mirror_check.sh"
 fails=0
 
 fail() { printf 'FAIL  %s\n' "$*" >&2; fails=$((fails + 1)); }
 pass() { printf 'ok    %s\n' "$*"; }
 
-[ -f "$workflow" ] || { echo "no such workflow: $workflow" >&2; exit 2; }
+if [ -f "$workflow" ] && [ -f "$replacement" ]; then
+  echo 'expected exactly one surface mirror guard workflow path' >&2
+  exit 2
+fi
+[ -f "$workflow" ] || workflow="$replacement"
+[ -f "$workflow" ] || { echo 'no surface mirror guard workflow found' >&2; exit 2; }
 [ -f "$guard" ]    || { echo "no such guard: $guard" >&2; exit 2; }
 
 # --- the wake conditions, read live out of the workflow, one at a time -------
@@ -39,7 +45,7 @@ wake="$(
   ruby -ryaml -e '
     doc = YAML.safe_load(File.read(ARGV[0]), aliases: true)
     on  = doc["on"] || doc[true]
-    pr  = (on || {})["pull_request_target"] || {}
+    pr  = (on || {})["pull_request_target"] || (on || {})["pull_request"] || {}
     job = (doc["jobs"] || {}).fetch("surface-mirror-check", {})
     puts "EVENT=#{(on || {}).keys.sort.join(",")}"
     puts "TYPES=#{Array(pr["types"]).sort.join(",")}"
@@ -55,9 +61,10 @@ paths="$(printf '%s\n' "$wake" | sed -n 's/^PATHS=//p')"
 job_if="$(printf '%s\n' "$wake" | sed -n 's/^IF=//p')"
 
 # 1 · the event
-[ "$event" = "pull_request_target" ] \
-  && pass "event is exactly pull_request_target" \
-  || fail "event set is '$event', expected exactly 'pull_request_target'"
+case "$event" in
+  pull_request_target|pull_request) pass "one supported event, $event" ;;
+  *) fail "event set is '$event', expected one pull request event" ;;
+esac
 
 # 2 · each type, independently
 #

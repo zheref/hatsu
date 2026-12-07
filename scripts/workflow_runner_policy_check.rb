@@ -63,6 +63,16 @@ end
 # with its guard step frozen; step two installed it and listed it here.
 PORTABLE_HOSTED_WORKFLOWS = %w[plugin-bump-check.yml surface-mirror-check.yml pr-readiness.yml prose-size-check.yml prose-ambiguity-check.yml].freeze
 
+# #659: exactly one installed path per guard while #661 moves the workflow files.
+# Resolve only these explicit replacements to the existing policy table keys.
+PORTABLE_HOSTED_ALIASES = {
+  "plugin-bump-check-pr.yml" => "plugin-bump-check.yml",
+  "surface-mirror-check-pr.yml" => "surface-mirror-check.yml",
+  "pr-readiness-pr.yml" => "pr-readiness.yml",
+  "prose-size-check-pr.yml" => "prose-size-check.yml",
+  "prose-ambiguity-check-pr.yml" => "prose-ambiguity-check.yml"
+}.freeze
+
 # REGISTERED AHEAD OF ITS FILE, A PERMANENT TIER (docs/GATE-CONFIGURATION.md,
 # the new-workflow rule; Chrollo, hanten on #135): a portable, hosted
 # pull-request workflow this policy knows and judges wherever it sits, staged
@@ -182,7 +192,7 @@ RELEASE_STEPS = [
 ].freeze
 
 PRIVILEGED_WORKFLOWS = (PORTABLE_HOSTED_WORKFLOWS + PENDING_HOSTED_WORKFLOWS + BUILDER_WORKFLOWS).freeze
-KNOWN_WORKFLOWS = (PRIVILEGED_WORKFLOWS +
+KNOWN_WORKFLOWS = (PRIVILEGED_WORKFLOWS + PORTABLE_HOSTED_ALIASES.keys +
   PENDING_UNIT_TEST_WORKFLOWS + REQUIRED_UNIT_TEST_WORKFLOWS + RELEASE_WORKFLOWS).freeze
 
 EXPECTED_JOBS = {
@@ -250,7 +260,9 @@ READINESS_CONCURRENCY_GROUP = 'pr-readiness-${{ github.event.pull_request.number
 # an input (the stamp source, and the manifest --manifest renders into every
 # mirror); `surfaces/**` is NOT (it is the GENERATED OUTPUT this workflow
 # itself writes, never an input to wake on — see the workflow's own comment).
-REGENERATE_PATHS = %w[
+REGENERATE_GUARD_PATH = ".github/workflows/surface-mirror-check.yml".freeze
+REGENERATE_RENAMED_GUARD_PATH = ".github/workflows/#{PORTABLE_HOSTED_ALIASES.key(File.basename(REGENERATE_GUARD_PATH))}".freeze
+REGENERATE_PATHS = %W[
   claude/**
   .claude-plugin/**
   contracts/**
@@ -258,7 +270,7 @@ REGENERATE_PATHS = %w[
   nen/**
   scripts/surface_*
   templates/**
-  .github/workflows/surface-mirror-check.yml
+  #{REGENERATE_GUARD_PATH}
 ].freeze
 
 # Per-(workflow, event) expected `paths:` filter. A workflow/event pair absent
@@ -1917,8 +1929,7 @@ end
 # is per-workflow (see CANCEL_IN_PROGRESS_REQUIRED / _FORBIDDEN); `pr-readiness.yml`
 # has its own per-PR non-cancelling concurrency policy in
 # validate_readiness_concurrency.
-def validate_concurrency(path, root)
-  basename = File.basename(path)
+def validate_concurrency(path, root, basename: File.basename(path))
   concurrency = mapping(root.fetch("concurrency") { fail_policy("#{path} has no concurrency block") }, "#{path} concurrency")
   fail_policy("#{path} concurrency must declare a group") unless concurrency.key?("group")
   extra = concurrency.keys - %w[group cancel-in-progress]
@@ -2211,6 +2222,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
   root = mapping(document.root, path)
   triggers = mapping(root.fetch("on") { fail_policy("#{path} has no on mapping") }, "#{path} on")
   basename = File.basename(path)
+  basename = PORTABLE_HOSTED_ALIASES.fetch(basename, basename)
   expected_shapes = ALLOWED_TYPE_SHAPES.fetch(basename) { fail_policy("#{path} has no declared trigger policy") }
   ordinary_pr = triggers.key?("pull_request")
   if ordinary_pr
@@ -2233,7 +2245,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
     # pr-readiness.yml must judge every pull request, so they carry no filter;
     # surface-mirror-check.yml's own job only reads the surface-relevant tree,
     # so it may.
-    expected_paths = EXPECTED_PATHS.dig(File.basename(path), event)
+    expected_paths = EXPECTED_PATHS.dig(basename, event)
     allowed_keys = expected_paths ? %w[paths types] : %w[types]
     fail_policy("#{path} #{event} has unexpected keys") unless trigger.keys.sort == allowed_keys
     next unless expected_paths
@@ -2251,14 +2263,14 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
     permissions = mapping(root["permissions"], "#{path} permissions").transform_values { |node| scalar(node) }
     fail_policy("#{path} pull_request permissions must match the declared permissions") unless permissions == expected_permissions
   end
-  validate_concurrency(path, root) unless File.basename(path) == "pr-readiness.yml"
+  validate_concurrency(path, root, basename: basename) unless basename == "pr-readiness.yml"
 
   jobs = mapping(root.fetch("jobs") { fail_policy("#{path} has no jobs mapping") }, "#{path} jobs")
-  expected_job = EXPECTED_JOBS.fetch(File.basename(path)) { fail_policy("#{path} has no declared job policy") }
+  expected_job = EXPECTED_JOBS.fetch(basename) { fail_policy("#{path} has no declared job policy") }
   fail_policy("#{path} job id must be exactly #{expected_job}") unless jobs.keys == [expected_job]
   jobs.each do |job_name, job_node|
     job = mapping(job_node, "#{path} job #{job_name}")
-    allowed_guards = ALLOWED_JOB_GUARDS.fetch(File.basename(path)) { fail_policy("#{path} has no declared job guard") }
+    allowed_guards = ALLOWED_JOB_GUARDS.fetch(basename) { fail_policy("#{path} has no declared job guard") }
     if targets_pr && !allowed_guards.include?(scalar(job["if"]))
       shapes = allowed_guards.length > 1 ? "bare or with the draft-skip conjunction" : "with the draft-skip conjunction"
       fail_policy("#{path} job #{job_name} needs the same-repository job guard, #{shapes}")
@@ -2270,7 +2282,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
     runner = runner_node.is_a?(Psych::Nodes::Sequence) ? sequence(runner_node, "runs-on") : scalar(runner_node)
     allowed = approved_runner?(runner)
     fail_policy("#{path} job #{job_name} uses an unapproved runner #{runner.inspect}") unless allowed
-    if (PORTABLE_HOSTED_WORKFLOWS + PENDING_HOSTED_WORKFLOWS).include?(File.basename(path)) && runner != HOSTED_RUNNER
+    if (PORTABLE_HOSTED_WORKFLOWS + PENDING_HOSTED_WORKFLOWS).include?(basename) && runner != HOSTED_RUNNER
       fail_policy("#{path} is portable and must use GitHub-hosted ubuntu-latest")
     end
 
@@ -2282,7 +2294,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
     steps = steps_node.children
     step_maps = steps.each_with_index.map { |node, index| mapping(node, "#{path} job #{job_name} step #{index + 1}") }
     step_names = step_maps.map { |step| scalar(step["name"]) }
-    fail_policy("#{path} job #{job_name} step set or order changed") unless ALLOWED_STEP_SHAPES.fetch(File.basename(path)).include?(step_names)
+    fail_policy("#{path} job #{job_name} step set or order changed") unless ALLOWED_STEP_SHAPES.fetch(basename).include?(step_names)
     pr_checkouts = ordinary_pr ? PULL_REQUEST_CHECKOUT_STEPS : {}
     pr_checkouts.each do |name, frozen|
       if name == PULL_REQUEST_CHECKOUT_STEPS.keys.first && step_names.include?(TRAILER_GUARD_STEP)
@@ -2299,10 +2311,10 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
     rendered = false
     integrity_rendered = false
     # The nen digest step (zheref/hatsu#230) and the bootstrap beside it.
-    digest_name, digest_frozen = NEN_DIGEST_STEPS[File.basename(path)]
+    digest_name, digest_frozen = NEN_DIGEST_STEPS[basename]
     carries_digest = digest_name && step_names.include?(digest_name)
     bootstrap_step = step_maps.find { |step| scalar(step["name"]).to_s.start_with?("Bootstrap nen at ") }
-    if File.basename(path) == "pr-readiness.yml"
+    if basename == "pr-readiness.yml"
       # The legacy event distinguishes forms by checkout pin. The ordinary PR
       # forms share the pin, so use Tenkai's policy-step environment there.
       head_step = step_maps.find { |step| scalar(step["name"]) == READINESS_FROZEN_STEPS.keys.first }
@@ -2328,7 +2340,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
     if carries_digest && bootstrap_step && scalar(bootstrap_step["run"]).to_s.include?("--version")
       fail_policy("#{path} step #{scalar(bootstrap_step["name"]).inspect} runs the bootstrapped nen (--version) before #{digest_name.inspect} has checked it")
     end
-    if File.basename(path) == "pr-readiness.yml"
+    if basename == "pr-readiness.yml"
       if rendered
         pin_step = step_maps.find { |step| scalar(step["name"]) == "Read the pinned nen ref from trusted nen/contract.json" }
         pin_env = pin_step && pin_step["env"] ? mapping(pin_step["env"], "#{path} rendered pin env") : {}
@@ -2352,14 +2364,14 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
         extra_env = integrity_rendered ? READINESS_INTEGRITY_ENV : READINESS_RENDERED_ENV
       end
     end
-    if File.basename(path) == "surface-mirror-check.yml"
+    if basename == "surface-mirror-check.yml"
       require_frozen_step(step_maps.find { |step| scalar(step["name"]) == DRIFT_STEP }, [DRIFT_FROZEN_GUARD, DRIFT_FROZEN_GUARD_NEXT], "#{path} #{DRIFT_STEP.inspect}")
     end
-    if File.basename(path) == PROSE_WORKFLOW
+    if basename == PROSE_WORKFLOW
       require_frozen_step(step_maps.find { |step| scalar(step["name"]) == PROSE_GUARD_STEP }, PROSE_FROZEN_GUARD,
                           "#{path} #{PROSE_GUARD_STEP.inspect}")
     end
-    if File.basename(path) == CANON_LINT_WORKFLOW
+    if basename == CANON_LINT_WORKFLOW
       if step_names == CANON_LINT_NEN_STEPS
         extra_env = ["SCRIPT_SHA256"]
         CANON_LINT_NEN_FROZEN_STEPS.each do |name, frozen|
@@ -2375,7 +2387,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
         extra_uses = [CANON_LINT_NODE_USES]
       end
     end
-    if File.basename(path) == "plugin-bump-check.yml"
+    if basename == "plugin-bump-check.yml"
       node_step = step_maps.find { |step| scalar(step["name"]) == PLUGIN_BUMP_NODE_STEP }
       step_maps.each do |step|
         if scalar(step["uses"]) == CANON_LINT_NODE_USES && scalar(step["name"]) != PLUGIN_BUMP_NODE_STEP
@@ -2389,7 +2401,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
         extra_uses = [CANON_LINT_NODE_USES]
       end
     end
-    if File.basename(path) == "plugin-bump-check.yml" && step_names.include?(TRAILER_GUARD_STEP)
+    if basename == "plugin-bump-check.yml" && step_names.include?(TRAILER_GUARD_STEP)
       trailer_step = step_maps.find { |step| scalar(step["name"]) == TRAILER_GUARD_STEP }
       require_frozen_step(trailer_step, TRAILER_FROZEN_GUARD, "#{path} #{TRAILER_GUARD_STEP.inspect}")
       head_step = step_maps.find { |step| scalar(step["name"]) == "Checkout PR head (data only — nothing from here is executed)" }
@@ -2398,15 +2410,15 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
     end
     # The canon-contracts step in its one admitted form wherever
     # surface-mirror-check.yml carries it (zheref/hatsu#223, both steps landed).
-    if File.basename(path) == "surface-mirror-check.yml" && step_names.include?(CANON_CONTRACTS_STEP)
+    if basename == "surface-mirror-check.yml" && step_names.include?(CANON_CONTRACTS_STEP)
       require_frozen_step(step_maps.find { |step| scalar(step["name"]) == CANON_CONTRACTS_STEP }, CANON_CONTRACTS_FROZEN,
                           "#{path} #{CANON_CONTRACTS_STEP.inspect}")
     end
-    if File.basename(path) == "surface-mirror-check.yml" && step_names.include?(DIRECT_MATRIX_STEP)
+    if basename == "surface-mirror-check.yml" && step_names.include?(DIRECT_MATRIX_STEP)
       require_frozen_step(step_maps.find { |step| scalar(step["name"]) == DIRECT_MATRIX_STEP }, DIRECT_MATRIX_FROZEN,
                           "#{path} #{DIRECT_MATRIX_STEP.inspect}")
     end
-    if File.basename(path) == "surface-mirror-check.yml" && step_names.include?(REDACTION_FIXTURE_STEP)
+    if basename == "surface-mirror-check.yml" && step_names.include?(REDACTION_FIXTURE_STEP)
       require_frozen_step(step_maps.find { |step| scalar(step["name"]) == REDACTION_FIXTURE_STEP }, REDACTION_FIXTURE_FROZEN,
                           "#{path} #{REDACTION_FIXTURE_STEP.inspect}")
     end
@@ -2416,7 +2428,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
       require_frozen_step(step_maps.find { |step| scalar(step["name"]) == digest_name }, digest_frozen, "#{path} #{digest_name.inspect}")
     end
     if digest_name && bootstrap_step
-      bootstrap_form = if File.basename(path) == CANON_LINT_WORKFLOW
+      bootstrap_form = if basename == CANON_LINT_WORKFLOW
                          CANON_LINT_NEN_BOOTSTRAP
                        elsif carries_digest
                          NEN_BOOTSTRAP_NEXT
@@ -2430,9 +2442,9 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
                                   extra_uses: extra_uses, extra_env: extra_env)
     starter = step_maps.first
     finisher = step_maps.last
-    expected_check_name = File.basename(path) == "plugin-bump-check.yml" ? "check" : job_name
+    expected_check_name = basename == "plugin-bump-check.yml" ? "check" : job_name
     exact_name = /(?:^|\s)-f name=#{Regexp.escape(expected_check_name)}(?:\s|$)/
-    creation = CHECK_CREATION.fetch(File.basename(path)) { fail_policy("#{path} has no declared check-creation policy") }
+    creation = CHECK_CREATION.fetch(basename) { fail_policy("#{path} has no declared check-creation policy") }
     if creation == :start
       start_env = mapping(starter["env"], "#{path} exact-head check env")
       unless scalar(starter["id"]) == "head_check" && scalar(start_env["HEAD_SHA"]) == "${{ github.event.pull_request.head.sha }}" && scalar(starter["run"])&.match?(exact_name)
@@ -2556,7 +2568,7 @@ def validate_workflow(path, hatsu: false, require_non_cancelling_readiness: fals
         refuse_run_expressions(path, step_map)
       end
     end
-    REQUIRED_STEP_ARGS.fetch(File.basename(path), {}).each do |step_name, spec|
+    REQUIRED_STEP_ARGS.fetch(basename, {}).each do |step_name, spec|
       step = step_maps.find { |candidate| scalar(candidate["name"]) == step_name }
       fail_policy("#{path} has no step named #{step_name.inspect}") unless step
       # #131's exact next form runs the TypeScript reader from .trusted. That
@@ -2774,7 +2786,13 @@ def validate_repo(root, announce: true)
   paths = Dir.glob(File.join(root, ".github/workflows/*.{yml,yaml}")).sort
   fail_policy("#{root} has no workflows") if paths.empty?
   basenames = paths.map { |path| File.basename(path) }
-  missing = (PORTABLE_HOSTED_WORKFLOWS + REQUIRED_UNIT_TEST_WORKFLOWS + REQUIRED_RELEASE_WORKFLOWS) - basenames
+  PORTABLE_HOSTED_ALIASES.each do |replacement, original|
+    if basenames.include?(original) && basenames.include?(replacement)
+      fail_policy("#{root} carries both #{original} and #{replacement}; install exactly one path for this guard")
+    end
+  end
+  installed = basenames.map { |name| PORTABLE_HOSTED_ALIASES.fetch(name, name) }
+  missing = (PORTABLE_HOSTED_WORKFLOWS + REQUIRED_UNIT_TEST_WORKFLOWS + REQUIRED_RELEASE_WORKFLOWS) - installed
   fail_policy("#{root} is missing required workflows: #{missing.join(', ')}") unless missing.empty?
   unknown = basenames - KNOWN_WORKFLOWS
   fail_policy("#{root} carries undeclared workflow(s): #{unknown.join(', ')} — every workflow under .github/workflows/ needs a declared policy entry before it can be trusted") unless unknown.empty?
@@ -2784,7 +2802,8 @@ def validate_repo(root, announce: true)
     elsif RELEASE_WORKFLOWS.include?(File.basename(path))
       validate_release_workflow(path)
     elsif BUILDER_WORKFLOWS.include?(File.basename(path))
-      validate_builder_workflow(path)
+      guard = basenames.include?(File.basename(REGENERATE_RENAMED_GUARD_PATH)) ? REGENERATE_RENAMED_GUARD_PATH : REGENERATE_GUARD_PATH
+      validate_builder_workflow(path, guard)
     else
       validate_workflow(path, hatsu: File.file?(File.join(root, "templates/pr-readiness.yml")))
     end
@@ -2810,7 +2829,7 @@ end
 # `main` — every change to `surfaces/` reaches `main` only through the pull
 # request this job opens, which `surface-mirror-check` then judges exactly
 # like any other.
-def validate_builder_workflow(path)
+def validate_builder_workflow(path, installed_guard)
   document = Psych.parse_file(path)
   fail_policy("#{path} is empty or carries no YAML document") unless document && document.root
   reject_duplicate_keys(document.root, path)
@@ -2832,6 +2851,9 @@ def validate_builder_workflow(path)
     fail_policy("#{path} #{event} has unexpected keys") unless trigger.keys.sort == expected.keys.sort
     expected.each do |key, expected_value|
       actual_value = sequence(trigger.fetch(key) { fail_policy("#{path} #{event} has no #{key}") }, "#{path} #{event} #{key}")
+      if event == "push" && key == "paths"
+        expected_value = expected_value.map { |input| input == REGENERATE_GUARD_PATH ? installed_guard : input }
+      end
       fail_policy("#{path} #{event} #{key} changed") unless actual_value == expected_value
     end
   end
@@ -2984,9 +3006,58 @@ def self_test(root)
   fail_policy("same-repository predicate admitted another repository") if same_repository?("other/repo", "other/repo")
 
   Dir.mktmpdir("hatsu-workflow-policy") do |tmp|
-    FileUtils.mkdir_p(File.join(tmp, ".github/workflows"))
-    Dir.glob(File.join(root, ".github/workflows/*.{yml,yaml}")).each { |path| FileUtils.cp(path, File.join(tmp, ".github/workflows")) }
+    workflows = File.join(tmp, ".github/workflows")
+    FileUtils.mkdir_p(workflows)
+    Dir.glob(File.join(root, ".github/workflows/*.{yml,yaml}")).each { |path| FileUtils.cp(path, workflows) }
     validate_repo(tmp, announce: false)
+    # Keep the builder filter in sync only when a fixture moves the guard.
+    sync_builder = lambda do |dir|
+      builder = File.join(dir, "surface-mirror-regenerate.yml")
+      next unless File.file?(builder)
+      renamed = File.file?(File.join(dir, File.basename(REGENERATE_RENAMED_GUARD_PATH)))
+      from, to = renamed ? [REGENERATE_GUARD_PATH, REGENERATE_RENAMED_GUARD_PATH] : [REGENERATE_RENAMED_GUARD_PATH, REGENERATE_GUARD_PATH]
+      File.write(builder, File.read(builder).gsub(from, to))
+    end
+    installed_names = PORTABLE_HOSTED_ALIASES.to_h do |replacement, original|
+      old_path = File.join(workflows, original)
+      new_path = File.join(workflows, replacement)
+      if File.exist?(new_path)
+        FileUtils.mv(new_path, old_path)
+        [original, replacement]
+      else
+        [original, original]
+      end
+    end
+    sync_builder.call(workflows)
+    validate_repo(tmp, announce: false)
+    PORTABLE_HOSTED_ALIASES.each do |replacement, original|
+      FileUtils.mv(File.join(workflows, original), File.join(workflows, replacement))
+    end
+    sync_builder.call(workflows)
+    validate_repo(tmp, announce: false)
+    PORTABLE_HOSTED_ALIASES.each do |replacement, original|
+      old_path = File.join(workflows, original)
+      new_path = File.join(workflows, replacement)
+      source = File.read(new_path)
+      FileUtils.cp(new_path, old_path)
+      expect_rejected("both paths for #{original}", /install exactly one path/) { validate_repo(tmp, announce: false) }
+      FileUtils.rm(old_path)
+      FileUtils.rm(new_path)
+      expect_rejected("neither path for #{original}", /missing required workflows/) { validate_repo(tmp, announce: false) }
+
+      loose_runner = fixture_sub("portable host for #{original}", source,
+                                 "runs-on: ubuntu-latest", "runs-on: [self-hosted, Linux, X64, pool-fixture]")
+      [old_path, new_path].each do |path|
+        File.write(path, loose_runner)
+        sync_builder.call(workflows)
+        expect_rejected("loosened host at #{File.basename(path)}", /is portable and must use GitHub-hosted ubuntu-latest/) do
+          validate_repo(tmp, announce: false)
+        end
+        FileUtils.rm(path)
+      end
+      File.write(old_path, source)
+      sync_builder.call(workflows)
+    end
     # Keep exercising the legacy fixtures once the installed workflows move.
     # The source workflows are validated as installed above and at the CLI exit.
     PORTABLE_HOSTED_WORKFLOWS.each do |name|
@@ -3338,7 +3409,7 @@ def self_test(root)
           runs-on: ubuntu-latest
           steps: []
     YAML
-    expect_rejected("new workflow with an unexpected event") { validate_repo(tmp) }
+    expect_rejected("new workflow with an unexpected event", /carries undeclared workflow\(s\): untrusted-new\.yml/) { validate_repo(tmp) }
 
     FileUtils.rm(extra)
     hostile.call("changed pull_request_target types", plugin, original, /^    types: \[.*\]\n/, "    types: [closed]\n")
@@ -3394,7 +3465,7 @@ def self_test(root)
     File.write(plugin, original)
     File.write(extra, "name: first\nname: second\non:\n  pull_request_target:\njobs: {}\n")
     # The drift step's live form is one of the admitted forms (zheref/hatsu#289 item 2, #597 step 1) and a tampered body is refused.
-    live_surface = Psych.parse_file(File.join(root, ".github/workflows/surface-mirror-check.yml"))
+    live_surface = Psych.parse_file(File.join(root, ".github/workflows", installed_names.fetch("surface-mirror-check.yml")))
     live_steps = mapping(mapping(mapping(live_surface.root, "surface").fetch("jobs"), "jobs").fetch("surface-mirror-check"), "surface-mirror-check").fetch("steps")
     live_drift = live_steps.children.map { |s| mapping(s, "self-test step") }.find { |s| scalar(s["name"]) == DRIFT_STEP }
     require_frozen_step(live_drift, [DRIFT_FROZEN_GUARD, DRIFT_FROZEN_GUARD_NEXT], "self-test live drift step")
@@ -4082,9 +4153,18 @@ def self_test(root)
     templated_regenerate_source = File.join(root, "templates/surface-mirror-regenerate.yml")
     regenerate_source = File.exist?(installed_regenerate_source) ? installed_regenerate_source : templated_regenerate_source
     regenerate = File.join(tmp, ".github/workflows/surface-mirror-regenerate.yml")
-    regenerate_original = File.read(regenerate_source)
     FileUtils.cp(regenerate_source, regenerate)
+    sync_builder.call(workflows)
+    regenerate_original = File.read(regenerate)
     validate_repo(tmp, announce: false)
+    guard_path_pattern = /^( +)- ['"]?#{Regexp.escape(REGENERATE_GUARD_PATH.delete_suffix(".yml"))}(?:-pr)?\.yml['"]?$/
+    fail_policy("self-test: missing guard path in the regenerate filter") unless regenerate_original.match?(guard_path_pattern)
+    File.write(regenerate, regenerate_original.sub(REGENERATE_GUARD_PATH, REGENERATE_RENAMED_GUARD_PATH))
+    expect_rejected("regenerate filter misses the installed guard", /push paths changed/) { validate_repo(tmp, announce: false) }
+    both_guard_paths = regenerate_original.sub(guard_path_pattern, "\\1- #{REGENERATE_GUARD_PATH}\n\\1- #{REGENERATE_RENAMED_GUARD_PATH}")
+    File.write(regenerate, both_guard_paths)
+    expect_rejected("regenerate path filter names both guard paths", /push paths changed/) { validate_repo(tmp, announce: false) }
+    File.write(regenerate, regenerate_original)
 
     # #209 step two: the shared script is installed and the old in-workflow
     # argument loop must no longer be an admitted builder form.
@@ -4900,7 +4980,14 @@ def self_test(root)
             FileUtils.cp_r(File.join(root, "templates"), entry_root)
             FileUtils.mkdir_p(File.join(entry_root, "scripts"))
             FileUtils.cp(File.join(root, "scripts/readiness_ci_verdict.mts"), File.join(entry_root, "scripts"))
-            File.write(File.join(entry_root, ".github/workflows", CANON_LINT_WORKFLOW), workflow)
+            File.write(File.join(entry_root, ".github/workflows", installed_names.fetch(CANON_LINT_WORKFLOW)), workflow)
+            if label == "Nen"
+              PORTABLE_HOSTED_ALIASES.each do |replacement, original|
+                next if installed_names.fetch(original) == replacement
+                FileUtils.mv(File.join(entry_root, ".github/workflows", original), File.join(entry_root, ".github/workflows", replacement))
+              end
+            end
+            sync_builder.call(File.join(entry_root, ".github/workflows"))
             out, status = Open3.capture2e({ "HATSU_POLICY_CANON_ENTRYPOINT_CHILD" => "1" },
                                          RbConfig.ruby, File.expand_path(__FILE__), "--self-test", entry_root)
             workflow_count = Dir.glob(File.join(entry_root, ".github/workflows/*.{yml,yaml}")).length
@@ -4917,7 +5004,7 @@ def self_test(root)
           end
           FileUtils.mkdir_p(File.join(entry_root, "scripts"))
           FileUtils.cp(File.join(root, "scripts/readiness_ci_verdict.mts"), File.join(entry_root, "scripts"))
-          File.write(File.join(entry_root, ".github/workflows/pr-readiness.yml"), non_cancelling_frozen)
+          File.write(File.join(entry_root, ".github/workflows", installed_names.fetch("pr-readiness.yml")), non_cancelling_frozen)
           out, status = Open3.capture2e({ "HATSU_POLICY_CANON_ENTRYPOINT_CHILD" => "1" },
                                        RbConfig.ruby, File.expand_path(__FILE__), "--self-test", entry_root)
           workflow_count = Dir.glob(File.join(entry_root, ".github/workflows/*.{yml,yaml}")).length
@@ -4930,7 +5017,7 @@ def self_test(root)
           Dir.glob(File.join(root, ".github/workflows/*.{yml,yaml}")).each do |path|
             FileUtils.cp(path, File.join(consumer_root, ".github/workflows"))
           end
-          consumer_readiness = File.join(consumer_root, ".github/workflows/pr-readiness.yml")
+          consumer_readiness = File.join(consumer_root, ".github/workflows", installed_names.fetch("pr-readiness.yml"))
           File.write(consumer_readiness, non_cancelling_rendered)
           validate_repo(consumer_root, announce: false)
           validate_workflow(consumer_readiness, hatsu: false, require_non_cancelling_readiness: true)
