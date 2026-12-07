@@ -1,4 +1,4 @@
-# surface-mirror-regenerate — close the loop `surface-mirror-check.yml` only
+# surface-mirror-regenerate — close the loop `surface-mirror-check-pr.yml` only
 # opens.
 #
 # THAT CHECK FAILS A DRIFTED PULL REQUEST; IT NEVER FIXES ONE. Regenerating
@@ -19,7 +19,7 @@
 # runs against a checkout of the commit that just landed.
 #
 # THIS NEVER PUSHES TO MAIN, AND THE DRIFT CHECK RUNS IN THIS JOB, NOT ON THE
-# PR IT OPENS. `surface-mirror-check` is a `pull_request_target` job gated to
+# PR IT OPENS. `surface-mirror-check` is a `pull_request` job gated to
 # `github.event.pull_request.head.repo.full_name == github.repository`; a PR
 # opened by `GITHUB_TOKEN` (this workflow's own `peter-evans/create-pull-
 # request` step) never satisfies that gate for a *required* check the same
@@ -96,7 +96,7 @@ on:
       - 'nen/**'
       - 'scripts/surface_*'
       - 'templates/**'
-      - '.github/workflows/surface-mirror-check.yml'
+      - '.github/workflows/surface-mirror-check-pr.yml'
 
 concurrency:
   # NO cancel-in-progress: this is a builder, not a PR guard. Cancelling a
@@ -115,13 +115,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout main
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
           persist-credentials: false
 
       - name: Read the pinned nen ref from nen/contract.json
-        # Same shape as surface-mirror-check.yml's own pin step: this workflow
+        # Same shape as surface-mirror-check-pr.yml's own pin step: this workflow
         # runs on `main` already, so there is no untrusted PR checkout to keep
         # this data apart from — the two-step bootstrap below is copied for the
         # checksum-verification discipline, not for a trust boundary this job
@@ -245,7 +245,7 @@ jobs:
             This job already verified the regenerated tree against
             `scripts/surface_mirror_check.sh` before opening this PR (see the
             workflow's own header): `surface-mirror-check` itself will NOT
-            report on this PR (a `pull_request_target` job gated to the head
+            report on this PR (a `pull_request` job gated to the head
             repo matching `github.repository`, which a `GITHUB_TOKEN`-opened
             PR does not satisfy). If that check is a required context on
             `main`, merge on the strength of the in-job verification above,

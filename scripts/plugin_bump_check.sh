@@ -471,7 +471,7 @@ PLUGIN_SURFACE_GLOBS=(
 )
 
 # --- head_token VALUE ---------------------------------------------------------
-# THE PR HEAD IS DATA under `pull_request_target` (Feitan, HA-PR-#121, re-filed on
+# THE PR HEAD IS DATA under `pull_request` (Feitan, HA-PR-#121, re-filed on
 # zheref/hatsu#530). Anything this guard prints that came out of the head tree -- a manifest's
 # `name` or `version`, a changed path -- reaches the trusted job's log, where a CR can forge a
 # `::error` workflow command and an ESC can conceal text from the maintainer reading the required

@@ -5,7 +5,7 @@
 # TEST-ONLY. Nothing installed reads this file; it is not a plugin surface.
 #
 # WHY IT EXISTS. Hatsu 0.43.0 adds a `paths:` filter to the mirror-drift
-# guard's `pull_request_target` trigger, and `.claude-plugin/plugin.json` is
+# guard's `pull_request` trigger, and `.claude-plugin/plugin.json` is
 # a generator input: `--manifest` renders its name, version and description
 # into surfaces/antigravity/plugin.json (through 0.154.1 `--stamp` wrote that
 # version into every marker too; zheref/hatsu#530 retired it). A `paths:` filter is a
@@ -45,7 +45,7 @@ wake="$(
   ruby -ryaml -e '
     doc = YAML.safe_load(File.read(ARGV[0]), aliases: true)
     on  = doc["on"] || doc[true]
-    pr  = (on || {})["pull_request_target"] || (on || {})["pull_request"] || {}
+    pr  = (on || {})["pull_request"] || {}
     job = (doc["jobs"] || {}).fetch("surface-mirror-check", {})
     puts "EVENT=#{(on || {}).keys.sort.join(",")}"
     puts "TYPES=#{Array(pr["types"]).sort.join(",")}"
@@ -61,10 +61,9 @@ paths="$(printf '%s\n' "$wake" | sed -n 's/^PATHS=//p')"
 job_if="$(printf '%s\n' "$wake" | sed -n 's/^IF=//p')"
 
 # 1 · the event
-case "$event" in
-  pull_request_target|pull_request) pass "one supported event, $event" ;;
-  *) fail "event set is '$event', expected one pull request event" ;;
-esac
+[ "$event" = "pull_request" ] \
+  && pass "event is exactly pull_request" \
+  || fail "event set is '$event', expected exactly 'pull_request'"
 
 # 2 · each type, independently
 #

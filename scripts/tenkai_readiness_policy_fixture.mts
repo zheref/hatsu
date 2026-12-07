@@ -252,7 +252,7 @@ exit 1
   const live = old.split("\n").filter((line) => line.trim() && !line.trimStart().startsWith("#"));
   const events = live.slice(live.indexOf("on:") + 1, live.indexOf("concurrency:"));
   equal(events, [
-    "  pull_request_target:",
+    "  pull_request:",
     "    types: [opened, synchronize, reopened, review_requested, review_request_removed, ready_for_review]",
     "  pull_request_review:",
     "    types: [submitted, edited, dismissed]",
@@ -333,6 +333,8 @@ exit 1
   for (const [from, to] of [
     ["\n  checks: write\n", "\n  contents: write\n"],
     ["runs-on: ubuntu-latest", "runs-on: self-hosted"],
+    ["  pull_request:", "  pull_request_target:"],
+    ["actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7"],
     ["          ref: refs/heads/" + base, "          ref: " + headExpression],
     ["          persist-credentials: false", "          persist-credentials: true"],
   ]) {

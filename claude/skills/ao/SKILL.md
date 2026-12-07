@@ -112,7 +112,7 @@ nen wc catch-up --repo <path> --base <base> [--strategy rebase|merge|auto] --tra
 
 **`--trailer` names who made the merge (zheref/nen#445, zheref/nen#617), and whether to pass it is read off the
 binary, never guessed.** Read `nen wc --help` once per run: where its catch-up usage prints
-`[--trailer "Key: alias"]` (every nen that carries nn-445: the pinned nen 1.0.0 and every later 1.x),
+`[--trailer "Key: alias"]` (every nen that carries nn-445: Nen 1.0.0 and every later 1.x),
 pass it on **every** call that can merge — `auto` on a published branch, `--strategy merge`, a dry run
 of either, and the re-run after the harness switch in § 5 — because without it that nen exits `2`
 before anything is written. A rebase, a no-op and `--abort` need none, but whenever the flag is
