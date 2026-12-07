@@ -103,7 +103,9 @@ Argon is not routed; do not select it.
 
 **Models.** A persona's `model:` is documented to accept only `inherit`, `flash` or `pro` on this surface. That is a
 host constraint and not Gemini 3.1 Pro, which is retired from the matrix. `models.antigravity` maps `economy` to `flash`,
-and its deep and fast slugs are written into the personas as they stand ([ROSTER](../ROSTER.md#hr-421) HR-421: untested on the host). Which model `hatsu:direct` recommends for a job, and
+and its deep and fast slugs are written into the personas as they stand ([ROSTER](../ROSTER.md#hr-421) HR-421). On agy 1.5.23 the loader
+skips those 15 personas (`agy plugin validate`, 2026-12-06: 3 of 18 agents load; [HR-423](../ROSTER.md#hr-423)), so on this surface
+hanten and emperor-time cannot raise them and report such a scope unread until zheref/nen#741 gives the personas their own key. Which model `hatsu:direct` recommends for a job, and
 when this surface is the recommended one, is [`../DIRECT-MATRIX.md`](../DIRECT-MATRIX.md).
 
 **Porting between sibling repositories.** `/kamui` specs one issue or shipped PR for the whole product

@@ -169,7 +169,7 @@
           "antigravity": {
             "id": "gemini-pro-orchestrator-neon",
             "readOn": "2026-11-21",
-            "lag": "agy 1.5.14 models listed gemini-pro-orchestrator-neon \"Orchestrator (Neon)\" and --print /model selected it at exit 0. Effort is not adjustable: --effort xhigh exits 1 with \"--effort is not supported for model gemini-pro-orchestrator-neon\" (the maintainer's test at 19:31 COT, re-run 19:41 COT), so Extra High is not settable on it. Standalone gemini-4-neon-{low,medium,high,xhigh} exist; no orchestrator-neon xhigh slug is listed. The persona key the generator writes for this tier is outside the documented persona values inherit|flash|pro, untested (HR-421).",
+            "lag": "agy 1.5.14 models listed gemini-pro-orchestrator-neon \"Orchestrator (Neon)\" and --print /model selected it at exit 0. Effort is not adjustable: --effort xhigh exits 1 with \"--effort is not supported for model gemini-pro-orchestrator-neon\" (the maintainer's test at 19:31 COT, re-run 19:41 COT), so Extra High is not settable on it. Standalone gemini-4-neon-{low,medium,high,xhigh} exist; no orchestrator-neon xhigh slug is listed. The persona key the generator writes for this tier is outside the documented persona values inherit|flash|pro, and agy 1.5.23's loader skips those personas (HR-423, zheref/nen#741).",
             "quota": null
           }
         }

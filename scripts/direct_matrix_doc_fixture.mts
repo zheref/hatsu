@@ -189,9 +189,9 @@ export function runDatedEvidenceFixture(): void {
     const verdict = current.verdictEvidence('VISUAL_ORCHESTRATOR', 'SEMANTIC_FRONTIER', 'VISUAL_MAX', 'max', 'Antigravity CLI');
     assert.equal(verdict.primary.restartWarning, 'not served on Antigravity CLI as of 2026-10-19');
     assert.equal(verdict.primary.served[0].id, null, 'a missing model must not be reported as served');
-    assert.match(verdict.primary.restart, /Model: pro/, 'the restart uses the consumer tier spelling');
+    assert.match(verdict.primary.restart, /Model: gemini-pro-orchestrator-neon/, 'the restart uses the consumer tier spelling');
     assert.equal(verdict.primary.inPool?.alias, 'VISUAL_FALLBACK');
-    assert.equal(verdict.recommended.inPool?.alias, 'VISUAL_FALLBACK', 'Argon also exposes the quota-only Flash option');
+    assert.equal(verdict.recommended.inPool?.alias, 'VISUAL_FALLBACK', 'Carbon also exposes the quota-only Hydrogen option');
     assert.match(verdict.recommended.served[0].quota!, /weekly-only/);
     assert.equal(verdict.fallback?.alias, 'SEMANTIC_FRONTIER', 'the required cross-provider fallback is unchanged');
     assert.equal(verdict.recommended.restartWarning, null, 'unobserved IDE availability and historical CLI lag are not current absence');
