@@ -363,6 +363,9 @@ function resolveTarget(ctx: Ctx, from: string, target: string): { rel: string | 
 // question or an option may describe a by-hand alternative the maintainer was shown, and the record is
 // kept word for word, so its words are never rewritten to pass a rule (docs/ROSTER.md HR-422). The HR id cell, the status and what it settles
 // are the lead's words and stay linted under every rule.
+// The exemption reads the row's shape and the linked file's presence (PL-04) only, never the record:
+// that the three cells equal the record is the ruling-record lane's check (`ruling_record.mts check`),
+// so a hand-written row dressed as a rendered one is caught there, not here.
 const RECORD_CELL_RULES = new Set(['PL-01', 'PL-05']);
 const RENDERED_ROW = /^\| <a id="hr-\d+"><\/a>\*\*HR-\d+\*\* · \[[^\]]*\]\(ruling-records\/[^)]*\.json\) \|/;
 function inRenderedRecord(p: Para, off: number): boolean {
