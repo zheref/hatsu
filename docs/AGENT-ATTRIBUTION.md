@@ -49,7 +49,7 @@ Explicit publication follows GitHub's [check-run API](https://docs.github.com/en
 which identifies the target commit through `head_sha`. GitHub's [required-check troubleshooting](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 requires the current
 commit and supports selecting an expected App. The native job reports the required context
-`forbidden-commit-trailers`. Its separate Checks API run, `forbidden-commit-trailers verdict`, supplies
+`forbidden-commit-trailers`. Forks run the full native scan on a GitHub-hosted runner without posting a separate verdict. On same-repository pull requests the separate Checks API run, `forbidden-commit-trailers verdict`, supplies
 exact-head details. GitHub also supports checks from external Apps. Tenkai validates its own
 required job names against [the rendered workflow contract](../contracts/required-job-contexts.json).
 That contract also records the exact `readiness` job name. The consumer owns its other required

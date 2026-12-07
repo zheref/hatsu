@@ -377,7 +377,7 @@ test('HA#605 AC-1..AC-5: non-blocking adoption notices flag missing declarations
 const readinessTemplate = 'templates/pr-readiness.yml';
 const readinessConcurrency = 'concurrency:\n  group: pr-readiness-${{ github.event.pull_request.number }}\n  cancel-in-progress: false\n';
 
-test.each([readinessTemplate, '.github/workflows/pr-readiness.yml'])(
+test.each([readinessTemplate, '.github/workflows/pr-readiness-pr.yml'])(
   'HA#594 and HA#648: %s preserves active readiness runs for the same PR',
   (path) => {
     const workflow = readFileSync(join(source, path), 'utf8');

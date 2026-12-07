@@ -145,7 +145,7 @@ not covered  README.md
 not covered  docs/ab/drive.md
 not covered  docs/ab/plugin-bump-guard.md
 not covered  scripts/plugin_bump_check.sh
-not covered  .github/workflows/plugin-bump-check-pr.yml
+not covered  .github/workflows/plugin-bump-check.yml
 ```
 
 `hooks/session_start.sh` and `nen/labels.json` are **hypothetical** paths — neither exists in this
@@ -287,7 +287,7 @@ adversarial-review fixes and including the working tree:
 ```
 .claude-plugin/marketplace.json          COVERED
 .claude-plugin/plugin.json               COVERED
-.github/workflows/plugin-bump-check-pr.yml  not covered
+.github/workflows/plugin-bump-check.yml  not covered
 README.md                                not covered
 claude/skills/README.md                  COVERED
 claude/skills/backlog-loop/SKILL.md      COVERED
@@ -444,7 +444,7 @@ The changed-file list is in the API's shape the workflow computes — `.filename
 `nen/contract.json` (covered). Thirty-four paths, of which **twenty-nine** are guarded surfaces (both
 `.claude-plugin/*` manifests, every changed `claude/**` file, `nen/contract.json`,
 `contracts/reference.gates.json`, `docs/ROSTER.md`) and five are not (`README.md`, `nen.contract.json`,
-`scripts/plugin_bump_check.sh`, `.github/workflows/plugin-bump-check-pr.yml`, `docs/ab/plugin-bump-guard.md`):
+`scripts/plugin_bump_check.sh`, `.github/workflows/plugin-bump-check.yml`, `docs/ab/plugin-bump-guard.md`):
 
 ```
 $ bash -c 'source scripts/plugin_bump_check.sh; while read -r p; do path_is_plugin_surface "$p" && echo "COVERED      $p" || echo "not covered  $p"; done < <tmp>/changed_pr28.txt' | awk '{print $1}' | sort | uniq -c

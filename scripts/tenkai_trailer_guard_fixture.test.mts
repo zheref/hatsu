@@ -53,7 +53,8 @@ test('workflow has one read-only job, exact base/head data, immutable verified r
   expect((document.on ?? document.true).pull_request.types).toEqual(['opened', 'synchronize', 'reopened', 'ready_for_review', 'edited']);
   expect(document.permissions).toEqual({ contents: 'read', checks: 'write' });
   expect(Object.keys(document.jobs)).toEqual(['forbidden-commit-trailers']);
-  expect(job.if).toBe('${{ github.event.pull_request.head.repo.full_name == github.repository }}');
+  expect(job.if).toBeUndefined();
+  expect(job.steps[2].env.PUBLISH_VERDICT).toBe('${{ github.event.pull_request.head.repo.full_name == github.repository }}');
   for (const step of job.steps) if (step.uses) expect(step.uses).toMatch(/@[0-9a-f]{40}$/);
   expect(job['runs-on']).toBe('ubuntu-latest');
   expect(job.steps[0].with).toMatchObject({ ref: '${{ github.event.pull_request.base.sha }}', path: '.base', 'persist-credentials': false, 'fetch-depth': 0 });
@@ -151,7 +152,7 @@ test('actual consumer validator admission gates the write, including a misleadin
 
 // Run the actual rendered shell, with curl supplying the real published helper
 // bytes offline. No alternate implementation of the range reader is tested.
-function exercise(message: string, options: { corrupt?: boolean; baseKeys?: unknown; symlinkPolicy?: boolean; merge?: boolean; advanceBase?: boolean; producer?: string; wrongHead?: boolean; wrongExternal?: boolean; wrongName?: boolean; badId?: unknown; wrongId?: boolean; failPatch?: boolean; retarget?: boolean; wrongDetails?: string } = {}) {
+function exercise(message: string, options: { fork?: boolean; corrupt?: boolean; baseKeys?: unknown; symlinkPolicy?: boolean; merge?: boolean; advanceBase?: boolean; producer?: string; wrongHead?: boolean; wrongExternal?: boolean; wrongName?: boolean; badId?: unknown; wrongId?: boolean; failPatch?: boolean; retarget?: boolean; wrongDetails?: string } = {}) {
   const root = temp();
   try {
     const base = join(root, '.base'); const pr = join(root, '.pr'); const bin = join(root, 'bin'); const runner = join(root, 'runner');
@@ -192,7 +193,7 @@ exec "$HATSU_FIXTURE_NODE" "$@"
     }
     const published = join(root, 'published.sh'); writeFileSync(published, options.corrupt ? 'exit 0\n' : helper.stdout);
     writeFileSync(join(bin, 'curl'), '#!/bin/sh\nwhile [ "$#" -gt 0 ]; do if [ "$1" = -o ]; then cp "$PUBLISHED_HELPER" "$2"; exit; fi; shift; done\nexit 2\n', { mode: 0o755 });
-    const log = join(root, 'api.jsonl');
+    const log = join(root, 'api.jsonl'); writeFileSync(log, '');
     const realGit = spawnSync('which', ['git'], { encoding: 'utf8' }).stdout.trim();
     // The production publisher fetches only a fixed GitHub URL's numeric PR ref
     // into a bare store. Replace that remote with fixture Git objects offline.
@@ -229,7 +230,7 @@ fs.writeFileSync(state, JSON.stringify(result));
 process.stdout.write(JSON.stringify(result));
 `, { mode: 0o755 });
     const head = git(pr, 'rev-parse', 'HEAD');
-    const invoke = (baseSha: string, attempt = '1') => spawnSync('bash', ['-c', check], { cwd: root, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, BASE_SHA: baseSha, RUNNER_TEMP: runner, PUBLISHED_HELPER: published, HATSU_FIXTURE_PUBLISHER: publisherSource, HATSU_FIXTURE_NODE: process.execPath, PR_NUMBER: '7', REAL_GIT: realGit, GIT_FIXTURE_PR: pr, GH_TOKEN: 'trusted-test-token', GITHUB_TOKEN: '', HEAD_SHA: head, GITHUB_REPOSITORY: 'acme/widget', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: attempt, GITHUB_WORKFLOW_REF: 'acme/widget/.github/workflows/forbidden-commit-trailers.yml@refs/heads/main', API_LOG: log, PRODUCER: options.producer ?? '', WRONG_HEAD: options.wrongHead ? 'yes' : '', WRONG_EXTERNAL: options.wrongExternal ? 'yes' : '', WRONG_NAME: options.wrongName ? 'yes' : '', BAD_ID: options.badId === undefined ? '' : JSON.stringify(options.badId), WRONG_ID: options.wrongId ? 'yes' : '', FAIL_PATCH: options.failPatch ? 'yes' : '', WRONG_DETAILS: options.wrongDetails ?? '' } });
+    const invoke = (baseSha: string, attempt = '1') => spawnSync('bash', ['-c', check], { cwd: root, encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, BASE_SHA: baseSha, RUNNER_TEMP: runner, PUBLISHED_HELPER: published, HATSU_FIXTURE_PUBLISHER: publisherSource, HATSU_FIXTURE_NODE: process.execPath, PR_NUMBER: '7', REAL_GIT: realGit, GIT_FIXTURE_PR: pr, GH_TOKEN: 'trusted-test-token', GITHUB_TOKEN: '', HEAD_SHA: head, GITHUB_REPOSITORY: 'acme/widget', GITHUB_RUN_ID: '123', GITHUB_RUN_ATTEMPT: attempt, PUBLISH_VERDICT: options.fork ? 'false' : 'true', GITHUB_WORKFLOW_REF: 'acme/widget/.github/workflows/forbidden-commit-trailers.yml@refs/pull/7/merge', API_LOG: log, PRODUCER: options.producer ?? '', WRONG_HEAD: options.wrongHead ? 'yes' : '', WRONG_EXTERNAL: options.wrongExternal ? 'yes' : '', WRONG_NAME: options.wrongName ? 'yes' : '', BAD_ID: options.badId === undefined ? '' : JSON.stringify(options.badId), WRONG_ID: options.wrongId ? 'yes' : '', FAIL_PATCH: options.failPatch ? 'yes' : '', WRONG_DETAILS: options.wrongDetails ?? '' } });
     // Both bases are already ancestors of this exact head. Retargeting must
     // rescan it against the destination policy rather than retain old success.
     if (destination) {
@@ -246,7 +247,7 @@ process.stdout.write(JSON.stringify(result));
     }
     expect(spawnSync('test', ['-e', join(runner, 'PR_CODE_EXECUTED')]).status).toBe(1);
     expect(spawnSync('test', ['-e', join(runner, 'COMMIT_EXECUTED')]).status).toBe(1);
-    return { status: result.status, text: result.stdout + result.stderr, bad, retarget, calls: readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line)), head };
+    return { status: result.status, text: result.stdout + result.stderr, bad, retarget, calls: readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)), head };
   } finally { rmSync(root, { recursive: true, force: true }); }
 }
 
@@ -342,7 +343,7 @@ test('published check is bound to the exact head, GitHub Actions producer and th
   const result = exercise('clean');
   expect(result.status, result.text).toBe(0);
   expect(result.calls).toHaveLength(2);
-  expect(result.calls[0].body).toMatchObject({ name: 'forbidden-commit-trailers verdict', head_sha: result.head, status: 'in_progress', external_id: 'acme/widget/.github/workflows/forbidden-commit-trailers.yml@refs/heads/main:123:1' });
+  expect(result.calls[0].body).toMatchObject({ name: 'forbidden-commit-trailers verdict', head_sha: result.head, status: 'in_progress', external_id: 'acme/widget/.github/workflows/forbidden-commit-trailers.yml@refs/pull/7/merge:123:1' });
   expect(result.calls[1].args).toContain('repos/acme/widget/check-runs/17');
   expect(result.calls[1].body).toMatchObject({ status: 'completed', conclusion: 'success' });
   const forbidden = exercise('bad\n\nCo-Authored-By: assistant');
@@ -416,4 +417,14 @@ test.each([null, 0, -17, '17', 17.5, 2 ** 53])('a POST response without a usable
   expect(result.status, result.text).toBe(1);
   expect(result.text).toContain('does not identify this producer');
   expect(result.calls).toHaveLength(1);
+});
+
+test('fork heads still enforce the base policy without a Checks API write', () => {
+  const clean = exercise('clean', { fork: true });
+  expect(clean.status, clean.text).toBe(0);
+  expect(clean.calls).toEqual([]);
+  const bad = exercise('bad\n\nCo-Authored-By: assistant', { fork: true });
+  expect(bad.status, bad.text).toBe(1);
+  expect(bad.text).toContain(bad.bad.slice(0, 7));
+  expect(bad.calls).toEqual([]);
 });

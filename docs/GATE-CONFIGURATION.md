@@ -595,7 +595,7 @@ test lanes. The CI runner clears `GH_TOKEN` and `GITHUB_TOKEN` before each fixtu
 and fences fixture output. After this policy reaches `main`, a follow-up copies
 the exact template into `.github/workflows/` and verifies the first live push run.
 
-**2026-10-22. The canon prose lint, step one (HR-13).** `prose-ambiguity-check-pr.yml` is registered in
+**2026-10-22. The canon prose lint, step one (HR-13).** `prose-ambiguity-check.yml` is registered in
 `PENDING_HOSTED_WORKFLOWS` and staged at `templates/prose-ambiguity-check.yml`, its guard step frozen
 (`CANON_LINT_FROZEN_GUARD`), and its node pinned by a frozen `actions/setup-node` step, the one setup
 action admitted and only for this workflow: the validator's self-test judges the staged file as if
@@ -607,8 +607,8 @@ through its adapter, so the pre-PR preflight never skips it once step two instal
 `canon-lint`, stays ADVISORY; requiring it after one tagged release of green runs with a shrinking
 baseline is the maintainer's own ruleset edit, never a run's.
 
-**2026-10-22. The canon prose lint, step two (HR-13; HA-PR-#420).** `prose-ambiguity-check-pr.yml` is
-installed at `.github/workflows/prose-ambiguity-check-pr.yml`, the staged file moved with only its header comment
+**2026-10-22. The canon prose lint, step two (HR-13; HA-PR-#420).** `prose-ambiguity-check.yml` is
+installed at `.github/workflows/prose-ambiguity-check.yml`, the staged file moved with only its header comment
 rewritten (the frozen steps are byte for byte the ones step one froze), and its name moved to
 `PORTABLE_HOSTED_WORKFLOWS`; `PENDING_HOSTED_WORKFLOWS` is empty again. The self-test judges the
 installed copy, refuses its absence and refuses the nine hostile edits against it (step one's eight and
