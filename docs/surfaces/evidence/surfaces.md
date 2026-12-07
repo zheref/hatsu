@@ -17,7 +17,7 @@ pinned binary answers. The mirrors are **committed** precisely so that the pin's
 | the doc | [`docs/SURFACES.md`](../../SURFACES.md) |
 | the mirrors | [`surfaces/codex/`](../../../surfaces/codex/) — 40 files · [`surfaces/cursor/`](../../../surfaces/cursor/) — 47 files |
 | the guard | [`scripts/surface_mirror_check.sh`](../../../scripts/surface_mirror_check.sh) |
-| the CI job | [`.github/workflows/surface-mirror-check.yml`](../../../.github/workflows/surface-mirror-check.yml) |
+| the CI job | [`.github/workflows/surface-mirror-check-pr.yml`](../../../.github/workflows/surface-mirror-check-pr.yml) |
 | the skills that changed | `hatsu-warmup` § 5, `jutaisho` § 6, `hanten` § 9a |
 
 ---
@@ -500,7 +500,7 @@ exit=0
 ```
 
 Through `v0.4.0` `nen surface` answered *"nen: unknown command 'surface'"* at exit `2` (§ 2.3), the script
-exited `2` on that, and `.github/workflows/surface-mirror-check.yml` turned that `2` into a skip-with-notice
+exited `2` on that, and `.github/workflows/surface-mirror-check-pr.yml` turned that `2` into a skip-with-notice
 so a PR was never failed on a condition its author could not fix. **The skip was designed to disappear by
 itself when the pin moved, and it did.** That workflow's exit-`2` branch is now an **error**: at a pin that
 carries the verb, exit `2` means the pin or the bootstrap is wrong.

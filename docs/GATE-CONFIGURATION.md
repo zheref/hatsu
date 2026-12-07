@@ -804,7 +804,7 @@ sender (BH-PR-#32) differs from this one by that line and by the credential chec
 which names the environment here, and the nen sender (NN-PR-#714) also places its draft and prerelease
 guards on its steps. Bringing them to the same shape is a change in those repositories.
 
-**2026-12-06. The release notifier, step two ([Hatsu #663](https://github.com/zheref/hatsu/pull/663)).**
+**2026-12-06. The release notifier, step two ([HA-PR-#663](https://github.com/zheref/hatsu/pull/663)).**
 The site notifier runs on published releases. The validator requires the installed copy of
 `.github/workflows/notify-site.yml` and checks its full digest. The plugin update removes the
 identical staging template. Drafts and prereleases do not notify the site.
