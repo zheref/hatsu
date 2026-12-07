@@ -133,8 +133,8 @@ UNIT_TESTS_WORKFLOW_SHA256_BY_TRIGGERS = {
 # which makes its absence a refusal, and removes templates/<name>, which
 # nothing reads once the file is installed. Frozen to
 # reviewed full-file digests: an edit is a new digest reviewed here first.
-PENDING_RELEASE_WORKFLOWS = %w[notify-site.yml].freeze
-REQUIRED_RELEASE_WORKFLOWS = %w[].freeze
+PENDING_RELEASE_WORKFLOWS = %w[].freeze
+REQUIRED_RELEASE_WORKFLOWS = %w[notify-site.yml].freeze
 RELEASE_WORKFLOW_SHA256 = {
   "notify-site.yml" => %w[
     8e19e0274a51843e173582338b3614c0a7cd41424ac63072072d7f7ea321b687
