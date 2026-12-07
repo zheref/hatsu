@@ -49,6 +49,7 @@ adoption narrative in the contract.
 | `v0.30.0` | 0.30 | 0.30 | 2026-11-05 | `e5a88dc59` | HA-PR-#568 | [§ v0.30.0](#v0300) |
 | `v0.31.0` | 0.31 | 0.31 | 2026-11-25 | `d766c3e71` | HA-PR-#636 | [§ v0.31.0](#v0310) |
 | `v1.0.0` | 1.0 | 1.0 | 2026-12-04 | this repin commit | HA-PR-#651 | [§ v1.0.0](#v100) |
+| `v1.1.0` | 1.0 | 1.0 | 2026-12-06 | this repin commit | HA-PR-#661 | [§ v1.1.0](#v110) |
 
 One move had no pin: the minimum rose to 0.16 at `a228b0855` (2026-09-29, `hatsu:limbo`) with
 `pinned_ref` unchanged at `v0.16.0`.
@@ -63,6 +64,13 @@ direct families), 0.21 at the v0.21.0 repin (the floor and nen's gates keys), 0.
 (v0.22.0 moved the floor to 0.22 and Hatsu adopted the list slots and backlog filters), 0.24 at the
 v0.24.0 repin, 0.26 at the v0.26.0 repin (the floor and `nen review ledger`), 0.28 at the v0.28.0 repin (the floor, nen canon lint and the spec family) and 0.30 at the v0.30.0 repin (the floor alone: no new verb).
 
+
+## v1.1.0
+
+Hatsu 1.0.4 installs [Nen v1.1.0](https://github.com/zheref/nen/releases/tag/v1.1.0).
+The minimum stays at 1.0. The bootstrap script is unchanged. All three platform digests
+come from the published release manifest. The new binary adds a desk starter, improves
+readiness messages and frees run slots after Git confirms local integration.
 
 ## v1.0.0
 
@@ -493,10 +501,3 @@ threads, nen report render --variant and --graph, nen report mermaid; from v0.11
 still required: the decision matrix (nen/decisions.json), the rich stop (nen stop
 --options/--propose-issue, nen.stop.mark/v0.2), nen shu warmup --carry, nen repo classify, nen surface
 capabilities and nen phase.
-
-## Nen v1.1.0 · 2026-12-06
-
-Hatsu 1.0.4 installs [Nen v1.1.0](https://github.com/zheref/nen/releases/tag/v1.1.0).
-The minimum stays at 1.0. The bootstrap script is unchanged. All three platform digests
-come from the published release manifest. The new binary adds a desk starter, improves
-readiness messages and frees run slots after Git confirms local integration.
