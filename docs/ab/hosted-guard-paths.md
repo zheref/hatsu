@@ -20,5 +20,4 @@ Preflight discovers scripts from the paths installed on the selected base. Eithe
 name the installed mirror guard. Move the filter and guard together.
 
 The old paths are removed later. After HA-PR-#661 renames the workflows, remove support for the old
-spellings from the validator and update any remaining references. The CODEOWNERS and workflow-owner
-review question stays open for Sergio's decision.
+spellings from the validator and update any remaining references. Future workflow changes require independent review and explicit maintainer sign-off before merge.
