@@ -25,13 +25,19 @@ set -uo pipefail
 
 root="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 workflow="$root/.github/workflows/surface-mirror-check.yml"
+replacement="$root/.github/workflows/surface-mirror-check-pr.yml"
 guard="$root/scripts/surface_mirror_check.sh"
 fails=0
 
 fail() { printf 'FAIL  %s\n' "$*" >&2; fails=$((fails + 1)); }
 pass() { printf 'ok    %s\n' "$*"; }
 
-[ -f "$workflow" ] || { echo "no such workflow: $workflow" >&2; exit 2; }
+if [ -f "$workflow" ] && [ -f "$replacement" ]; then
+  echo 'expected exactly one surface mirror guard workflow path' >&2
+  exit 2
+fi
+[ -f "$workflow" ] || workflow="$replacement"
+[ -f "$workflow" ] || { echo 'no surface mirror guard workflow found' >&2; exit 2; }
 [ -f "$guard" ]    || { echo "no such guard: $guard" >&2; exit 2; }
 
 # --- the wake conditions, read live out of the workflow, one at a time -------
