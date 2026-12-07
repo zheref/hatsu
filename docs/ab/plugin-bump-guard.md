@@ -2,7 +2,7 @@
 
 Port of `<reference-repo>`'s `scripts/plugin_bump_check.sh` into Hatsu as
 [`scripts/plugin_bump_check.sh`](../../scripts/plugin_bump_check.sh), wired as the
-[`plugin-bump-check`](../../.github/workflows/plugin-bump-check.yml) PR workflow.
+[`plugin-bump-check`](../../.github/workflows/plugin-bump-check-pr.yml) PR workflow.
 
 This file is not a skill A/B — it is the **guard's own acceptance evidence**: the recorded proof that it
 **refuses** a plugin-surface change carrying no version bump and **passes** the same change once the bump is
@@ -145,7 +145,7 @@ not covered  README.md
 not covered  docs/ab/drive.md
 not covered  docs/ab/plugin-bump-guard.md
 not covered  scripts/plugin_bump_check.sh
-not covered  .github/workflows/plugin-bump-check.yml
+not covered  .github/workflows/plugin-bump-check-pr.yml
 ```
 
 `hooks/session_start.sh` and `nen/labels.json` are **hypothetical** paths — neither exists in this
@@ -287,7 +287,7 @@ adversarial-review fixes and including the working tree:
 ```
 .claude-plugin/marketplace.json          COVERED
 .claude-plugin/plugin.json               COVERED
-.github/workflows/plugin-bump-check.yml  not covered
+.github/workflows/plugin-bump-check-pr.yml  not covered
 README.md                                not covered
 claude/skills/README.md                  COVERED
 claude/skills/backlog-loop/SKILL.md      COVERED
@@ -343,7 +343,7 @@ criterion, met against real content rather than a fixture.
 
 ## 5. The CI wiring, and what it deliberately does not do
 
-`.github/workflows/plugin-bump-check.yml` fires on `pull_request` (`opened`,
+`.github/workflows/plugin-bump-check-pr.yml` fires on `pull_request` (`opened`,
 `synchronize`, `reopened`, `edited`) and does five things before calling the script. Its exact
 same-repository job guard is evaluated before runner assignment, so fork PRs allocate no runner:
 
@@ -444,7 +444,7 @@ The changed-file list is in the API's shape the workflow computes — `.filename
 `nen/contract.json` (covered). Thirty-four paths, of which **twenty-nine** are guarded surfaces (both
 `.claude-plugin/*` manifests, every changed `claude/**` file, `nen/contract.json`,
 `contracts/reference.gates.json`, `docs/ROSTER.md`) and five are not (`README.md`, `nen.contract.json`,
-`scripts/plugin_bump_check.sh`, `.github/workflows/plugin-bump-check.yml`, `docs/ab/plugin-bump-guard.md`):
+`scripts/plugin_bump_check.sh`, `.github/workflows/plugin-bump-check-pr.yml`, `docs/ab/plugin-bump-guard.md`):
 
 ```
 $ bash -c 'source scripts/plugin_bump_check.sh; while read -r p; do path_is_plugin_surface "$p" && echo "COVERED      $p" || echo "not covered  $p"; done < <tmp>/changed_pr28.txt' | awk '{print $1}' | sort | uniq -c
@@ -722,7 +722,7 @@ malformed head version fails: exit 1
 ```
 
 alongside all of the pre-existing cases, unchanged. The fixture file is executable (`chmod 755`),
-matching the exec-bit assertion `plugin-bump-check.yml` already makes on the guard script itself.
+matching the exec-bit assertion `plugin-bump-check-pr.yml` already makes on the guard script itself.
 
 ## 2026-09-28 — two more guarded rows, and the stamp lag a bump makes necessary (zheref/hatsu#74, #99)
 

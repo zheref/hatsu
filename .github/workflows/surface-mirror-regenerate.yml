@@ -1,4 +1,4 @@
-# surface-mirror-regenerate — close the loop `surface-mirror-check.yml` only
+# surface-mirror-regenerate — close the loop `surface-mirror-check-pr.yml` only
 # opens.
 #
 # THAT CHECK FAILS A DRIFTED PULL REQUEST; IT NEVER FIXES ONE. Regenerating
@@ -96,7 +96,7 @@ on:
       - 'nen/**'
       - 'scripts/surface_*'
       - 'templates/**'
-      - '.github/workflows/surface-mirror-check.yml'
+      - '.github/workflows/surface-mirror-check-pr.yml'
 
 concurrency:
   # NO cancel-in-progress: this is a builder, not a PR guard. Cancelling a
@@ -121,7 +121,7 @@ jobs:
           persist-credentials: false
 
       - name: Read the pinned nen ref from nen/contract.json
-        # Same shape as surface-mirror-check.yml's own pin step: this workflow
+        # Same shape as surface-mirror-check-pr.yml's own pin step: this workflow
         # runs on `main` already, so there is no untrusted PR checkout to keep
         # this data apart from — the two-step bootstrap below is copied for the
         # checksum-verification discipline, not for a trust boundary this job

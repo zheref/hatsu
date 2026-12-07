@@ -13,7 +13,7 @@
 # the trusted revision's copy by --base-baseline so it never grows. A finding outside the baseline, a
 # stale row or a grown row fails the check; a wiring refusal fails it too, never a pass.
 #
-# The hardening is prose-size-check.yml's, step for step: the guard from the trusted revision, the
+# The hardening is prose-size-check-pr.yml's, step for step: the guard from the trusted revision, the
 # PR checkout as data, `persist-credentials: false` on both checkouts, the output fenced between
 # `::stop-commands::` and a fresh token because file names and quoted text come from the PR's tree,
 # the check created on the exact PR head and always finished. No `paths:` filter.

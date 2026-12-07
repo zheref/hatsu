@@ -22,7 +22,7 @@
 # reports nothing about links. Each guard's output is printed between `::stop-commands::` and its
 # resume token, so a name or link in the PR's tree can never be read by the runner as a command.
 #
-# The two hardening choices are `plugin-bump-check.yml`'s, deliberately identical:
+# The two hardening choices are `plugin-bump-check-pr.yml`'s, deliberately identical:
 #   1. The guard script is checked out from the trusted workflow revision and never run from the
 #      PR — a PR that can rewrite the guard judging it makes the guard worth
 #      nothing. It is handed the PR's checkout as its ROOT ARGUMENT, so trusted
@@ -171,7 +171,7 @@ jobs:
           ruby .trusted/scripts/workflow_runner_policy_check.rb --self-test "$PWD"
 
       - name: Assert the guard script keeps its exec bit in-tree
-        # Same assertion, same reason, as plugin-bump-check.yml's: Hatsu has no
+        # Same assertion, same reason, as plugin-bump-check-pr.yml's: Hatsu has no
         # bats harness, and a committed-100644 guard is the failure that made
         # that workflow's old `-x` test route every PR to the PR's own copy.
         shell: bash

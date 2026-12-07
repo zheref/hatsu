@@ -27,7 +27,7 @@ surface without bumping that field and the change is real in the repository and 
 that already has the plugin installed** — no error, no warning, the fix ships to nobody.
 
 [`scripts/plugin_bump_check.sh`](scripts/plugin_bump_check.sh), wired as the
-[`plugin-bump-check`](.github/workflows/plugin-bump-check.yml) workflow, fails a PR that tries. The guarded
+[`plugin-bump-check`](.github/workflows/plugin-bump-check-pr.yml) workflow, fails a PR that tries. The guarded
 surface is `.claude-plugin/**`, `.codex-plugin/**`, `claude/**`, `nen/**`, `contracts/**`, `hooks/**`, `templates/**`, `surfaces/**`,
 `.mcp.json`, the shipped docs (`docs/ROSTER.md`, `docs/delegation-grammar-DRAFT.md`, `docs/WORKFLOW.md`,
 `docs/DISCOVERY.md`, `docs/LAUNCH-MIGRATION.md`, `docs/AGENT-ATTRIBUTION.md`, `docs/STANDALONE-ENTRY.md`,

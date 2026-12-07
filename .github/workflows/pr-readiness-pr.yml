@@ -166,7 +166,7 @@ jobs:
           ruby .trusted/scripts/workflow_runner_policy_check.rb --self-test "$PWD"
 
       - name: Read the pinned nen ref from trusted nen/contract.json
-        # Identical in intent and in shape to surface-mirror-check.yml's own pin
+        # Identical in intent and in shape to surface-mirror-check-pr.yml's own pin
         # step: the trusted contract is the single source of truth for the nen
         # dependency, and the value is shape-checked before it reaches a URL.
         id: pin
