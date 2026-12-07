@@ -805,19 +805,3 @@ Both sibling senders lack the `environment:` line and still read repository secr
 sender (BH-PR-#32) differs from this one by that line and by the credential check's failure wording,
 which names the environment here, and the nen sender (NN-PR-#714) also places its draft and prerelease
 guards on its steps. Bringing them to the same shape is a change in those repositories.
-
-**2026-12-06. The release notifier, step two (zheref/hatsu#595).** This pull request copies
-`templates/notify-site.yml` byte for byte to `.github/workflows/notify-site.yml`, moves the name to
-`REQUIRED_RELEASE_WORKFLOWS` and removes the template, which nothing reads once the file is installed.
-The workflow still runs only on `release: types: [published]`. The Jiraiya Bankai App (slug
-`jiraiya-bankai`, App ID 6088552) is installed only on `zheref/bankai-site`. The Environment
-`bankai-site-notify` exists here, restricted to `v*` tags, and holds the two named secrets, never as
-repository secrets. The site variable `SOURCE_RELEASE_ACTOR` is set to `jiraiya-bankai[bot]`.
-
-This pull request must not merge until Hatsu v1.0.3 is tagged ([HA-PR-#662](https://github.com/zheref/hatsu/pull/662)).
-Until then the notifier is not on `main`, so publishing that tag will not dispatch. After it lands,
-the first live dispatch should be a later, deliberate published release, not v1.0.3.
-
-The nen sender ([NN-PR-#714](https://github.com/zheref/nen/pull/714)) now also names
-`environment: bankai-site-notify`. The handbooks sender (BH-PR-#32) already does. What is still left
-on the receiving side is a ruleset on the site's default branch against direct writes by the App.
