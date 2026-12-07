@@ -2802,7 +2802,8 @@ def validate_repo(root, announce: true)
     elsif RELEASE_WORKFLOWS.include?(File.basename(path))
       validate_release_workflow(path)
     elsif BUILDER_WORKFLOWS.include?(File.basename(path))
-      validate_builder_workflow(path)
+      guard = basenames.include?(File.basename(REGENERATE_RENAMED_GUARD_PATH)) ? REGENERATE_RENAMED_GUARD_PATH : REGENERATE_GUARD_PATH
+      validate_builder_workflow(path, guard)
     else
       validate_workflow(path, hatsu: File.file?(File.join(root, "templates/pr-readiness.yml")))
     end
@@ -2828,7 +2829,7 @@ end
 # `main` — every change to `surfaces/` reaches `main` only through the pull
 # request this job opens, which `surface-mirror-check` then judges exactly
 # like any other.
-def validate_builder_workflow(path)
+def validate_builder_workflow(path, installed_guard)
   document = Psych.parse_file(path)
   fail_policy("#{path} is empty or carries no YAML document") unless document && document.root
   reject_duplicate_keys(document.root, path)
@@ -2851,7 +2852,7 @@ def validate_builder_workflow(path)
     expected.each do |key, expected_value|
       actual_value = sequence(trigger.fetch(key) { fail_policy("#{path} #{event} has no #{key}") }, "#{path} #{event} #{key}")
       if event == "push" && key == "paths"
-        actual_value = actual_value.map { |input| input == REGENERATE_RENAMED_GUARD_PATH ? REGENERATE_GUARD_PATH : input }
+        expected_value = expected_value.map { |input| input == REGENERATE_GUARD_PATH ? installed_guard : input }
       end
       fail_policy("#{path} #{event} #{key} changed") unless actual_value == expected_value
     end
@@ -3009,6 +3010,14 @@ def self_test(root)
     FileUtils.mkdir_p(workflows)
     Dir.glob(File.join(root, ".github/workflows/*.{yml,yaml}")).each { |path| FileUtils.cp(path, workflows) }
     validate_repo(tmp, announce: false)
+    # Keep the builder filter in sync only when a fixture moves the guard.
+    sync_builder = lambda do |dir|
+      builder = File.join(dir, "surface-mirror-regenerate.yml")
+      next unless File.file?(builder)
+      renamed = File.file?(File.join(dir, File.basename(REGENERATE_RENAMED_GUARD_PATH)))
+      from, to = renamed ? [REGENERATE_GUARD_PATH, REGENERATE_RENAMED_GUARD_PATH] : [REGENERATE_RENAMED_GUARD_PATH, REGENERATE_GUARD_PATH]
+      File.write(builder, File.read(builder).gsub(from, to))
+    end
     installed_names = PORTABLE_HOSTED_ALIASES.to_h do |replacement, original|
       old_path = File.join(workflows, original)
       new_path = File.join(workflows, replacement)
@@ -3019,10 +3028,12 @@ def self_test(root)
         [original, original]
       end
     end
+    sync_builder.call(workflows)
     validate_repo(tmp, announce: false)
     PORTABLE_HOSTED_ALIASES.each do |replacement, original|
       FileUtils.mv(File.join(workflows, original), File.join(workflows, replacement))
     end
+    sync_builder.call(workflows)
     validate_repo(tmp, announce: false)
     PORTABLE_HOSTED_ALIASES.each do |replacement, original|
       old_path = File.join(workflows, original)
@@ -3038,12 +3049,14 @@ def self_test(root)
                                  "runs-on: ubuntu-latest", "runs-on: [self-hosted, Linux, X64, pool-fixture]")
       [old_path, new_path].each do |path|
         File.write(path, loose_runner)
+        sync_builder.call(workflows)
         expect_rejected("loosened host at #{File.basename(path)}", /is portable and must use GitHub-hosted ubuntu-latest/) do
           validate_repo(tmp, announce: false)
         end
         FileUtils.rm(path)
       end
       File.write(old_path, source)
+      sync_builder.call(workflows)
     end
     # Keep exercising the legacy fixtures once the installed workflows move.
     # The source workflows are validated as installed above and at the CLI exit.
@@ -4140,15 +4153,14 @@ def self_test(root)
     templated_regenerate_source = File.join(root, "templates/surface-mirror-regenerate.yml")
     regenerate_source = File.exist?(installed_regenerate_source) ? installed_regenerate_source : templated_regenerate_source
     regenerate = File.join(tmp, ".github/workflows/surface-mirror-regenerate.yml")
-    regenerate_original = File.read(regenerate_source)
     FileUtils.cp(regenerate_source, regenerate)
+    sync_builder.call(workflows)
+    regenerate_original = File.read(regenerate)
     validate_repo(tmp, announce: false)
     guard_path_pattern = /^( +)- ['"]?#{Regexp.escape(REGENERATE_GUARD_PATH.delete_suffix(".yml"))}(?:-pr)?\.yml['"]?$/
     fail_policy("self-test: missing guard path in the regenerate filter") unless regenerate_original.match?(guard_path_pattern)
-    [REGENERATE_GUARD_PATH, REGENERATE_RENAMED_GUARD_PATH].each do |guard_path|
-      File.write(regenerate, regenerate_original.sub(guard_path_pattern, "\\1- #{guard_path}"))
-      validate_repo(tmp, announce: false)
-    end
+    File.write(regenerate, regenerate_original.sub(REGENERATE_GUARD_PATH, REGENERATE_RENAMED_GUARD_PATH))
+    expect_rejected("regenerate filter misses the installed guard", /push paths changed/) { validate_repo(tmp, announce: false) }
     both_guard_paths = regenerate_original.sub(guard_path_pattern, "\\1- #{REGENERATE_GUARD_PATH}\n\\1- #{REGENERATE_RENAMED_GUARD_PATH}")
     File.write(regenerate, both_guard_paths)
     expect_rejected("regenerate path filter names both guard paths", /push paths changed/) { validate_repo(tmp, announce: false) }
@@ -4975,6 +4987,7 @@ def self_test(root)
                 FileUtils.mv(File.join(entry_root, ".github/workflows", original), File.join(entry_root, ".github/workflows", replacement))
               end
             end
+            sync_builder.call(File.join(entry_root, ".github/workflows"))
             out, status = Open3.capture2e({ "HATSU_POLICY_CANON_ENTRYPOINT_CHILD" => "1" },
                                          RbConfig.ruby, File.expand_path(__FILE__), "--self-test", entry_root)
             workflow_count = Dir.glob(File.join(entry_root, ".github/workflows/*.{yml,yaml}")).length

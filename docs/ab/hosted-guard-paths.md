@@ -16,8 +16,8 @@ requires exactly one file and applies the same policy and check context at eithe
 | `surface-mirror-check.yml` | `surface-mirror-check-pr.yml` | `surface-mirror-check` |
 
 Preflight discovers scripts from the paths installed on the selected base. Either path set lists
-11 runnable guards and the PR-only readiness verdict. The mirror builder's exact push filter can
-name either spelling of the mirror guard during the transition.
+11 runnable guards and the PR-only readiness verdict. The mirror builder's exact push filter must
+name the installed mirror guard. Move the filter and guard together.
 
 The old paths are removed later. After HA-PR-#661 renames the workflows, remove support for the old
 spellings from the validator and update any remaining references. The CODEOWNERS and workflow-owner

@@ -62,7 +62,7 @@ job_if="$(printf '%s\n' "$wake" | sed -n 's/^IF=//p')"
 
 # 1 · the event
 case "$event" in
-  pull_request_target|pull_request) pass "event is exactly $event" ;;
+  pull_request_target|pull_request) pass "one supported event, $event" ;;
   *) fail "event set is '$event', expected one pull request event" ;;
 esac
 
