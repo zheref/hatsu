@@ -3,8 +3,10 @@
 Use this guide when a repository still pins Nen 0.x. Start with the repository's
 [dependency declaration](../nen/contract.json). A minimum of `1.0` accepts Nen
 1.0.0 through the last 1.x release. The bootstrap pin selects one exact build.
-For example, a machine running 1.1.0 satisfies a minimum of 1.0 even if a fresh
-install would fetch v1.0.0.
+Hatsu 1.0.4 pins Nen v1.1.0. A machine running 1.0.0 still meets the minimum,
+but `nen shu tools --repo .` reports `BEHIND` and exits 7. Install the pinned
+build for that checkout and run the check again. Keep the minimum at 1.0
+unless the project uses features introduced in a later minor release.
 
 ## What stays compatible
 
@@ -21,7 +23,7 @@ This covers skill names and arguments, Nen verbs and documented exit codes,
 configuration keys, and the names, types and meanings of required output fields.
 Keep the public `/v1` identifiers throughout 1.x. A parser may ignore additional
 optional output fields. Continue to validate configuration strictly. In particular,
-Nen rejects unknown unprefixed gates keys. See [Nen usage and exit codes](https://github.com/zheref/nen/blob/v1.0.0/docs/USAGE.md)
+Nen rejects unknown unprefixed gates keys. See [Nen usage and exit codes](https://github.com/zheref/nen/blob/v1.1.0/docs/USAGE.md)
 and [the dependency range](NEN-CONTRACT.md#the-range).
 
 ## Before changing a pin
@@ -29,7 +31,7 @@ and [the dependency range](NEN-CONTRACT.md#the-range).
 Use Git 2.45 or newer for commands that disable lazy fetching. Record the current
 plugin release, Nen pin and platform checksums for rollback. Check the
 [Hatsu releases](https://github.com/zheref/hatsu/releases) and
-[Nen v1.0.0 assets](https://github.com/zheref/nen/releases/tag/v1.0.0).
+[Nen v1.1.0 assets](https://github.com/zheref/nen/releases/tag/v1.1.0).
 Wait for a published Hatsu 1.x release before regenerating consumer files.
 A tag alone cannot supply a binary or its SHA256SUMS file.
 
@@ -48,7 +50,7 @@ already on the base branch, continue from that base.
 ## Second PR — migrate the consumer
 
 1. Start from the merged base. Set `dependency.minimum` to `"1.0"` and
-   `dependency.pinned_ref` to `"v1.0.0"`. Compare the bootstrap script digest
+   `dependency.pinned_ref` to `"v1.1.0"`. Compare the bootstrap script digest
    and platform hashes with the [reviewed pin](../nen/contract.json) and release
    checksums. Keep the repository's own project settings.
 2. Set the schema in `nen/contract.json` to `nen.contract/v1` and in

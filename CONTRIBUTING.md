@@ -27,7 +27,7 @@ surface without bumping that field and the change is real in the repository and 
 that already has the plugin installed** — no error, no warning, the fix ships to nobody.
 
 [`scripts/plugin_bump_check.sh`](scripts/plugin_bump_check.sh), wired as the
-[`plugin-bump-check`](.github/workflows/plugin-bump-check.yml) workflow, fails a PR that tries. The guarded
+[`plugin-bump-check`](.github/workflows/plugin-bump-check-pr.yml) workflow, fails a PR that tries. The guarded
 surface is `.claude-plugin/**`, `.codex-plugin/**`, `claude/**`, `nen/**`, `contracts/**`, `hooks/**`, `templates/**`, `surfaces/**`,
 `.mcp.json`, the shipped docs (`docs/ROSTER.md`, `docs/delegation-grammar-DRAFT.md`, `docs/WORKFLOW.md`,
 `docs/DISCOVERY.md`, `docs/LAUNCH-MIGRATION.md`, `docs/AGENT-ATTRIBUTION.md`, `docs/STANDALONE-ENTRY.md`,
@@ -85,7 +85,7 @@ wording there is a patch bump. Beside a bump the line is inert, and the pass lin
 
 **The check is required on `main`** by the repository ruleset *main: plugin-bump guard required*
 (`enforcement: active`), so a failing `plugin-bump-check` blocks the merge. It runs through
-`pull_request_target`: GitHub selects the workflow at the trusted workflow SHA, and the job-level
+`pull_request`: the job checks out guard code at the event base SHA, and the job-level
 same-repository guard skips fork PRs before assigning a runner. The PR head is checked out as data with no
 persisted credential; executable guards, the workflow policy, and dependency pins come from the trusted
 workflow checkout. Its fixed-endpoint API helper makes three total attempts (at most two retries) for

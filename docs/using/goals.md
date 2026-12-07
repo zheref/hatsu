@@ -8,7 +8,7 @@ freeze` and `nen goal check`, merged as zheref/nen#666 at `da985d21`
 sections *`nen goal freeze`* and *`nen goal check`*). Where this page and that reference disagree, the
 reference is right.
 
-> **Availability.** The verbs ship in nen `v1.0.0`, the release Hatsu's contract pins. Run
+> **Availability.** The verbs ship in nen `v1.0.0`, included in Hatsu's current v1.1.0 pin. Run
 > `nen goal --help` first; a nen that prints the usage has the verbs, one that does not
 > is older than `v1.0.0`. Hatsu enables no goal hook on any surface (the ruling
 > on HA#551 is recipe only), so everything below is something you install in your own repository.

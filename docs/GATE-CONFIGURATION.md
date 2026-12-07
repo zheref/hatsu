@@ -45,8 +45,8 @@ repository's *product is the process*. See [`ROSTER.md`](ROSTER.md) HR-76, HR-77
 
 A reported check name does not establish which workflow or App produced it. Until Nen's
 producer binding lands ([zheref/nen#546](https://github.com/zheref/nen/issues/546)), the Hatsu
-consumer workaround is a `pull_request_target` workflow that executes its guard from the trusted
-base/workflow revision and reads the event-selected PR head as data only. Preserve the trusted-base
+consumer workaround is a `pull_request` workflow that executes its guard from the trusted
+base commit and reads the event-selected PR head as data only. Preserve the trusted-base
 preflight and exact event-head checks when adopting it. The prepared readiness integrity form verifies its script
 against a reviewed trusted digest before Bash, then verifies the binary against the contract platform
 digest before execution. Under § 6, the preparer (`workflow_runner_policy_check.rb`'s
@@ -358,11 +358,11 @@ which still expects the old shape — and is refused no matter how the new shape
 agree with each other. Land the validator first, accepting the old shape and the new one; only once
 `main` trusts that validator can a follow-up PR flip the live workflow.
 
-**The trusted revision is `main`'s head, not the pull request's base** (observed on the 2026-10-13 stack; the rule is WORKFLOW § *Stacked pull requests* rule 5, cited here): a stacked PR above a frozen-step change reads red until that change merges; the next push after its retarget runs the validator at the new head, a close-and-reopen is the fallback where no push follows, and `gh run rerun` reuses the stale trusted revision. **Drift step (2026-10-17, zheref/hatsu#289 item 2):** `DRIFT_FROZEN_GUARD` holds the *Surface-mirror drift check* body and the live step is held to it — one landing, since the workflow itself did not change. **Digest step's `--version` echo (zheref/hatsu#289 item 3, a two-step landing):** step one admits the step's next form — the closing echo made fatal — beside the current one (the constants `NEN_DIGEST_FATAL` and `REGENERATE_NEN_DIGEST_FATAL` carried the next form and were retired at step two; `require_frozen_step` keeps its list branch, tested, for the next landing); step two (HA-PR-#303) flipped the three workflows' echo lines and narrowed the admission back to one form: the frozen digest body ends with the fatal echo and the old echo is refused as a shape change. Step one's self-test built its refused third form from whichever digest form the tree lacked, so a tree already carrying the fatal echo had the old form accepted and `main`'s copy refused HA-PR-#303 by its own self-test; the third form is now built from the fatal form, whichever the tree carries (HA-PR-#304, 0.112.1). The validator also refuses an empty workflow file with a policy line and refuses the PR-root script spellings its self-test names, the original pattern kept whole.
+**Guard code comes from the event base commit.** The PR can edit the workflow definition. A stacked PR uses the base branch recorded for that event. After retargeting, trigger a fresh run because a rerun retains the original event. **Drift step (2026-10-17, zheref/hatsu#289 item 2):** `DRIFT_FROZEN_GUARD` holds the *Surface-mirror drift check* body and the live step is held to it — one landing, since the workflow itself did not change. **Digest step's `--version` echo (zheref/hatsu#289 item 3, a two-step landing):** step one admits the step's next form — the closing echo made fatal — beside the current one (the constants `NEN_DIGEST_FATAL` and `REGENERATE_NEN_DIGEST_FATAL` carried the next form and were retired at step two; `require_frozen_step` keeps its list branch, tested, for the next landing); step two (HA-PR-#303) flipped the three workflows' echo lines and narrowed the admission back to one form: the frozen digest body ends with the fatal echo and the old echo is refused as a shape change. Step one's self-test built its refused third form from whichever digest form the tree lacked, so a tree already carrying the fatal echo had the old form accepted and `main`'s copy refused HA-PR-#303 by its own self-test; the third form is now built from the fatal form, whichever the tree carries (HA-PR-#304, 0.112.1). The validator also refuses an empty workflow file with a policy line and refuses the PR-root script spellings its self-test names, the original pattern kept whole.
 
-**Step two landed (zheref/hatsu#93 follow-up, Hatsu 0.44.0).** `plugin-bump-check.yml`,
-`surface-mirror-check.yml` and `pr-readiness.yml` now carry the hardened shape: `ready_for_review`
-in their `pull_request_target` `types:`, and the job `if:` guard carrying the draft-skip conjunct as
+**Step two landed (zheref/hatsu#93 follow-up, Hatsu 0.44.0).** `plugin-bump-check-pr.yml`,
+`surface-mirror-check-pr.yml` and `pr-readiness-pr.yml` now carry the hardened shape: `ready_for_review`
+in their `pull_request` `types:`, and the job `if:` guard carrying the draft-skip conjunct as
 one `${{ }}` expression. `surface-mirror-regenerate.yml` is installed live at
 `.github/workflows/surface-mirror-regenerate.yml`. This is no longer a follow-up to schedule; it is
 done.
@@ -388,11 +388,11 @@ root reads `hand-edited: hooks.json` again.
 **2026-10-02. The readiness pin and the regenerate cleanup, both steps landed.** Step one
 ([zheref/hatsu#193](https://github.com/zheref/hatsu/pull/193), Hatsu 0.78.0) taught the validator two
 frozen next shapes beside the current ones. Step two flips the live workflows and narrows the
-validator to the new shapes alone: `pr-readiness.yml` drops its freshness step and passes
+validator to the new shapes alone: `pr-readiness-pr.yml` drops its freshness step and passes
 `--exclude-check readiness --require-head "$EVENT_HEAD"` (zheref/hatsu#160), and
 `surface-mirror-regenerate.yml` gives its PR step `id: cpr` and adds the failure-only cleanup step
 (zheref/hatsu#165). The verdict, Publish and cleanup steps are compared byte for byte.
-Every other step of `pr-readiness.yml` is frozen the same way (`READINESS_FROZEN_STEPS`), so no
+Every other step of `pr-readiness-pr.yml` is frozen the same way (`READINESS_FROZEN_STEPS`), so no
 earlier step can reach the verdict through the environment, the `PATH`, a `shell:` or an action; the
 other workflows' job keys, step keys, `uses:`, `shell:` and step env keys are held to exact allowlists.
 
@@ -425,9 +425,9 @@ pin from the declared base branch. During apply, Tenkai reads the corresponding 
 ref. A stacked PR's target branch does not supply those files. The candidate checkout still uses
 the exact event head, and ordinary CI stays under the consumer's policy.
 
-GitHub loads the `pull_request_review` workflow definition from the PR merge ref. The in-job digest
-check detects workflow drift when the base-defined `pull_request_target` run reaches it. Execution of
-the PR-merge-ref workflow definition is outside that check's enforcement boundary.
+Both `pull_request` and `pull_request_review` can run a changed workflow definition.
+For Hatsu workflow changes, require both independent review and explicit maintainer sign-off before merge. A digest check can detect drift only if the job runs it.
+Portable readiness takes its guard from the declared base and treats the head as data.
 [GitHub Actions event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#pull_request_review)
 
 Fresh apply renders all four files. Where a review can run before the declared base carries the
@@ -486,7 +486,7 @@ carries `"integration_id": 15368` (GitHub Actions).
 **2026-10-13. CI checks the bootstrapped nen against the contract's digest
 ([zheref/hatsu#230](https://github.com/zheref/hatsu/issues/230)), both steps landed.** The bootstrap
 script verifies the binary against `SHA256SUMS` from the same release, so a moved tag or replaced
-assets verify against themselves. `surface-mirror-check.yml`, `pr-readiness.yml` and
+assets verify against themselves. `surface-mirror-check-pr.yml`, `pr-readiness-pr.yml` and
 `surface-mirror-regenerate.yml` now hash the binary right after bootstrapping it and compare it with
 the trusted checkout's `dependency.bootstrap.sha256["linux-x64"]` (the builder's own checkout of
 `main`), failing closed with both digests named. Nothing runs the binary before that: the bootstrap
@@ -516,9 +516,9 @@ item 8); it stays in the three workflows until that lands and the step becomes g
 **2026-10-13. The prose-diet guard is a pull request check
 ([zheref/hatsu#135](https://github.com/zheref/hatsu/issues/135)), both steps landed.**
 `scripts/prose_size_check.sh` ran only on a manual call and in its focused lane, so a file over its ceiling
-reached `main` with HA-PR-#129. `prose-size-check.yml` runs the trusted revision's guard against every pull
+reached `main` with HA-PR-#129. `prose-size-check-pr.yml` runs the trusted revision's guard against every pull
 request's checkout and fails the `prose-size-check` check on any offender, the guard's own `OVER` row
-naming the file, its size and its ceiling. It is a check of its own because `pr-readiness.yml`
+naming the file, its size and its ceiling. It is a check of its own because `pr-readiness-pr.yml`
 concludes `success` by construction. Its guard step is frozen (`PROSE_FROZEN_GUARD`) and refuses to
 measure without a fresh fence token, and the exact-head check every guard workflow creates and
 finishes is frozen at both ends, so no conclusion mapping can be edited into a green. Making the check
@@ -531,7 +531,7 @@ then it is advisory, and a red run still reads the pull request not-ready under 
 invariants only by the review's one-off checks. `scripts/canon_contracts_check.sh` now runs the three nen
 reads (`nen direct registry`, `nen classify labels`, `nen classify install --dry-run` for labels parity)
 and re-implements none; lane `canon-contracts-guard` seats its fixture. In CI the guard runs as a new
-`Canon data contracts check` step of `surface-mirror-check.yml`, after the drift step, on the trusted
+`Canon data contracts check` step of `surface-mirror-check-pr.yml`, after the drift step, on the trusted
 checkout's bootstrapped nen and trusted script over the pull request's data. Step one
 taught the validator the step beside the current shape (`ALLOWED_STEP_SHAPES`, `CANON_CONTRACTS_STEP`)
 and froze its one form (`CANON_CONTRACTS_FROZEN`: the trusted script, `NEN` the bootstrapped binary's
@@ -546,7 +546,7 @@ reaches it (a check of its own would be the zheref/hatsu#135 route).
 **2026-10-20. The redaction-guard fixture runs in CI
 ([zheref/hatsu#337](https://github.com/zheref/hatsu/issues/337)), both steps landed.**
 `scripts/private_name_check_fixture.sh`, the `redaction-guard` lane's hermetic fixture, ran only when a
-session ran that lane. It now runs as a `Redaction guard fixture` step of `surface-mirror-check.yml`,
+session ran that lane. It now runs as a `Redaction guard fixture` step of `surface-mirror-check-pr.yml`,
 right before the finish step, landed the zheref/hatsu#223 way under the frozen-step rule. Step one taught the
 validator the step and admitted both shapes, with and without it (`ALLOWED_STEP_SHAPES`,
 `REDACTION_FIXTURE_STEP`), and froze its one form (`REDACTION_FIXTURE_FROZEN`: `set -euo pipefail`,
@@ -612,9 +612,7 @@ installed at `.github/workflows/prose-ambiguity-check.yml`, the staged file move
 rewritten (the frozen steps are byte for byte the ones step one froze), and its name moved to
 `PORTABLE_HOSTED_WORKFLOWS`; `PENDING_HOSTED_WORKFLOWS` is empty again. The self-test judges the
 installed copy, refuses its absence and refuses the nine hostile edits against it (step one's eight and
-the floating `setup-node` tag its record did not count). A
-`pull_request_target` workflow runs from the base branch's copy, so the pull request that installed it
-could not run it: its first live run is the first pull request opened after that merge. The check stays
+the floating `setup-node` tag its record did not count). The original rollout used a base-defined workflow. Today the job reads its guard from the event base. The check stays
 ADVISORY for the merge, in no ruleset, until the maintainer's own edit after one tagged release of green
 runs (HR-13); a red run still reads the pull request not-ready, because `nen pr ready`'s `CON-32(a)` row
 counts every reported check (§ 2; the clause text at the handbook pin says required checks, a gap for a
@@ -677,8 +675,8 @@ request that breaks `scripts/config_values_examiner_fixture.ts` must turn the ch
 that evidence, not on step one's merge.
 
 **2026-11-16. Renaming a skill on the diet list is the same two-step landing (zheref/hatsu#354).**
-`prose-size-check.yml` runs `scripts/prose_size_check.sh` from the trusted workflow revision (`main`'s
-head) against the pull request's tree, and that copy's `DIETED_SKILLS` still holds the old name, so a
+`prose-size-check-pr.yml` runs `scripts/prose_size_check.sh` from the event base
+commit against the pull request's tree, and that copy's `DIETED_SKILLS` still holds the old name, so a
 pull request that renames a listed skill reads `MISSING  claude/skills/<old>/SKILL.md` whatever its own
 copy says. Step one, this change: `DIET_NEXT_NAMES` holds `<listed>:<next>` pairs, read by
 `scripts/prose_diet_names.ts` (the verdict is TypeScript's, `BC-11`). Where the listed `SKILL.md` is
@@ -805,3 +803,12 @@ Both sibling senders lack the `environment:` line and still read repository secr
 sender (BH-PR-#32) differs from this one by that line and by the credential check's failure wording,
 which names the environment here, and the nen sender (NN-PR-#714) also places its draft and prerelease
 guards on its steps. Bringing them to the same shape is a change in those repositories.
+
+**2026-12-06. The release notifier, step two ([HA-PR-#663](https://github.com/zheref/hatsu/pull/663)).**
+The site notifier runs on published releases. The validator requires the installed copy of
+`.github/workflows/notify-site.yml` and checks its full digest. The plugin update removes the
+identical staging template. Drafts and prereleases do not notify the site.
+
+The notifier uses the tag-restricted `bankai-site-notify` environment. The App can write site
+contents. Its normal dispatch requests a separate source update that needs maintainer approval
+before deployment. Restricting direct writes on the receiving branch remains open.

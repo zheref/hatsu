@@ -28,8 +28,9 @@ const base = required('BASE_SHA', /^[0-9a-f]{40}$/);
 const prNumber = required('PR_NUMBER', /^[1-9][0-9]*$/);
 const runId = required('GITHUB_RUN_ID', /^[1-9][0-9]*$/);
 const attempt = required('GITHUB_RUN_ATTEMPT', /^[1-9][0-9]*$/);
-const workflow = required('GITHUB_WORKFLOW_REF', /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/\.github\/workflows\/forbidden-commit-trailers\.yml@refs\/heads\/[A-Za-z0-9._/-]+$/);
+const workflow = required('GITHUB_WORKFLOW_REF', /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/\.github\/workflows\/forbidden-commit-trailers\.yml@refs\/(?:heads\/[A-Za-z0-9._/-]+|pull\/[1-9][0-9]*\/merge)$/);
 if (!workflow.startsWith(`${repo}/`)) throw new Error('workflow repository does not match check repository');
+if (workflow.includes('@refs/pull/') && !workflow.endsWith(`@refs/pull/${prNumber}/merge`)) throw new Error('workflow PR number mismatch');
 const external = `${workflow}:${runId}:${attempt}`;
 const details = `https://github.com/${repo}/actions/runs/${runId}/attempts/${attempt}`;
 function api(method: string, endpoint: string, body: unknown): Record<string, any> {
@@ -58,13 +59,16 @@ let temporary: string | undefined;
 let passed = false;
 let offending: string[] = [];
 try {
-  const created = api('POST', `repos/${repo}/check-runs`, {
-    name: NAME, head_sha: head, status: 'in_progress', external_id: external, details_url: details,
-  });
-  // Bind the id GitHub created before verifying the response, so a refused
-  // identity still completes this run's check instead of leaving it in progress.
-  if (Number.isSafeInteger(created.id) && created.id > 0) checkId = created.id;
-  identity(created);
+  // Fork tokens are read-only. The native job still enforces the full scan.
+  if (process.env.PUBLISH_VERDICT !== 'false') {
+    const created = api('POST', `repos/${repo}/check-runs`, {
+      name: NAME, head_sha: head, status: 'in_progress', external_id: external, details_url: details,
+    });
+    // Bind the id GitHub created before verifying the response, so a refused
+    // identity still completes this run's check instead of leaving it in progress.
+    if (Number.isSafeInteger(created.id) && created.id > 0) checkId = created.id;
+    identity(created);
+  }
   const root = resolve(process.argv[2] ?? '.');
   if (execute('git', ['-C', join(root, '.base'), 'rev-parse', 'HEAD']).trim() !== base) throw new Error('checkout differs from event base');
   temporary = mkdtempSync(join(tmpdir(), 'hatsu-consumer-trailers-'));

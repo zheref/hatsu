@@ -112,7 +112,7 @@ function updateWorkflowDetails(row: AdoptionItem, portableState?: string) {
   if (row.id !== 'workflows/privileged' || !row.detail) return;
   row.detail = row.detail.replace(/^policy guard /, 'repository-owned Ruby policy guard ');
   if (portableState === undefined) return;
-  row.detail = row.detail.replace(/\. Tenkai installs a privileged pull_request_target job and NO guard — this repository inherits no ongoing enforcement around it$/,
+  row.detail = row.detail.replace(/\. Tenkai installs a privileged pull_request job and NO guard — this repository inherits no ongoing enforcement around it$/,
     '. Other privileged workflows remain under repository-owned policy.');
   if (!['satisfied', 'repaired'].includes(portableState)) row.detail += '. Portable readiness admission is outstanding.';
 }
