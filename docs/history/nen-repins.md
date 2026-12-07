@@ -493,3 +493,10 @@ threads, nen report render --variant and --graph, nen report mermaid; from v0.11
 still required: the decision matrix (nen/decisions.json), the rich stop (nen stop
 --options/--propose-issue, nen.stop.mark/v0.2), nen shu warmup --carry, nen repo classify, nen surface
 capabilities and nen phase.
+
+## Nen v1.1.0 · 2026-12-06
+
+Hatsu 1.0.4 installs [Nen v1.1.0](https://github.com/zheref/nen/releases/tag/v1.1.0).
+The minimum stays at 1.0. The bootstrap script is unchanged. All three platform digests
+come from the published release manifest. The new binary adds a desk starter, improves
+readiness messages and frees run slots after Git confirms local integration.
