@@ -1,1 +1,0 @@
-The trusted workflow policy validator accepts either the current or the replacement `-pr.yml` filename for each of the five hosted pull-request guards. It requires exactly one path per guard and enforces the same check context and policy at both paths. Local preflight reports the same guards from either set of filenames. (HA#659)
