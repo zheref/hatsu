@@ -1183,7 +1183,7 @@ class ReadinessWorkflow(Item):
                         bad.append(l.strip())
             if bad:
                 drifts.append(f"a permissions block grants write beyond `checks`: {', '.join(bad)} — "
-                              f"a pull_request job holds a base-repository credential")
+                              f"same-repository PRs can edit the workflow that receives this token")
         # EVERY SCALAR FORM. Only `run: |` was parsed, so `run: >` and an inline
         # `run: echo "${{ ... }}"` interpolated PR-controlled text into the shell
         # of the credentialed job without producing any drift.

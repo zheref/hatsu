@@ -324,9 +324,8 @@ worst failure mode available, and it is why the slug is **substituted at adoptio
 copied.
 
 **The gate predicate keeps its shape.** It is still the two-limb same-repository test — this
-repository **and** a head that is not a fork — and the fork limb is what keeps a
-`pull_request` credential away from code the pull request controls. Substituting the slug does
-not weaken it: a wrong slug fails **closed** (the job is skipped).
+repository **and** a head that is not a fork. Same-repository PRs can edit the workflow, so review
+those changes separately. A wrong slug fails **closed** (the job is skipped).
 
 **What turns that closed failure into a visible one is the diagnosis.** Every later run re-reads the
 rendered predicate and reports a slug that is not this repository's as `drift`, naming the

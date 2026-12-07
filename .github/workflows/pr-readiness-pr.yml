@@ -14,8 +14,8 @@
 # WHY A CHECK RUN AND NOT A LABEL OR A TITLE.
 #   * A LABEL needs `pull-requests: write`. `scripts/workflow_runner_policy_check.rb`
 #     refuses any workflow permission other than `checks: write` — deliberately,
-#     because a `pull_request` job holds a credential the PR's own head
-#     must never reach. Relaxing that to hang a label is a real widening of this
+#     because same-repository PRs can edit the workflow that receives the
+#     token. Granting label access would widen this
 #     repository's CI trust boundary, and that is the maintainer's call (G4), not
 #     a side effect of wanting a nicer signal.
 #   * A TITLE PREFIX was what the maintainer originally asked for, and it is the
