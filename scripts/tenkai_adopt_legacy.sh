@@ -2723,7 +2723,9 @@ def self_test() -> int:
             wf = Path(vtmp) / ".github" / "workflows"
             wf.mkdir(parents=True)
             for src in (root / ".github" / "workflows").glob("*.yml"):
-                shutil.copy(src, wf / src.name)
+                # The consumer rendering replaces Hatsu's readiness job at either path.
+                if src.name not in ("pr-readiness.yml", "pr-readiness-pr.yml"):
+                    shutil.copy(src, wf / src.name)
             (wf / "pr-readiness.yml").write_text(text)
             return subprocess.run(["ruby", str(validator), vtmp], capture_output=True, text=True)
     for role in (ROLE_PROCESS, ROLE_PRODUCT):
