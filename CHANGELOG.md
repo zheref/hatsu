@@ -2,6 +2,26 @@
 
 All notable changes to Hatsu are documented in this file. Releases follow [Semantic Versioning](https://semver.org/).
 
+## v1.0.4 — Updated pull request checks and Nen 1.1.0
+
+Fresh installations use [Nen v1.1.0](https://github.com/zheref/nen/releases/tag/v1.1.0). Nen 1.0 remains supported. An older compatible installation reports `BEHIND` (exit 7) when checked against the new pin. See the [1.x upgrade and rollback guide](https://github.com/zheref/hatsu/blob/v1.0.4/docs/UPGRADING-TO-1.md).
+
+### Fixed
+
+- The readiness and commit trailer templates use ordinary pull request events and pin actions to full commits. The five hosted guards keep their check names and continue to skip fork heads. The consumer commit trailer job scans forks on GitHub-hosted runners and skips only the extra verdict write.
+- The validator and local preflight recognize either filename for each guard. Installing both copies fails validation. Preflight leaves unit tests to their dedicated jobs.
+
+### Changed
+
+- Guard scripts load from the event base commit. A same-repository pull request can change the workflow that runs those scripts, including its own required checks. Workflow edits require independent review and explicit maintainer sign-off.
+- Publishing a stable Hatsu release now asks the Bankai site to refresh its sources. The notifier uses a short-lived GitHub App token scoped to the site. Publication alone does not deploy the site.
+
+### Added
+
+- The upgrade guide covers the 1.x compatibility contract, migration from 0.x in two steps and rollback on shared machines.
+
+Release unit for `v1.0.3..f1bc1b1aca9ad1cc73a3cbfbde5802c7c5255517` — [#665](https://github.com/zheref/hatsu/pull/665) (event compatibility), [#660](https://github.com/zheref/hatsu/pull/660) (upgrade guide), [#666](https://github.com/zheref/hatsu/pull/666) (guard filenames), [#663](https://github.com/zheref/hatsu/pull/663) (release notifier), [#661](https://github.com/zheref/hatsu/pull/661) (templates and Nen pin).
+
 ## v1.0.3 — Nen 1.0 pin, the /v1 contract ids, and plugin 1.0.3
 
 Hatsu’s first official 1.x release requires Nen 1.x and pins `v1.0.0`. Upgrade Hatsu and Nen together. Consumers that match Hatsu contract IDs should use the `/v1` IDs for the migrated contracts. Individual entries retain the manifest stamps recorded as the work landed.
