@@ -80,7 +80,7 @@ What each surface lookup served (each structured row has its own read date; a le
 | `EDITOR_FRONTIER` | Cursor | grok-4.7-high (cursor-agent models, 2026-10-05: grok-4.7-{low,medium,high,xhigh}[-fast] beside cursor-grok-4.6-*; the 4.7 ids carry no cursor- prefix) | legacy text | unread; see served text | unread |
 | `BALANCED_AUTHOR` | Claude Code | sonnet (the /model picker, read in-session) | legacy text | unread; see served text | unread |
 | `EXECUTION_VALUE` | Codex | gpt-5.6-terra | 2026-11-21 | codex debug models on codex-cli 0.154.0 listed no gpt-6.1-terra slug. This dated lookup does not establish today's served version. | unread |
-| `VISUAL_FALLBACK` | Antigravity | gemini-4-hydrogen-medium | 2026-11-21 | agy 1.5.14 models listed gemini-4-hydrogen-{low,medium,high,xhigh}; --print /model selected gemini-4-hydrogen-medium at exit 0. gemini-3.8-flash selected gemini-3.8-flash-medium; the bare flash was refused at exit 1 (it is the documented persona value, not a CLI slug). | unread |
+| `VISUAL_FALLBACK` | Antigravity | gemini-4-hydrogen-medium | 2026-11-21 | agy 1.5.14 models listed gemini-4-hydrogen-{low,medium,high,xhigh}; --print /model selected gemini-4-hydrogen-medium at exit 0. gemini-3.8-flash selected gemini-3.8-flash-medium; the bare flash was refused at exit 1 (it is the documented persona value, not a CLI slug). The persona key the generator writes for the fast tier, gemini-4-hydrogen, is outside the documented persona values inherit\|flash\|pro, and agy 1.5.23's loader skips those personas (HR-423, zheref/nen#741). | unread |
 | `MECHANICAL_EDITOR` | Cursor | composer-2.5 (cursor-agent models, 2026-10-05) | legacy text | unread; see served text | unread |
 
 ## Primary, fallback, recommended — the three picks

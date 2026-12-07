@@ -77,7 +77,7 @@ Everything is cleanly excluded through `.git/info/exclude`; `.gitignore` is neve
 - **Completion Bell (`Stop`)**: `hooks/stop-bell.sh` fires at turn completion to ring the local audio and notification bell when human review or decision is needed.
 
 **In-Session Subagents:**
-Every reviewer `hanten` raises (the personas `review.scopes` routes: Nobunaga, Feitan, Chrollo, Hisoka, Uvogin, Phinks, Leorio) runs as an isolated subagent via `invoke_subagent` with `Workspace: "branch"`, at the tier `models.roles.reviewer` names (`gemini-pro-orchestrator-neon`; a persona pinned to a fast model keeps its pin). Workers and measurers run on `fast` (`gemini-4-hydrogen`), maximizing throughput and SWE-bench efficiency under Google AI Pro or Ultra subscriptions.
+Every reviewer `hanten` raises (the personas `review.scopes` routes: Nobunaga, Feitan, Chrollo, Hisoka, Uvogin, Phinks, Leorio) runs as an isolated subagent via `invoke_subagent` with `Workspace: "branch"`, at the tier `models.roles.reviewer` names (`gemini-pro-orchestrator-neon`; a persona pinned to a fast model keeps its pin). Workers and measurers run on `fast` (`gemini-4-hydrogen`). **On agy 1.5.23 none of these 15 personas loads** (*Models* below): until zheref/nen#741 gives personas their own key, hanten on Antigravity raises none of them and reports each scope unread ([HR-423](../ROSTER.md#hr-423)).
 
 ## 3 · Usage
 

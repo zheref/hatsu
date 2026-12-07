@@ -190,7 +190,7 @@
           "antigravity": {
             "id": "gemini-4-hydrogen-medium",
             "readOn": "2026-11-21",
-            "lag": "agy 1.5.14 models listed gemini-4-hydrogen-{low,medium,high,xhigh}; --print /model selected gemini-4-hydrogen-medium at exit 0. gemini-3.8-flash selected gemini-3.8-flash-medium; the bare flash was refused at exit 1 (it is the documented persona value, not a CLI slug).",
+            "lag": "agy 1.5.14 models listed gemini-4-hydrogen-{low,medium,high,xhigh}; --print /model selected gemini-4-hydrogen-medium at exit 0. gemini-3.8-flash selected gemini-3.8-flash-medium; the bare flash was refused at exit 1 (it is the documented persona value, not a CLI slug). The persona key the generator writes for the fast tier, gemini-4-hydrogen, is outside the documented persona values inherit|flash|pro, and agy 1.5.23's loader skips those personas (HR-423, zheref/nen#741).",
             "quota": null
           }
         }
