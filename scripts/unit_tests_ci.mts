@@ -75,9 +75,9 @@ const gated: Array<[string, string | readonly string[], string]> = [
   // HA148: the paired companion proves rendering and legacy --self-test forwarding.
   // Automatic selection starts after this trusted runner is adopted by the PR base.
   ['report_time.sh', 'report_time_fixture.sh', 'report-time-guard'],
-  // The tenkai engine's fixture is its own --self-test; its review-ledger cases call `nen review
-  // ledger` from PATH (zheref/hatsu#427).
-  ['tenkai_adopt.sh', 'tenkai_adopt.sh', 'tenkai-guard'],
+  // The tenkai engine requires its own --self-test, the rendered readiness checksum Vitest suite, and
+  // the TypeScript readiness-guard Vitest and node:test fixtures, with the verified nen first on PATH and NEN (#427, #554).
+  ['tenkai_adopt.sh', ['tenkai_adopt.sh', 'tenkai_guard_fixture.sh', 'readiness_checksum_fixture.test.mts', 'tenkai_readiness_guard_fixture.test.mts', 'tenkai_readiness_guard_coverage.test.mts'], 'tenkai-guard'],
   // The fix every outstanding Tenkai item names, and the count going down after it (zheref/hatsu#535).
   ['tenkai_fixes.ts', ['tenkai_fixes_fixture.test.mts', 'tenkai_fixes_coverage.test.mts'], 'tenkai-fixes-guard'],
   // The spec-family fixture reads (zheref/hatsu#405): the script is its own fixture, as tenkai's is.
@@ -102,6 +102,8 @@ const gated: Array<[string, string | readonly string[], string]> = [
   ['ledger_findings_prepare.mts', 'ledger_findings_prepare_fixture.mts', 'ledger-findings-guard'],
   // The skill-shape check judges the touched skills from the merge base of HATSU_BASE_SHA below (zheref/hatsu#502).
   ['skill_shape_check.mts', 'skill_shape_check_fixture.mts', 'skill-shape-guard'],
+  // The redaction guard fixture proves bare-name, slug, case, named-list and exemption rules with a stub gh (zheref/hatsu#149, BC-9).
+  ['private_name_check.sh', 'private_name_check_fixture.sh', 'redaction-guard'],
   ['amaterasu_preview.mts', ['amaterasu_preview_fixture.test.mts', 'amaterasu_preview_coverage.test.mts'], 'amaterasu-preview-guard'],
   ['en_push_guard.mts', ['en_push_guard_fixture.test.mts', 'en_push_guard_coverage.test.mts'], 'en-push-guard'],
   ['cleanup_plan_guard.mts', ['cleanup_plan_guard_fixture.test.mts', 'cleanup_plan_guard_coverage.test.mts'], 'cleanup-plan-guard'],

@@ -1,6 +1,6 @@
 # `nen/decisions.json` — which conditions stop a run, which ask once, and which resolve by default
 
-> **Lives in** this plugin, as Hatsu's canon matrix at [`nen/decisions.json`](../../nen/decisions.json); a consumer repository may carry its own file, which `hatsu:tenkai`'s declaration table reads as optional (`ok — absent, optional, or defaults apply`) and which can never reclassify a `human-gate` row · **Written by** the maintainer's rulings, authored by hand (`hatsu:great-hiker` is the canon author); no scaffold writes it and `scripts/config_values.sh` never touches it · **Validated by** `nen schema check` (row `nen/decisions.json`, shape `nen.decisions/v0.1`) · **Authority** [docs/WORKFLOW.md § 4](../WORKFLOW.md#4--the-phases-and-which-of-them-a-human-calls), *The conditions that do NOT stop are data* and *Ask, set up, continue*; the rulings themselves live in [docs/ROSTER.md](../ROSTER.md)
+> **Lives in** this plugin, as Hatsu's canon matrix at [`nen/decisions.json`](../../nen/decisions.json); a consumer repository may carry its own file, which `hatsu:tenkai`'s declaration table reads as optional (`ok — absent, optional, or defaults apply`) and which can never reclassify a `human-gate` row · **Written by** the maintainer's rulings, authored by hand (`hatsu:great-hiker` is the canon author); no scaffold writes it and `scripts/config_values.sh` never touches it · **Validated by** `nen schema check` (row `nen/decisions.json`, shape `nen.decisions/v1`) · **Authority** [docs/WORKFLOW.md § 4](../WORKFLOW.md#4--the-phases-and-which-of-them-a-human-calls), *The conditions that do NOT stop are data* and *Ask, set up, continue*; the rulings themselves live in [docs/ROSTER.md](../ROSTER.md)
 
 ## What it decides
 
@@ -10,14 +10,14 @@ Every skill reads it before it asks: `hatsu:breath` carries a dirty tree (`dirty
 
 ## Keys
 
-The `$schema` and `contract` are both `nen.decisions/v0.1`. The file is one `rows[]` array; the `$comment` at the top lists which skill cites which row.
+The `$schema` and `contract` are both `nen.decisions/v1`. The file is one `rows[]` array; the `$comment` at the top lists which skill cites which row.
 
 ### Top level
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `$schema` | string | **`nen.decisions/v0.1`** | The shape nen validates against | `nen schema check` |
-| `contract` | string | **`nen.decisions/v0.1`** | The same, as nen's contract name | `nen schema check` |
+| `$schema` | string | **`nen.decisions/v1`** | The shape nen validates against | `nen schema check` |
+| `contract` | string | **`nen.decisions/v1`** | The same, as nen's contract name | `nen schema check` |
 | `$comment` | string | prose | The maintainer's rationale and the index of citing skills | nothing in nen |
 | `rows[]` | object[] | one object per condition | The matrix | `nen schema check` (validates) and `nen schema set` (writes); every skill before it asks (zheref/hatsu#289 item 8: no `nen stop` flag reads it) |
 
@@ -69,7 +69,7 @@ The rows at the time of writing, with the class, the default or gate, and the sk
 | `injected-attribution-trailer` | `git reset --soft HEAD~1` on the tip the step just wrote (kokusen § 5) or re-squash (aka § 7), then row `harness-attribution-switch`; the unpublished tip is dropped, never amended | `hatsu:kokusen`, `hatsu:aka`, `hatsu:ao` |
 | `missing-focused-route` | Hand the tree back to `hatsu:rasengan` to author the focused tests, then `hatsu:tsukuyomi` runs them; never a stop and never the full suite as a substitute | `hatsu:kokusen`, `hatsu:tsukuyomi` |
 | `missing-tool` | `nen shu tools --repo <checkout> --install`: installed or resolved through the surface's own catalogue probe, never with elevation; a `verify-only` row that cannot be installed is reported with its remedy line | `hatsu:breath`, `hatsu:build`, `hatsu:classify`, `hatsu:direct`, `hatsu:jusshin`, `hatsu:black-voice`, `hatsu:great-hiker` |
-| `stale-base` | `nen wc catch-up --repo <checkout> --base <branch.base>`: rebase when unpublished, merge when published; only a semantic conflict reaches `semantic-conflict` | `hatsu:ao`, `hatsu:sharingan` |
+| `stale-base` | `nen wc catch-up --repo <checkout> --base <branch.base>`: rebase when unpublished, merge when published (with ao § 3's `--trailer "Hatsu-Agent: <persona>"` wherever `nen wc --help` advertises it, nn-445); only a semantic conflict reaches `semantic-conflict` | `hatsu:ao`, `hatsu:sharingan` |
 | `release-precondition-red` | `nen changelog collate --write`, then `nen changelog completeness`; reconcile in the same chunk and re-run `nen release preflight`. An active `RELEASE_HOLD` and an open critical issue stay human gates | `hatsu:getsuga` |
 | `staging-flag` | Skip ignored, large and out-of-scope paths; mention-or-skip an unmentioned deletion; commit local-config and binary paths only when the request named them. Six of `nen stage triage`'s seven flag kinds; the seventh is `secret-shape` | `hatsu:kokusen` |
 | `classify-undecidable` | Leave the axis empty, list the issue as undecidable with the reason; low-confidence keys are listed and never applied (`nen classify apply --include-low` is the maintainer's own hand) | `hatsu:classify`, `hatsu:build` |
@@ -148,8 +148,8 @@ Illustrative only: a consumer's own matrix carrying one row per class. A consume
 
 ```json
 {
-  "$schema": "nen.decisions/v0.1",
-  "contract": "nen.decisions/v0.1",
+  "$schema": "nen.decisions/v1",
+  "contract": "nen.decisions/v1",
   "rows": [
     {
       "id": "dirty-tree",

@@ -36,6 +36,8 @@ One entry per consuming repository. A consumer's own registry records itself her
 
 Optional. Consumers that are registered but not yet adopted; `nen repo resolve` resolves them and `nen repo classify` reads them as consumers.
 
+`zheref/bankai-library` (zheref/hatsu#618) is registered here, with no product code, because it has no `nen/` declaration of its own yet. The row holds only `repo`: its role (consumer, gate G2) comes from the bucket it sits in. The row cannot record the `library` **kind**: `nen repo classify` reads the kind from a repository's own `nen/contract.json` → `project.kind`, and only when `--target` is the current checkout ([WORKFLOW § *Repository kinds*](../WORKFLOW.md)). From Hatsu's checkout its kind reads `unknown`; `library` shows from a checkout of `zheref/bankai-library` once its contract declares it.
+
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
 | `repo` | string | `owner/name`, required | a consumer awaiting adoption; it carries no `scenario` | `nen repo resolve`, `nen repo classify`; `bankai-handbooks` § 1 names it among the states that are *not a consumer* for the scenario read |
@@ -58,7 +60,7 @@ The `<CODE>` in `<CODE>#<N>`, `<CODE>-IS-#<N>` and `<CODE>-PR-#<N>`. Matched exa
 
 ### `families[]`
 
-Optional; **declared only in a product family's own private trees** — each member's `nen/repos.json` and the spec repository's — on each one's own declaration PR, and read from each default branch ([`hatsu:kamui`](../../claude/skills/kamui/SKILL.md) § 2; epic zheref/hatsu#354). **Never in Hatsu's own registry, nor in any public tree**: the family is product-level and private ([PUBLIC-REDACTION](../PUBLIC-REDACTION.md)). At the pinned nen (`0.31.0`) the key is modelled (zheref/nen#453, closed): `nen schema check` validates it, so a `spec.role` other than `spec` fails, and `nen repo classify` reads the spec repository as `role spec · gate G2` from `families[].spec`. kamui still reads the JSON itself (§ 2) and still has the spec repository list itself under its own `consumers[]`; nen accepts that listing, notes it, and lets `families[].spec` decide (below). **The spec repository's default-branch copy is the truth**; a member's copy that differs is `missing-configuration`. **Never declared in a public member's tree**: kamui reads each member's visibility first.
+Optional; **declared only in a product family's own private trees** — each member's `nen/repos.json` and the spec repository's — on each one's own declaration PR, and read from each default branch ([`hatsu:kamui`](../../claude/skills/kamui/SKILL.md) § 2; epic zheref/hatsu#354). **Never in Hatsu's own registry, nor in any public tree**: the family is product-level and private ([PUBLIC-REDACTION](../PUBLIC-REDACTION.md)). The key was introduced in nen `0.31.0` and is available at the pinned nen (`v1.0.0`); it is modelled (zheref/nen#453, closed): `nen schema check` validates it, so a `spec.role` other than `spec` fails, and `nen repo classify` reads the spec repository as `role spec · gate G2` from `families[].spec`. kamui still reads the JSON itself (§ 2) and still has the spec repository list itself under its own `consumers[]`; nen accepts that listing, notes it, and lets `families[].spec` decide (below). **The spec repository's default-branch copy is the truth**; a member's copy that differs is `missing-configuration`. **Never declared in a public member's tree**: kamui reads each member's visibility first.
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|

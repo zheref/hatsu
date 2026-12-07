@@ -509,7 +509,7 @@ try {
     assert.doesNotMatch(all.stdout, /#3 |#1 |local/, 'a code-only merge, a non-PR merge and the ratchet\'s own landing are not counted as PRs');
     assert.match(all.stdout, /^canon-lint history: last 5 of 10 prose pull requests on [0-9a-f]{9} \(the ratchet starts there: [0-9a-f]{9} added the baseline\) · 2 removed · skipped 1 prose commits naming no PR and 1 non-PR merges · baseline 0 findings$/m);
     const one = JSON.parse(hist(root, {}, '--history', '1', '--json').stdout);
-    assert.equal(one.contract, 'hatsu.prose-lint.history/v0.1');
+    assert.equal(one.contract, 'hatsu.prose-lint.history/v1');
     assert.equal(one.end, 'complete');
     assert.deepEqual(one.pullRequests.map((p: { number: string; removed: number | null; baselineAbsent: boolean }) => [p.number, p.removed, p.baselineAbsent]), [['8', null, true]]);
     assert.equal(one.removed, 0, 'a PR whose tree has no baseline is left out of the sum');

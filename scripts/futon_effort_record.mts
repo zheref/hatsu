@@ -15,8 +15,18 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
 import { slots } from './futon_slots.mts';
 
+// W16 (Option A): writers emit the /v1 id only; persisted records an earlier Hatsu wrote stay readable ('v0.1'
+// effort, 'v0.1'/'v0.2'/'v0.3' run) and are never written back. Legacy read goes in 2.0 only.
+const EFFORT_CONTRACT = 'hatsu.futon.effort/v1';
+const RUN_CONTRACT = 'hatsu.futon.run/v1';
+const LEGACY_EFFORT_CONTRACTS: readonly string[] = ['hatsu.futon.effort/v0.1'];
+// A run that opened a nen manifest: /v1, or the v0.3 generation it replaced. v0.1 and v0.2 opened none.
+const MANIFEST_RUN_CONTRACTS: readonly string[] = [RUN_CONTRACT, 'hatsu.futon.run/v0.3'];
+const LEGACY_RUN_CONTRACTS: readonly string[] = ['hatsu.futon.run/v0.1', 'hatsu.futon.run/v0.2'];
+const hasManifest = (contract: string | undefined): boolean => MANIFEST_RUN_CONTRACTS.includes(contract ?? '');
+
 type Record = {
-  contract: 'hatsu.futon.effort/v0.1';
+  contract: 'hatsu.futon.effort/v1' | 'hatsu.futon.effort/v0.1';
   runId: string;
   repo: string;
   invocation: string;
@@ -34,9 +44,9 @@ type Idle = { decisions: Array<{ row: string; resolution: Resolution }>; localSl
   budget: { minutes: number; tokens: number }; source: { ref: string; commit: string } };
 // The profile kept beside ownership; the decisions travel to nen's manifest as idleAnswers and are not kept here.
 type Profile = Omit<Idle, 'decisions'>;
-// v0.1 and v0.2 runs still read for ownership (their manifest half is never written again); a new start
-// writes v0.3, which carries no prs, no parked rows and no answers: those are nen's manifest's.
-type RunRecord = { contract: 'hatsu.futon.run/v0.1' | 'hatsu.futon.run/v0.2' | 'hatsu.futon.run/v0.3'; id: string; repo: string;
+// v0.1 and v0.2 runs still read for ownership (their manifest half is never written again) and v0.3 runs read as
+// manifest-bearing; a new start writes /v1, which carries no prs, no parked rows and no answers: those are nen's manifest's.
+type RunRecord = { contract: 'hatsu.futon.run/v1' | 'hatsu.futon.run/v0.1' | 'hatsu.futon.run/v0.2' | 'hatsu.futon.run/v0.3'; id: string; repo: string;
   invocation: string; selector: string; startedAt: string; dry?: boolean; idle?: Profile | Idle | null;
   predictions?: Prediction[]; integration?: string; endedAt?: string; endTracked?: boolean };
 // A dry run's predicted end states (zheref/hatsu#424): kept on this record, never written into nen's parked[],
@@ -119,7 +129,7 @@ function readRecord(path: string): Record {
   const value: unknown = JSON.parse(readFileSync(path, 'utf8'));
   if (typeof value !== 'object' || value === null) fail('malformed Futon effort metadata');
   const record = value as Partial<Record>;
-  if (record.contract !== 'hatsu.futon.effort/v0.1' ||
+  if ((record.contract !== EFFORT_CONTRACT && !LEGACY_EFFORT_CONTRACTS.includes(record.contract ?? '')) ||
       typeof record.runId !== 'string' || !/^[0-9a-f]{32}$/.test(record.runId) ||
       typeof record.repo !== 'string' || typeof record.invocation !== 'string' ||
       typeof record.selector !== 'string' || typeof record.issue !== 'number' ||
@@ -135,13 +145,13 @@ function readRun(path: string): RunRecord {
   const value: unknown = JSON.parse(readFileSync(path, 'utf8'));
   if (typeof value !== 'object' || value === null) fail('malformed Futon run metadata');
   const run = value as Partial<RunRecord>;
-  if ((run.contract !== 'hatsu.futon.run/v0.1' && run.contract !== 'hatsu.futon.run/v0.2' && run.contract !== 'hatsu.futon.run/v0.3') ||
+  if ((!hasManifest(run.contract) && !LEGACY_RUN_CONTRACTS.includes(run.contract ?? '')) ||
       typeof run.id !== 'string' ||
       !/^[0-9a-f]{32}$/.test(run.id) || typeof run.repo !== 'string' ||
       typeof run.invocation !== 'string' || typeof run.selector !== 'string' ||
       typeof run.startedAt !== 'string' || !Number.isFinite(Date.parse(run.startedAt)))
     fail('malformed Futon run metadata');
-  if (run.contract === 'hatsu.futon.run/v0.3' && (typeof run.dry !== 'boolean' ||
+  if (hasManifest(run.contract) && (typeof run.dry !== 'boolean' ||
       (run.idle !== null && (typeof run.idle !== 'object' || typeof run.idle?.terminal !== 'string'))))
     fail('malformed Futon run metadata');
   if ((run.integration !== undefined && typeof run.integration !== 'string') ||
@@ -150,7 +160,7 @@ function readRun(path: string): RunRecord {
     fail('malformed Futon run metadata');
   return run as RunRecord;
 }
-// The newest real, unended v0.3 run typed as exactly this line; a resume with no --run continues it (HA#488).
+// The newest real, unended manifest-bearing (v0.3 or /v1) run typed as exactly this line; a resume with no --run continues it (HA#488).
 // A record that does not read, or whose id is not its filename's, is never picked: resume refuses naming it,
 // start only notes it.
 function priorRun(root: string, invocation: string, strict: boolean): string | null {
@@ -172,11 +182,14 @@ function priorRun(root: string, invocation: string, strict: boolean): string | n
   }
   // Only a record start wrote with end tracking is picked: one written before `end` existed carries no end
   // mark and may long be finished, so it resumes by an explicit --run alone.
-  const candidates = runs.filter((run) => run.contract === 'hatsu.futon.run/v0.3' && run.dry !== true && !run.endedAt && run.endTracked === true);
+  const candidates = runs.filter((run) => hasManifest(run.contract) && run.dry !== true && !run.endedAt && run.endTracked === true);
   const open = candidates.filter((run) => run.invocation === invocation || identity(root, run.invocation) === wanted)
     .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
   return open[0]?.id ?? null;
 }
+// Option A: a rewrite never carries an old id back to disk. A manifest-bearing run (v0.3 or /v1) is stored as /v1; v0.1 and v0.2
+// opened no manifest, so they are never upgraded (that would claim one) and the verbs that rewrite refuse them.
+function asCurrentRun(run: RunRecord): RunRecord { return hasManifest(run.contract) ? { ...run, contract: RUN_CONTRACT } : run; }
 function writeRecord(path: string, value: Record | RunRecord): void {
   const temp = join(dirname(path), `.futon-${randomBytes(8).toString('hex')}.tmp`);
   const fd = openSync(temp, 'wx', 0o600);
@@ -371,7 +384,7 @@ function main(argv: string[]): void {
   if (command === 'slots') {
     const runId = requireFlag(args, '--run');
     const record = readRun(runPath(root, runId, false));
-    if (record.contract !== 'hatsu.futon.run/v0.3')
+    if (!hasManifest(record.contract))
       fail('slots requires a run with a nen manifest');
     process.exitCode = slots(root, runId, record.repo, commonDirectory(root));
     return;
@@ -380,21 +393,21 @@ function main(argv: string[]): void {
     const runId = requireFlag(args, '--run');
     const run = readRun(runPath(root, runId, false));
     // A v0.1/v0.2 run opened no nen manifest: nen run verify finds no run, and futon § 8 holds its gate.
-    console.log(JSON.stringify({ ...run, manifest: run.contract === 'hatsu.futon.run/v0.3' ? 'nen' : 'absent' }, null, 2));
+    console.log(JSON.stringify({ ...run, manifest: hasManifest(run.contract) ? 'nen' : 'absent' }, null, 2));
     return;
   }
   if (command === 'predict') {
     const runId = requireFlag(args, '--run');
     const path = runPath(root, runId, false);
     const run = readRun(path);
-    if (run.contract !== 'hatsu.futon.run/v0.3' || run.dry !== true)
+    if (!hasManifest(run.contract) || run.dry !== true)
       fail(`run ${runId} is not a dry run: a real stop is parked with nen run park`);
     const issue = requireFlag(args, '--issue');
     const row = requireFlag(args, '--row');
     if (!/^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9._-]+)?#[1-9][0-9]*$/.test(issue)) fail('--issue must be <CODE>#<N>');
     if (!/^[a-z0-9][a-z0-9-]{0,80}$/.test(row)) fail('--row must be [a-z0-9-]+ (a decisions row, g5-<class>, residue-<skill>, dry-prompt, dry-waiting-slot)');
     const predictions = (run.predictions ?? []).filter((entry) => entry.issue !== issue);
-    writeRecord(path, { ...run, predictions: [...predictions, { issue, row, at: new Date().toISOString() }] });
+    writeRecord(path, asCurrentRun({ ...run, predictions: [...predictions, { issue, row, at: new Date().toISOString() }] }));
     console.log(`futon-effort: dry ${issue} predicted:${row}`);
     return;
   }
@@ -408,7 +421,8 @@ function main(argv: string[]): void {
     const path = runPath(root, runId, false);
     const record = readRun(path);
     if (record.id !== runId) fail('Futon run id mismatch');
-    if (!record.endedAt) writeRecord(path, { ...record, endedAt: new Date().toISOString() });
+    if (!hasManifest(record.contract)) fail(`run ${runId} opened no nen manifest (${record.contract}): it is read for ownership only, never rewritten`);
+    if (!record.endedAt) writeRecord(path, asCurrentRun({ ...record, endedAt: new Date().toISOString() }));
     console.log(`futon-effort: run ${runId} ended${record.endedAt ? ` at ${record.endedAt} (unchanged)` : ''}`);
     return;
   }
@@ -417,7 +431,7 @@ function main(argv: string[]): void {
     const runId = requireFlag(args, '--run');
     const path = runPath(root, runId, false);
     const run = readRun(path);
-    if (run.contract !== 'hatsu.futon.run/v0.3') fail(`run ${runId} opened no nen manifest (${run.contract})`);
+    if (!hasManifest(run.contract)) fail(`run ${runId} opened no nen manifest (${run.contract})`);
     if (run.dry === true) fail(`run ${runId} is a dry run: it cuts no integration branch (zheref/hatsu#424)`);
     if (run.id !== runId) fail('Futon run id mismatch');
     const branch = requireFlag(args, '--branch');
@@ -428,20 +442,20 @@ function main(argv: string[]): void {
     if (repository.nameWithOwner !== run.repo) fail('Futon run belongs to another repository');
     if (branch === repository.defaultBranchRef?.name) fail(`${branch} is the default branch: an integration branch is never main`);
     if (run.integration && run.integration !== branch) fail(`run ${runId} already integrates through ${run.integration}`);
-    if (!run.integration) writeRecord(path, { ...run, integration: branch });
+    if (!run.integration) writeRecord(path, asCurrentRun({ ...run, integration: branch }));
     console.log(`futon-effort: run ${runId} integrates through ${branch}${run.integration ? ' (unchanged)' : ''}`);
     return;
   }
   // zheref/hatsu#488: a re-invoked run continues under its own id, manifest, launch answers, terminal and integration
   // branch -- never a fresh start that would split an unattended run's integration delivery in two. With no --run,
-  // the newest v0.3 record typed as the same line is the one; none means a new run. The answers resent are the ones
+  // the newest manifest-bearing record (v0.3 or /v1) typed as the same line is the one; none means a new run. The answers resent are the ones
   // nen stored at start, never re-derived from a profile that may have moved since; a drift is reported, not obeyed.
   if (command === 'resume') {
     const invocation = requireFlag(args, '--invocation');
     const runId = args.get('--run') ?? priorRun(root, invocation, true) ?? (() => { throw new NoRun(`no open run was typed as '${invocation}': start a new run`); })();
     const run = readRun(runPath(root, runId, false));
     if (run.id !== runId) fail('Futon run id mismatch');
-    if (run.contract !== 'hatsu.futon.run/v0.3') fail(`run ${runId} opened no nen manifest (${run.contract}): it is never resumed`);
+    if (!hasManifest(run.contract)) fail(`run ${runId} opened no nen manifest (${run.contract}): it is never resumed`);
     if (run.endedAt) fail(`run ${runId} ended at ${run.endedAt}: it is never resumed`);
     if (run.dry === true) fail(`run ${runId} is a dry run: a rehearsal is never resumed (zheref/hatsu#424)`);
     if (invocation !== run.invocation && identity(root, invocation) !== identity(root, run.invocation))
@@ -475,7 +489,7 @@ function main(argv: string[]): void {
         opened.manifest.startedAt !== run.startedAt || !sameAnswers(opened.manifest.idleAnswers, answers))
       fail(`nen holds no matching manifest for run ${runId} (outcome ${opened.outcome ?? 'unread'}): nothing to resume`);
     console.log(`futon-effort: run ${runId} resumed for ${run.repo}@${run.selector}${run.idle ? ' (idle)' : ''}, started ${run.startedAt}`);
-    console.log(`futon-effort: manifest ${opened.path} (nen.run/v0.1)`);
+    console.log(`futon-effort: manifest ${opened.path} (nen.run)`);
     if (run.idle) {
       console.log(`futon-effort: terminal ${run.idle.terminal} · delivery: ${run.integration ?? 'the run\'s one integration branch (not cut yet)'} and its one PR · budget --max-minutes ${run.idle.budget.minutes} --max-tokens ${run.idle.budget.tokens}`);
       let live: Idle | null = null;
@@ -519,14 +533,14 @@ function main(argv: string[]): void {
       fail(`nen's manifest ${opened.path} carries no readable startedAt`);
     const profile: Profile | null = idle ? { localSlotFrees: idle.localSlotFrees, terminal: idle.terminal,
       budget: idle.budget, source: idle.source } : null;
-    const run: RunRecord = { contract: 'hatsu.futon.run/v0.3', id, repo: parsed.repo,
+    const run: RunRecord = { contract: RUN_CONTRACT, id, repo: parsed.repo,
       invocation, selector, startedAt, dry, idle: profile, ...(dry ? { predictions: [] } : { endTracked: true }) };
     try { writeRecord(runPath(root, id, true), run); }
     catch (cause) {
       fail(`the ownership record could not be written (${cause instanceof Error ? cause.message : String(cause)}); nen's manifest ${opened.path} is an orphan, left for cleanup`);
     }
     console.log(`futon-effort: run ${id} recorded for ${run.repo}@${selector}${idle ? ' (idle)' : ''}${dry ? ' (dry: nothing is authored)' : ''}`);
-    console.log(`futon-effort: manifest ${opened.path} (nen.run/v0.1)`);
+    console.log(`futon-effort: manifest ${opened.path} (nen.run)`);
     if (prior) console.log(`futon-effort: note: run ${prior} was typed as this same line; this is a new run (resume continues that one)`);
     if (profile) {
       console.log(`futon-effort: idle profile read from ${profile.source.ref} at ${profile.source.commit}`);
@@ -571,7 +585,7 @@ function main(argv: string[]): void {
       prior.selector !== selector || prior.issue !== issueNumber || prior.pr !== pr ||
       prior.base !== base || prior.head !== head)) fail(`PR #${pr} already belongs to a different Futon effort`);
   const now = new Date().toISOString();
-  const record: Record = { contract: 'hatsu.futon.effort/v0.1', runId, repo: current.repo,
+  const record: Record = { contract: EFFORT_CONTRACT, runId, repo: current.repo,
     invocation, selector, issue: issueNumber, pr, base, head, headSha: sha,
     createdAt: prior?.createdAt ?? now, updatedAt: now };
   writeRecord(path, record);

@@ -45,7 +45,7 @@ try {
   const held = join(temp, 'held.json');
   r = run('--findings', record([finding('F2', 'security', 'high', 'deferred', 'a'), finding('F3', 'security', 'critical', 'fixed', 'b')]), '--repo', repo, '--out', held, '--json');
   assert.equal(r.status, 1, r.out);
-  assert.deepEqual(JSON.parse(r.out), { contract: 'hatsu.ledger-findings/v0.1', verdict: 'security-unsettled', ids: ['F2'] });
+  assert.deepEqual(JSON.parse(r.out), { contract: 'hatsu.ledger-findings/v1', verdict: 'security-unsettled', ids: ['F2'] });
   assert.equal(existsSync(held), false);
   // 3. Security high and critical all fixed: prepared.
   r = run('--findings', record([finding('F4', 'security', 'critical', 'fixed', 'a')]), '--repo', repo, '--out', join(temp, 'ok.json'));

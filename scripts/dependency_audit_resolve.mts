@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // zheref/hatsu#247 item 1: the Node dependency audit, as contracts/scans.json ->
-// dependencyAudit.node (hatsu.scans/v0.2) declares it. hanten section 2a runs it.
+// dependencyAudit.node (hatsu.scans/v1) declares it. hanten section 2a runs it.
 // zheref/hatsu#507 adds the bun text lockfile (bun.lock) and bunfig.toml evidence.
 //
 // NO PACKAGE MANAGER IS EVER EXECUTED, and nothing of this process's environment

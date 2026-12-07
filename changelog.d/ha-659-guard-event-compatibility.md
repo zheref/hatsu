@@ -1,0 +1,1 @@
+The workflow policy validator and trusted guard preflight accept guards on either `pull_request_target` or `pull_request`. Ordinary pull-request guards require full action pins and load trusted code from the event base. Preflight skips the read-only unit-test workflow, whose tests already run in their own lanes. (HA#659)

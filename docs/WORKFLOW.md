@@ -136,7 +136,7 @@ repository's own words; an omission is exit `2`, which reads as a broken declara
 
 ## 2 · `nen/workflow.json` — every key
 
-The `$schema` is `nen.workflow/v0.1`. Every `$comment` key is Hatsu's own prose, preserved verbatim by nen's
+The `$schema` is `nen.workflow/v1`. Every `$comment` key is Hatsu's own prose, preserved verbatim by nen's
 loader and read by nothing in nen. **Hatsu's own copy** of this file is
 [`../nen/workflow.json`](../nen/workflow.json); the values below are the shape and the defaults a repository
 gets when it declares nothing.
@@ -1404,10 +1404,10 @@ outside the PR-controlled tree. The same effort may refresh its head; another ru
 selector, base or branch cannot take over the record. Verify immediately after binding.
 No ownership record is made for an integration PR or a PR into `branch.base`.
 
-**The run manifest is nen's** (HR-5, `nen.run/v0.1`, `<git common dir>/.nen/runs/<run id>.json`; zheref/hatsu#423).
+**The run manifest is nen's** (HR-5, `nen.run/v1`, `<git common dir>/.nen/runs/<run id>.json`; zheref/hatsu#423).
 `start` parses the invocation, resolves the idle profile, opens the manifest through `nen run start --id <run id>
 --target <owner/name> --repo <checkout> [--idle-answers <json>]` and only then writes its own ownership record
-(`hatsu.futon.run/v0.3`: id, repo, invocation, selector, `startedAt` copied from nen's manifest — one owner —,
+(`hatsu.futon.run/v1`; the `v0.1`–`v0.3` records an earlier Hatsu wrote stay readable, never written back: id, repo, invocation, selector, `startedAt` copied from nen's manifest — one owner —,
 `dry`, the idle profile's `terminal`, `budget` and `source`, and a dry run's `predictions[]` — no PRs, no parks,
 no answers). A refused or non-`started` nen start, or a manifest storing other `idleAnswers` than the map sent,
 refuses `start` (exit 1), so no record names a run nen never opened; a record that cannot be written names
@@ -1637,7 +1637,7 @@ surface with no picker at all prints the lettered options in chat, closing with 
 letter*, and says the picker was unavailable.
 
 **The conditions that do NOT stop are data, from v0.41.0: [`nen/decisions.json`](../nen/decisions.json)**
-(`nen.decisions/v0.1`, validated by `nen schema check`). By the maintainer's rulings of 2026-09-19 the
+(`nen.decisions/v1`, validated by `nen schema check`). By the maintainer's rulings of 2026-09-19 the
 recurring stops have fixed defaults and every skill states its default in one line citing the row id: a
 dirty tree at breath is carried (`dirty-tree`); an owed reviewer round inside the configured maximum is
 requested on the maintainer's behalf (`cap-reached`); a red lint returns to rasengan (`red-lint`); a
@@ -1804,7 +1804,7 @@ Moved out of [`cleanup`](../claude/skills/cleanup/SKILL.md) § 7 by reference, u
 [HR-210](ROSTER.md#hr-210)). When Shizuku closes a plan whose picker the maintainer answered
 ([`cleanup`](../claude/skills/cleanup/) § 3, step 3), every deterministic or proposed `plan[]` row the answer
 did not pick, whether left unticked under **A** or **B** or kept by **C** `none`, is appended to
-`<core>/.nen/cleanup/declined.jsonl`, one JSON line per row: `contract` (`hatsu.cleanup.declined/v0.1`),
+`<core>/.nen/cleanup/declined.jsonl`, one JSON line per row: `contract` (`hatsu.cleanup.declined/v1`),
 `object` (the row's path, branch or ref, as the plan names it), `class` (`deterministic` or `proposed`),
 `bytes` (its `du -sk` reading in bytes), `marker` (the plan's `<slug>`), `at` (the close time, ISO
 8601) and `firstAt` (when the row was first declined: its latest line's `firstAt` where `object`,
@@ -1915,7 +1915,7 @@ merge, the `then` gate (futon § 8), release authority and cleanup's own eligibi
    terminal, `then` clause, `--idle`, `--dry-run`; never the spelling, so `--idle` may sit anywhere nen reads it.
    futon § 10 records the end with `futon_effort_record.mts end --run <id>`, so the same line typed after a
    finished night is a new run; a record written before end tracking carries no end mark and resumes by an
-   explicit `--run` alone.
+   explicit `--run` alone; `end` refuses a `v0.1` or `v0.2` run, which opened no manifest (exit `1`).
    **Exit `3`** means no open run: `start` opens one and names any earlier run typed as the same line. **Exit
    `1`** is a refusal — stop and report it, **never `start`**, which would split the delivery. A resume proves
    the run's identity and never re-derives its policy: nen's manifest must already be on disk (with none it
@@ -2369,21 +2369,38 @@ came from — for a bare `--git-dir` aimed at a linked worktree, that worktree's
 primary checkout's. The script's own header carries the fifty-seven cases this was
 verified against (by 2026-09-10), and [`ab/guard-base-branch.md`](ab/guard-base-branch.md) carries the transcripts.
 
-**The stop marker** is `hatsu.stop-marker/v0.1`, written by `jutaisho` and read by the hook:
+**The stop marker** is nen's `nen.stop.mark/v1` (nen 1.0; the `/v0.3` shape renamed), written by `jutaisho`
+through `nen stop --mark` ([`jutaisho` § 3](../claude/skills/jutaisho/SKILL.md)) and read by the hook
+(`hooks/stop-bell.sh`, which also reads `/v0.1`–`/v0.3` markers an older nen left):
 
 ```json
-{ "contract": "hatsu.stop-marker/v0.1", "at": "<ISO-8601>", "gate": "G5",
-  "who": "kurapika", "title": "<one line>", "body": "<one line>",
-  "reportUrl": "<url or path>", "sound": "<notifications.sound>", "rungs": ["os", "sound"] }
+{ "contract": "nen.stop.mark/v1", "who": "kurapika", "gate": "G5", "notified": true,
+  "at": "2026-12-05T05:00:00.000Z", "title": "HA-PR-#651 waits on a ruling",
+  "body": "Pick how the repin lands", "reportUrl": ".nen/reports/turn.html",
+  "options": [ { "key": "A", "label": "Land the repin first", "command": "hatsu:en on HA#651",
+                 "consequence": "the repin merges before W16", "recommended": true } ],
+  "proposedIssue": null, "effort": "opus/kurapika/ha-w15-nen-v1-readers" }
 ```
 
-The hook reads **`gate` and `title` only**; every other key is jutaisho's own record (the shape its
-SKILL.md § 3 states) and a future `nen stop --mark` may write a subset — `who`, `gate`, `notified`,
-`at` — which the hook reads the same way.
+Every key is present, `null` where empty; nen refuses a marker with a key missing or one it does not know
+(`nen schema check --ledger`). The example is checked against nen's parser by `scripts/stop_bell_fixture.mts`.
 
-Freshness is taken from the **file's mtime**, not from `at`: comparing a timestamp inside a string needs a
-date parser, and the mtime is the same fact without one. A marker older than ten minutes belongs to a stop
-already seen, and is removed without ringing. Absence of the marker and a stale marker are each a silent exit
+The hook reads **`gate`, `title`, `body` and `reportUrl`**, never the marker's own id; `sound` and `rungs` are not in the
+marker, and the hook reads them from `nen/workflow.json`. *History:* through Hatsu v0.38.0 `jutaisho` hand-wrote its own
+`hatsu.stop-marker/v0.1` document (`title`, `sound`, `rungs` beside `gate`); that shape is retired and gets no `/v1`
+alias, and nen 1.0 rejects the id, listing the file under `unreadable[]` of its `nen.stop.list/v1` listing with a reason
+that names the contract. The hook still rings and consumes such a file: it takes nen's own verdict, never the marker's
+text: one `unreadable[]` row whose decoded, normalised path is the single file `.nen/last-stop.json` and whose reason
+is, in full, nen's `contract is "hatsu.stop-marker/v0.1"; expected 'nen.stop.mark/v1' or a supported legacy marker`.
+A reason that only contains those words (nen echoes unexpected key names) selects nothing, a nested `contract` key
+cannot select a file, and a JSON-escaped path or a trailing-slash cwd still matches. The single file keeps its
+ten-minute window and `HATSU_ATTENTION`. Any other unreadable document is left alone.
+
+**A per-gate marker (one per gate and effort, nen 0.28 and later) rings whatever its age.** Only the legacy
+single-file marker, `.nen/last-stop.json`, keeps a freshness window: it is taken from the **file's mtime**, not
+from `at` (comparing a timestamp inside a string needs a date parser, and the mtime is the same fact without
+one), and a single-file marker older than ten minutes belongs to a stop already seen and is removed without
+ringing. Absence of the marker and a stale marker are each a silent exit
 `0` — a `Stop` hook runs after **every** turn, and a bell that rings on a turn that was not a gate stop is a
 bell nobody hears any more. **Where no hook is installed, `jutaisho` rings the bell itself and says that it
 did.**
@@ -2472,7 +2489,7 @@ live, by 2026-09-10, and recorded in the matching `docs/ab/<skill>.md` under *Re
 | Residue | Where | Why it is still residue |
 |---|---|---|
 | **RETIRED at nen `0.13`**: the push (`wc publish`), the rebase and the merge (`wc catch-up`), the commit (`commit write`), the PR (`pr open`), the stash-and-restore (`shu warmup --carry`) and both sides of a conflict (`catch-up`'s `conflicted[]`) | `aka`, `murasaki`, `ao`, `kokusen`, `shibari`, `breath` | each is a verb in `0.13`; only a `:1:` base stage is still `git show` |
-| the marker's SHAPE — `hatsu.stop-marker/v0.1` | `jutaisho` | `nen stop --mark` writes a poorer document with no `title`, `sound` or `rungs`, and **replaces** the file; adopting it would ring the generic line on every gate. Kept deliberately |
+| **RETIRED**: the marker's SHAPE — `hatsu.stop-marker/v0.1` | `jutaisho` | `jutaisho` § 3 writes nen's marker through `nen stop --mark` (`nen.stop.mark/v1` at the 1.0 pin, carrying `title`), and the hook reads `sound` and `rungs` from `nen/workflow.json`; nen 1.0 rejects the Hatsu id |
 | removing the marker on a hookless surface | `jutaisho` | `--mark` writes and never removes |
 | a coverage tool's own exclusions | `byakugan` | `--touched` narrows the rows nen parsed; it cannot know what was never instrumented |
 | embedding a capture as a `data:` URI | `spiritual-message` | no verb turns a PNG into one |
@@ -3584,8 +3601,9 @@ previous effort's branch, merged **bottom-up** by the maintainer.
    stack. That is the default when the maintainer gives no word in an attended run (an idle run never stacks, § *Batch delivery* rule 4); futon § 5's integration branch is the
    other shape, typed. Efforts with disjoint paths may run as independent PRs against `branch.base`; an
    effort found to overlap after it was cut is caught up onto the stack's tip (`nen wc catch-up --base
-   <the previous effort's branch> --strategy rebase` while unpublished, `merge` once published) rather
-   than left to race.
+   <the previous effort's branch> --strategy rebase` while unpublished, `merge` once published, the
+   merge carrying `--trailer "Hatsu-Agent: <responsible-persona>"` wherever the binary advertises it,
+   ao § 3, nn-445) rather than left to race.
 2. **Cutting.** The first effort is cut from `origin/<branch.base>` with `nen shu warmup`; every later
    one from the previous effort's **published** branch — `nen shu warmup --repo <wt> --branch <next>
    --from <previous branch>`, which needs a local branch of that name (`git branch <prev> origin/<prev>`

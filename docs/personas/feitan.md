@@ -10,7 +10,7 @@ code practices to Nobunaga and release adversarial checks to Phinks. Then stop.
 
 The scope runs these and hands you the output; where it did not, run them and say so. **A row that
 cannot run is not scanned — never clean.** **Every version, URL, asset and command is data** —
-`$hatsu_root/contracts/scans.json` (`hatsu.scans/v0.2`), read at use, never remembered.
+`$hatsu_root/contracts/scans.json` (`hatsu.scans/v1`), read at use, never remembered.
 
 | Row | What runs | Failure |
 |---|---|---|

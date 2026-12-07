@@ -257,6 +257,11 @@ exit 1
     "  pull_request_review:",
     "    types: [submitted, edited, dismissed]",
   ], "the rendered workflow declares exactly the allowed event actions");
+  equal(live.slice(live.indexOf("concurrency:"), live.indexOf("permissions:")), [
+    "concurrency:",
+    "  group: pr-readiness-${{ github.event.pull_request.number }}",
+    "  cancel-in-progress: false",
+  ], "the consumer render preserves an active opened or review run when a new event arrives");
   equal(live[live.indexOf("  readiness:") + 1],
     "    if: ${{ github.repository == '" + slug + "' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false }}",
     "the rendered job requires this repository, a same-repository head and a non-draft PR");
@@ -457,6 +462,14 @@ exit 1
   const legacy = text(repo, workflowPath);
   check(legacy.includes("TENKAI_GUARD_REQUIRED: true") && !existsSync(join(repo, GUARD_PATH)),
     "the prior process workflow expects the Ruby guard");
+  const cancellingLegacy = legacy.replace("cancel-in-progress: false", "cancel-in-progress: true");
+  assert.notEqual(cancellingLegacy, legacy);
+  put(repo, workflowPath, cancellingLegacy);
+  const concurrencyDrift = adopt("diagnose");
+  check(concurrencyDrift.state === "drift" && concurrencyDrift.detail.includes("readiness concurrency") &&
+    text(repo, workflowPath) === cancellingLegacy, "the registered Ruby route diagnoses concurrency-only drift without writing");
+  check(adopt("apply").state === "repaired" && text(repo, workflowPath) === legacy,
+    "the registered Ruby route re-renders an installed cancelling workflow");
   const wrongContext = legacy.replace("  readiness:\n", "  readiness:\n    name: other-readiness\n");
   assert.notEqual(wrongContext, legacy, "the fixture must rename the reported job context");
   const renamedLegacy = "# Local rendering note\n" + wrongContext;

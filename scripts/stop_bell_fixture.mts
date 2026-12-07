@@ -52,9 +52,9 @@ function writeMarker(dir: string, effort: string, gate: string, title: string | 
   writeFileSync(path, `${JSON.stringify({ contract: 'fixture', who: 'kurapika', gate, notified: false, at: '2026-10-23T00:00:00.000Z', title, body: null, reportUrl: null, options: null, proposedIssue: null, effort: effort === '' ? null : effort }, null, 2)}\n`);
   return path;
 }
-function listing(dir: string, rows: Array<{ source: string; path: string; gate: string }>, unreadable: string[] = []): string {
+function listing(dir: string, rows: Array<{ source: string; path: string; gate: string }>, unreadable: Array<string | { path: string; reason: string }> = [], contract = 'nen.stop.list/v0.1', rowContract = 'fixture'): string {
   const path = join(dir, 'list.json');
-  writeFileSync(path, `${JSON.stringify({ contract: 'nen.stop.list/v0.1', dir: join(dir, '.git/.nen/marks'), marks: rows.map((r) => ({ source: r.source, path: r.path, contract: 'fixture', gate: r.gate, effort: null, who: 'kurapika', at: '2026-10-23T00:00:00.000Z', title: null })), unreadable: unreadable.map((p) => ({ path: p, reason: 'unparseable' })) }, null, 2)}\n`);
+  writeFileSync(path, `${JSON.stringify({ contract, dir: join(dir, '.git/.nen/marks'), marks: rows.map((r) => ({ source: r.source, path: r.path, contract: rowContract, gate: r.gate, effort: null, who: 'kurapika', at: '2026-10-23T00:00:00.000Z', title: null })), unreadable: unreadable.map((u) => (typeof u === 'string' ? { path: u, reason: 'unparseable' } : u)) }, null, 2)}\n`);
   return path;
 }
 function hook(dir: string, env: Record<string, string> = {}, path = `${bin}:/usr/bin:/bin`): string[] {
@@ -246,7 +246,131 @@ try {
     assert.ok(took >= 4.5 && took < 7.5, `HATSU_BELL_DEADLINE=61 reads the default 5 (${took}s)`);
     assert.deepEqual(calls, ['osascript', ...sound(1), 'clear']);
   }
-  console.log(`stop-bell fixture: ${cases} cases passed (one bell per gate, hour-old gates still ring, per-gate clears, off consumed, unreadable untouched, 0.26 and no-nen fallbacks, outside git, the real marking form, idle exit, hung and TERM-ignoring rungs bounded per rung and per run)`);
+  // 13. nen 1.0 moves every nen.*/v0.x id to /v1 (HATSU-W15): a nen.stop.list/v1 listing rings and clears
+  //     exactly as the /v0.1 one does, and an unknown listing id still rings nothing.
+  {
+    const dir = repo();
+    const a = writeMarker(dir, 'HA-IS-#1', 'G2', 'merge one');
+    const calls = hook(dir, { NEN_STUB_LIST: listing(dir, [{ source: 'gate', path: a, gate: 'G2' }], [], 'nen.stop.list/v1') });
+    assert.ok(calls.some((c) => c.includes('Hatsu — G2: merge one')), 'a /v1 listing rings its gate');
+    assert.deepEqual(calls.filter((c) => c.startsWith('clear')), [`clear --gate G2 --effort HA-IS-#1 --repo ${dir}`]);
+    const other = repo();
+    const b = writeMarker(other, 'HA-IS-#2', 'G2', 'merge two');
+    const unknown = hook(other, { NEN_STUB_LIST: listing(other, [{ source: 'gate', path: b, gate: 'G2' }], [], 'nen.stop.list/v9') });
+    assert.ok(!unknown.some((c) => c.includes('Hatsu — G2: merge two')), 'an unknown listing id is not read as a listing');
+    assert.deepEqual(unknown.filter((c) => c.startsWith('clear')), [], 'an unknown listing id clears no gate marker');
+    // Only the top-level key selects the listing: a mark row carrying a known listing id inside an
+    // unknown listing does not (Phinks QA-16 on HA-PR-#651).
+    const third = repo();
+    const c = writeMarker(third, 'HA-IS-#3', 'G2', 'merge three');
+    const spoof = hook(third, { NEN_STUB_LIST: listing(third, [{ source: 'gate', path: c, gate: 'G2' }], [], 'nen.stop.list/v9', 'nen.stop.list/v1') });
+    assert.ok(!spoof.some((x) => x.includes('Hatsu — G2: merge three')), 'a row-level listing id does not select the listing');
+    assert.deepEqual(spoof.filter((x) => x.startsWith('clear')), [], 'a row-level listing id clears no gate marker');
+  }
+  // 14. Urahara on HA-PR-#654: nen 1.0 files the retired `hatsu.stop-marker/v0.1` document under `unreadable[]` and
+  //     still prints a /v1 listing, so the hook must not exit before the single file. nen's own verdict selects it:
+  //     the row's path is the single file and its reason names the retired contract (never the marker's text). A
+  //     fresh one rings and is consumed; a stale one is consumed unrung; HATSU_ATTENTION=off consumes unrung; any
+  //     other unreadable document, or a nested `contract` key, is left alone (no ring, no clear).
+  {
+    const reasonFor = (id: string): string => `contract is ${JSON.stringify(id)}; expected 'nen.stop.mark/v1' or a supported legacy marker`;
+    const retired = (dir: string, patch: Record<string, unknown> = {}): string => {
+      mkdirSync(join(dir, '.nen'), { recursive: true });
+      const single = join(dir, '.nen/last-stop.json');
+      writeFileSync(single, `${JSON.stringify({ contract: 'hatsu.stop-marker/v0.1', at: '2026-10-23T00:00:00.000Z', gate: 'G5', who: 'kurapika', title: 'retired marker', body: 'b', reportUrl: null, ...patch }, null, 2)}\n`);
+      return single;
+    };
+    const dir = repo();
+    const single = retired(dir);
+    const calls = hook(dir, { NEN_STUB_LIST: listing(dir, [], [{ path: single, reason: reasonFor('hatsu.stop-marker/v0.1') }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(calls.some((c) => c.includes('Hatsu — G5: retired marker')), 'a fresh retired marker in unreadable[] rings under a /v1 listing');
+    assert.deepEqual(calls.filter((c) => c.startsWith('clear')), [`clear --repo ${dir}`], 'and is consumed with the bare single-file clear');
+    const aged = repo();
+    const stale = retired(aged);
+    const old = new Date(Date.now() - 3600_000);
+    utimesSync(stale, old, old);
+    const staleCalls = hook(aged, { NEN_STUB_LIST: listing(aged, [], [{ path: stale, reason: reasonFor('hatsu.stop-marker/v0.1') }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!staleCalls.some((c) => c.includes('retired marker')), 'a stale retired marker is not rung (the single file keeps its ten-minute window)');
+    assert.deepEqual(staleCalls.filter((c) => c.startsWith('clear')), [`clear --repo ${aged}`], 'but is consumed');
+    const quiet = repo();
+    const off = retired(quiet);
+    const offCalls = hook(quiet, { HATSU_ATTENTION: 'off', NEN_STUB_LIST: listing(quiet, [], [{ path: off, reason: reasonFor('hatsu.stop-marker/v0.1') }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!offCalls.some((c) => c.includes('retired marker')), 'HATSU_ATTENTION=off rings nothing');
+    assert.deepEqual(offCalls.filter((c) => c.startsWith('clear')), [`clear --repo ${quiet}`], 'and still consumes it');
+    // Another unreadable document: nen names a different root contract. Its text carries a nested two-space
+    // `"contract": "hatsu.stop-marker/v0.1"` line (Urahara's re-review probe), which must never pass for the root id.
+    const other = repo();
+    mkdirSync(join(other, '.nen'), { recursive: true });
+    const foreign = join(other, '.nen/last-stop.json');
+    writeFileSync(foreign, '{\n  "contract": "nen.stop.mark/v0.9",\n  "title": "another unreadable",\n  "options": {\n  "contract": "hatsu.stop-marker/v0.1"\n  }\n}\n');
+    const otherCalls = hook(other, { NEN_STUB_LIST: listing(other, [], [{ path: foreign, reason: reasonFor('nen.stop.mark/v0.9') }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!otherCalls.some((c) => c.includes('another unreadable')), 'a nested retired id never selects an unreadable document nen read as another contract');
+    assert.deepEqual(otherCalls.filter((c) => c.startsWith('clear')), [], 'and never clears it');
+    // Urahara round 3: the WHOLE reason must be nen's contract-mismatch sentence for the retired id. A malformed /v1
+    // marker's `unexpected key(s)` diagnostic echoes key names verbatim, so the same words can sit inside another
+    // reason; that file must never be rung or cleared.
+    const echoed = repo();
+    const echoedFile = retired(echoed, { contract: 'nen.stop.mark/v1' });
+    const echoedReason = `unexpected key(s) ${reasonFor('hatsu.stop-marker/v0.1')} for nen.stop.mark/v1`;
+    const echoedCalls = hook(echoed, { NEN_STUB_LIST: listing(echoed, [], [{ path: echoedFile, reason: echoedReason }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!echoedCalls.some((c) => c.includes('retired marker')), 'a reason that merely contains the retired sentence selects nothing');
+    assert.deepEqual(echoedCalls.filter((c) => c.startsWith('clear')), [], 'and a malformed /v1 marker is never cleared');
+    // A reason that is the sentence plus a suffix, or another expected id, is not the retired verdict either.
+    const suffixed = repo();
+    const suffixedFile = retired(suffixed);
+    const suffixCalls = hook(suffixed, { NEN_STUB_LIST: listing(suffixed, [], [{ path: suffixedFile, reason: `${reasonFor('hatsu.stop-marker/v0.1')} (and more)` }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!suffixCalls.some((c) => c.includes('retired marker')), 'the reason must be the complete sentence');
+    // The retired row's path as nen prints it: JSON-escaped (`\/`), and the hook's cwd with a trailing slash.
+    const escaped = repo();
+    const escapedFile = retired(escaped);
+    const escapedList = listing(escaped, [], [{ path: escapedFile, reason: reasonFor('hatsu.stop-marker/v0.1') }], 'nen.stop.list/v1');
+    writeFileSync(escapedList, readFileSync(escapedList, 'utf8').replace(/("path": ")([^"]*)(")/g, (_m, a: string, b: string, c: string) => `${a}${b.replace(/\//g, '\\/')}${c}`));
+    assert.ok(readFileSync(escapedList, 'utf8').includes('\\/'), 'the fixture listing carries JSON-escaped slashes');
+    const escapedCalls = hook(escaped, { NEN_STUB_LIST: escapedList, NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(escapedCalls.some((c) => c.includes('Hatsu — G5: retired marker')), 'a JSON-escaped path still selects the retired row');
+    const slashed = repo();
+    const slashedFile = retired(slashed);
+    const slashedCalls = hook(`${slashed}/`, { NEN_STUB_LIST: listing(slashed, [], [{ path: slashedFile, reason: reasonFor('hatsu.stop-marker/v0.1') }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(slashedCalls.some((c) => c.includes('Hatsu — G5: retired marker')), 'a trailing-slash cwd still selects the retired row');
+    assert.deepEqual(slashedCalls.filter((c) => c.startsWith('clear')), [`clear --repo ${slashed}/`], 'and consumes it');
+    // The listing names a different file as unreadable: the single file, whatever its text, is untouched.
+    const elsewhere = repo();
+    retired(elsewhere);
+    const elseCalls = hook(elsewhere, { NEN_STUB_LIST: listing(elsewhere, [], [{ path: join(elsewhere, '.nen/other.json'), reason: reasonFor('hatsu.stop-marker/v0.1') }], 'nen.stop.list/v1'), NEN_STUB_LIST_EXIT: '1' });
+    assert.ok(!elseCalls.some((c) => c.includes('retired marker')), 'an unreadable row for another path selects nothing');
+    // Read by nen (a listed legacy row, a readable nen.stop.mark/v1 file): consumed by the listing loop, never rung twice.
+    const legacy = repo();
+    mkdirSync(join(legacy, '.nen'), { recursive: true });
+    const readable = join(legacy, '.nen/last-stop.json');
+    writeFileSync(readable, `${JSON.stringify({ contract: 'nen.stop.mark/v1', who: 'kurapika', gate: 'G5', notified: true, at: '2026-10-23T00:00:00.000Z', title: 'readable marker', body: 'b', reportUrl: null, options: null, proposedIssue: null, effort: null }, null, 2)}\n`);
+    const legacyCalls = hook(legacy, { NEN_STUB_LIST: listing(legacy, [{ source: 'legacy', path: readable, gate: 'G5' }], [], 'nen.stop.list/v1') });
+    assert.equal(legacyCalls.filter((c) => c.includes('readable marker')).length, 1, 'a marker nen did read rings once');
+  }
+  // 15. W15 (HA-PR-#651 re-review): WORKFLOW's marker example is a complete nen.stop.mark/v1 document.
+  {
+    // HA-PR-#651 re-review: WORKFLOW's marker example is a complete nen.stop.mark/v1 document, every key in
+    // nen's written order, and with a 1.x nen on hand nen's own parser (schema check --ledger) accepts it.
+    const workflow = readFileSync(join(ROOT, 'docs/WORKFLOW.md'), 'utf8');
+    const block = /\*\*The stop marker\*\*[\s\S]*?```json\n([\s\S]*?)```/.exec(workflow);
+    assert.ok(block, 'WORKFLOW.md carries the stop-marker example');
+    const example = JSON.parse(block[1] as string) as Record<string, unknown>;
+    assert.deepEqual(Object.keys(example), ['contract', 'who', 'gate', 'notified', 'at', 'title', 'body', 'reportUrl', 'options', 'proposedIssue', 'effort'], 'every nen.stop.mark/v1 key, in nen\'s written order');
+    assert.equal(example.contract, 'nen.stop.mark/v1');
+    cases += 1; console.log(`ok ${cases} - WORKFLOW's stop-marker example parses with every /v1 key`);
+    const nen = process.env.NEN || 'nen';
+    const version = spawnSync(nen, ['--version'], { encoding: 'utf8' });
+    if (version.status === 0 && /^1\./.test(version.stdout.trim())) {
+      const dir = repo();
+      mkdirSync(join(dir, '.nen'), { recursive: true });
+      writeFileSync(join(dir, '.nen/last-stop.json'), `${JSON.stringify(example, null, 2)}\n`);
+      const check = spawnSync(nen, ['schema', 'check', '--ledger', '--repo', dir], { encoding: 'utf8' });
+      assert.match(`${check.stdout}${check.stderr}`, /ok\s+\.nen\/last-stop\.json\s+valid nen\.stop\.mark\/v1/, 'nen 1.0 parses the documented marker');
+      cases += 1; console.log(`ok ${cases} - nen ${version.stdout.trim()} parses WORKFLOW's marker example`);
+    } else {
+      console.log(`stop-bell fixture: nen ${version.stdout.trim() || '(absent)'} is not 1.x; the documented /v1 marker is checked for shape only`);
+    }
+  }
+  console.log(`stop-bell fixture: ${cases} cases passed (one bell per gate, hour-old gates still ring, per-gate clears, off consumed, unreadable untouched, 0.26 and no-nen fallbacks, outside git, the real marking form, idle exit, hung and TERM-ignoring rungs bounded per rung and per run, the nen 1.0 /v1 listing)`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

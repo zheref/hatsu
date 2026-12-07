@@ -16,7 +16,7 @@ When one of these is edited inside a consumer, the edit is invisible: the skills
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `contract` | string | `hatsu.permissions/v0.1` | the shape version | `scripts/permissions_pack.sh`, `nen surface mirror generate --permissions` |
+| `contract` | string | `hatsu.permissions/v1` | the shape version | `scripts/permissions_pack.sh`, `nen surface mirror generate --permissions` |
 | `scope` | object | `repository`, `worktrees`, `associated`, `enforced_by` | what the pack is scoped to, and that only Codex enforces a root (`sandbox_workspace_write.writable_roots`); Claude Code and Cursor allowlists are exe-and-argument patterns | a reader; the generator's Codex branch |
 | `allow[]` | `{exe, args, why}` | bounded Nen, GitHub, Git, script and bootstrap rows; no `gh api *` | the commands a session is never asked about | both renderers |
 | `deny[]` | `{exe, args, why}` | 22 rows (`git push origin main`, every `--force` spelling, …) | the second line behind `hooks/guard-base-branch.sh` | both renderers |
@@ -44,13 +44,13 @@ The installed Claude pack grants `node '<exact installed absolute Hatsu root>/sc
 
 ## `contracts/idle-permissions.json`
 
-**Purpose.** The commands an idle batch (HR-5, `--idle`) runs unattended, one exemplar per shape with the skill that runs it (`hatsu.idle-permissions/v0.1`; zheref/hatsu#453). It **grants nothing**: `contracts/permissions.json` above stays the one source of the packs, and a permission setting is the maintainer's alone. `scripts/idle_permissions_check.mts --repo <checkout>` reads the session's Claude Code settings (`.claude/settings.local.json`, `.claude/settings.json`, `~/.claude/settings.json`) against it and lists every exemplar (one per command shape and per nen verb family, never every argv) that no `Bash(...)` allow rule matches, or that a deny or ask rule matches, before an idle run's first claim ([WORKFLOW § *Idle batches*](../WORKFLOW.md#idle-batches)).
+**Purpose.** The commands an idle batch (HR-5, `--idle`) runs unattended, one exemplar per shape with the skill that runs it (`hatsu.idle-permissions/v1`; zheref/hatsu#453). It **grants nothing**: `contracts/permissions.json` above stays the one source of the packs, and a permission setting is the maintainer's alone. `scripts/idle_permissions_check.mts --repo <checkout>` reads the session's Claude Code settings (`.claude/settings.local.json`, `.claude/settings.json`, `~/.claude/settings.json`) against it and lists every exemplar (one per command shape and per nen verb family, never every argv) that no `Bash(...)` allow rule matches, or that a deny or ask rule matches, before an idle run's first claim ([WORKFLOW § *Idle batches*](../WORKFLOW.md#idle-batches)).
 
 ### Keys
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `contract` | string | `hatsu.idle-permissions/v0.1` | the shape | the check (exit 2 otherwise) |
+| `contract` | string | `hatsu.idle-permissions/v1` | the shape | the check (exit 2 otherwise) |
 | `needs[].command` | string | a command line; `<...>` stands for one word | what the batch runs | the check |
 | `needs[].by` | string | the skill and section | who runs it | the check's report |
 
@@ -151,7 +151,7 @@ The installed Claude pack grants `node '<exact installed absolute Hatsu root>/sc
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `contract` | string | `hatsu.scans/v0.2` (v0.2: the node row's keys below and every row's `stacks`) | the shape | `hatsu:hanten` § 2a |
+| `contract` | string | `hatsu.scans/v1` (the v0.2 generation added the node row's keys below and every row's `stacks`) | the shape | `hatsu:hanten` § 2a |
 | `$comment`, `authority` | string | the rationale; that Hanten and Feitan never remember a version, resolve `latest`, or run an unverified binary | the reading discipline | `hanten`, Feitan |
 | `secretScan` | object | `tool: gitleaks`, `repository`, `version` (an exact tag), `versionSemantics`, `checksumsUrl`, `assetUrlTemplate`, `assets{darwin-arm64, darwin-x64, linux-arm64, linux-x64, win32-x64, win32-arm64}`, `verification`, `run` (`gitleaks detect --no-banner --redact --exit-code 1`), `failure`, `hostWithNoAsset` | the pinned secret scan and how it is verified and fails loud | `hanten` § 2a |
 | `dependencyAudit` | object | `$comment`; `stackCatalogue{stacks, unrouted, aliases: string[]}` (a snapshot of nen's stack vocabulary; every stack and alias on exactly one row or unrouted, the resolver fixture's check); `node`, `swift` (OSV `querybatch`, ecosystem `SwiftURL`), `jvm` (`./gradlew dependencyCheckAnalyze`), each with `stacks: string[]` | one row per ecosystem, selected by its `stacks` from `nen repo classify`'s stack; a stack on no row, or a null stack, is not scanned, named | `hanten` § 2a |
@@ -222,7 +222,7 @@ nen issue body-check --ref <CODE>#<N> --target <owner/name> --requirements-from 
 
 ## `contracts/hanten-findings.schema.json`
 
-**Purpose.** The JSON Schema (`$id` `hatsu.hanten.findings/v0.1`) of the findings record `hatsu:hanten` § 5 writes per effort at `<reports.dir>/hanten/<branch-slug>.json` (ROSTER HR-10; SDD plan piece P7): `scopes[]`, `findings[]` and `reports[]`; a finding's six reviewer fields plus `id`, `scope`, `persona` and `disposition`.
+**Purpose.** The JSON Schema (`$id` `hatsu.hanten.findings/v1`) of the findings record `hatsu:hanten` § 5 writes per effort at `<reports.dir>/hanten/<branch-slug>.json` (ROSTER HR-10; SDD plan piece P7): `scopes[]`, `findings[]` and `reports[]`; a finding's six reviewer fields plus `id`, `scope`, `persona` and `disposition`.
 
 ### Keys
 

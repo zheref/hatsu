@@ -34,6 +34,13 @@ on it as one pull request and prints the App, secret and ruleset steps that are 
 follows the table above: `/hatsu:kuchiyose` on Claude Code, `$hatsu:kuchiyose` on Codex, `/kuchiyose`
 on Cursor and Antigravity.
 
+## Writing a session goal
+
+A goal over a moving backlog ("clear the p1 issues") is reported met while new items stand open unless
+its scope is fixed and a command, not the conversation, judges it. [`goals.md`](goals.md) says how to
+write the scope down, the four condition kinds of `nen goal check`, and how each surface wires the check
+to the end of a turn (Antigravity is marked unverified).
+
 ## Porting work between sibling repositories
 
 A product family whose members run on different stacks has three port skills (epic zheref/hatsu#354):

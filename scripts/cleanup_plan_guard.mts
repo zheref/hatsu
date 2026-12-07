@@ -161,14 +161,14 @@ export interface ClassifiedPlanRow {
 }
 
 export interface ClassifyResult {
-  readonly contract: 'hatsu.cleanup-plan-guard/v0.1';
+  readonly contract: 'hatsu.cleanup-plan-guard/v1';
   readonly command: 'classify';
   readonly rows: readonly ClassifiedPlanRow[];
   readonly counts: { readonly deterministic: number; readonly proposed: number; readonly named: number };
 }
 
 export interface PreDeleteResult {
-  readonly contract: 'hatsu.cleanup-plan-guard/v0.1';
+  readonly contract: 'hatsu.cleanup-plan-guard/v1';
   readonly command: 'pre-delete';
   readonly status:
     | 'allow-delete'
@@ -191,7 +191,7 @@ export interface PreDeleteResult {
 }
 
 export interface MergedAheadResult {
-  readonly contract: 'hatsu.cleanup-plan-guard/v0.1';
+  readonly contract: 'hatsu.cleanup-plan-guard/v1';
   readonly command: 'merged-ahead';
   readonly repo: string;
   readonly branchSha: string;
@@ -555,7 +555,7 @@ export function inspectMergedAhead(opts: {
           .join('; ')}`;
 
   return {
-    contract: 'hatsu.cleanup-plan-guard/v0.1',
+    contract: 'hatsu.cleanup-plan-guard/v1',
     command: 'merged-ahead',
     repo,
     branchSha: opts.branchSha,
@@ -770,7 +770,7 @@ export function classifyCleanupPlan(opts: {
     return r.class === 'deterministic' ? { ...r, precededBy: remoteRowIds.get(cand.branch) ?? null } : r;
   });
   return {
-    contract: 'hatsu.cleanup-plan-guard/v0.1',
+    contract: 'hatsu.cleanup-plan-guard/v1',
     command: 'classify',
     rows: ordered,
     counts,
@@ -818,7 +818,7 @@ export function evaluatePreDelete(
   ): { exitCode: number; result: PreDeleteResult } => ({
     exitCode,
     result: {
-      contract: 'hatsu.cleanup-plan-guard/v0.1',
+      contract: 'hatsu.cleanup-plan-guard/v1',
       command: 'pre-delete',
       status,
       deleteAllowed: false,

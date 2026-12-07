@@ -794,7 +794,9 @@ test("HA#503 AC-3: --scopes-from reads nen review scopes, and only a Markdown pa
   assert.equal(canonProse(scopes([{ persona: "chrollo", paths: ["docs/PROCESS.md"] }])), true);
   assert.equal(canonProse(scopes([{ persona: "chrollo", paths: ["contracts/pr-sections.json"] }, { persona: "nobunaga", paths: ["README.md"] }])), false);
   assert.equal(canonProse(scopes([])), false);
-  for (const bad of [null, [], {}, { contract: "nen.review.scopes/v0.2", scopes: [] }, { contract: "nen.review.scopes/v0.1", scopes: {} },
+  // HATSU-W15: nen 1.0's nen.review.scopes/v1 reads as the same document; any other id refuses.
+  assert.equal(canonProse({ ...scopes([{ persona: "chrollo", paths: ["docs/PROCESS.md"] }]), contract: "nen.review.scopes/v1" }), true, "the nen 1.0 /v1 id");
+  for (const bad of [null, [], {}, { contract: "nen.review.scopes/v0.2", scopes: [] }, { contract: "nen.review.scopes/v2", scopes: [] }, { contract: "nen.review.scopes/v0.1", scopes: {} },
     { contract: "nen.review.scopes/v0.1", scopes: [5] }, { contract: "nen.review.scopes/v0.1", scopes: [{ persona: "chrollo", paths: [""] }] },
     // Nobunaga 2: a malformed entry after a match, a malformed non-Chrollo scope, and a scope without paths all refuse.
     { contract: "nen.review.scopes/v0.1", scopes: [{ persona: "chrollo", paths: ["docs/a.md"] }, 5] },
@@ -820,7 +822,7 @@ test("HA#503 AC-3: --scopes-from reads nen review scopes, and only a Markdown pa
   assert.deepEqual(JSON.parse(readFileSync(requirements, "utf8")), without.requirements);
   writeFileSync(document, `${JSON.stringify({ contract: "nen.run/v0.1" })}\n`);
   const malformed = resolveWith("--canon-prose", "--scopes-from", document);
-  assert.equal(malformed.status, 1); assert.match(malformed.stderr, /expected contract nen\.review\.scopes\/v0\.1/);
+  assert.equal(malformed.status, 1); assert.match(malformed.stderr, /expected contract nen\.review\.scopes\/v0\.1 or nen\.review\.scopes\/v1/);
   const twice = resolveWith("--scopes-from", document, "--scopes-from", document);
   assert.equal(twice.status, 1); assert.match(twice.stderr, /--scopes-from given twice/);
   // nen's whole-body check reads the same rows requirement the strict check does.

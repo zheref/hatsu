@@ -84,7 +84,7 @@ export function load(root: string): Contract {
   if (!existsSync(path)) wiring(`${path} is missing`);
   let c: Contract;
   try { c = JSON.parse(readFileSync(path, 'utf8')) as Contract; } catch (e) { return wiring(`${C} is not JSON: ${(e as Error).message}`); }
-  if (c?.contract !== 'hatsu.schedule/v0.1') wiring(`${C}: contract ${JSON.stringify(c?.contract)} is not hatsu.schedule/v0.1`);
+  if (c?.contract !== 'hatsu.schedule/v1') wiring(`${C}: contract ${JSON.stringify(c?.contract)} is not hatsu.schedule/v1`);
   if (typeof c.scheduler !== 'string' || !c.scheduler) wiring(`${C}: scheduler is missing`);
   const r0 = c.ruling;
   if (!r0 || ['id', 'effort', 'question', 'pick', 'reading'].some((k) => typeof (r0 as Record<string, unknown>)[k] !== 'string' || !(r0 as Record<string, unknown>)[k])) wiring(`${C}: ruling needs id, effort, question, pick and reading`);

@@ -7,9 +7,11 @@ their layout and their issue numbers to readers who cannot open them.
 **The rule: no private repository is named anywhere in this repository's content.** Every URL, link,
 slug, path and object id that pointed into one has been replaced with a stable placeholder, and every
 link into one has been unlinked. The evidence itself is not deleted — a transcript that proved
-something still proves it; only the name it was proved against is redacted. **One private repository
-is named by ruling** — `zheref/akatsuki-ai`, whose code stays private and whose name is public
-(§ *Named private repositories*); every other private repository is still placeheld.
+something still proves it; only the name it was proved against is redacted. **Fifteen private
+repositories are named by ruling** — `zheref/akatsuki-ai` (2026-10-19) and the bankai-fleet roster's
+other fourteen private rows, [`fleet/registry.json`](../fleet/registry.json) (2026-11-22, HR-396) —
+whose code stays private and whose names are public (§ *Named private repositories*); every other
+private repository is still placeheld.
 
 ## The legend
 
@@ -21,7 +23,7 @@ is named by ruling** — `zheref/akatsuki-ai`, whose code stays private and whos
 | `<product-repo-A>` … `<product-repo-E>` | Consuming product repositories in the same estate, in no meaningful order. Private. **One letter per repository, for good**: a letter already in the tree is read off its existing uses before a new repository is given one, and never reassigned. |
 | `<scaffold-repo>` | The scaffolding repository the estate generates consumers from. Private. |
 | `<prefix>` | Stands in for a real repository-name prefix in an example about prefix matching. The example teaches the rule; the prefix itself named a private estate. |
-| `RA` … `RE` | Placeholder **product codes** for `<product-repo-A>` … `<product-repo-E>`, used wherever a registry row, refusal message or command example paired a code with one of those repositories. Their real codes shared a prefix with a public repository's code in the same registry, which reconstructed the family name. |
+| `RA` … `RE` | Placeholder **product codes** for `<product-repo-A>` … `<product-repo-E>`, used wherever a registry row, refusal message or command example paired a code with one of those repositories. Their real codes shared a prefix with a public repository's code in the same registry, which reconstructed the family name. `RF` remains the placeheld product code for `zheref/kro-pwa`, which HR-396 names; no `<product-repo-F>` letter is defined. |
 | `RR-IS-#<n>` / `RR-PR-#<n>`, `RA-IS-#<n>` / `RA-PR-#<n>`, … | Object ids that named a private repository by its product code. |
 | `fixture-family`, `fixture-owner/fixture-ios`, `fixture-owner/fixture-android`, `fixture-owner/fixture-web`, `fixture-owner/fixture-spec`; `FI`, `FA`, `FW`, `FS` | A **fictional** product family, slug-shaped so nen's verbs read it, and its codes, in `scripts/fixtures/port-family/` and the evidence `hatsu:kamui` pastes into a Hatsu PR (zheref/hatsu#356). They stand for **no** repository: never map a fixture code onto a placeheld letter (`<product-repo-A>` … `<product-repo-E>`); the fixture's platforms are fiction. **Offline only**: never passed to `gh` or any networked verb (`fixture-owner` is an unclaimed login). |
 | `<bundle-id>`, `<simulator-n>`, `<android-serial-n>`, `<udid-n>`, `<name>` | Inside transcripts: the app identifier and simulator names that tie the product family to a placeheld repository, a physical device's hardware serial or UDID, and a third party's name in a device name. Numbered where one transcript tells two devices apart, so it still proves what it proved. The maintainer's own name stays, as it does in every commit's authorship. |
@@ -47,7 +49,7 @@ number identifies nothing publicly, and the tracker cannot be opened to check it
 frozen reference implementation's own transcripts (`<reference-repo>#N`, `RR-PR-#916`) **stay** —
 they are the evidence's internal cross-references.
 
-## Named private repositories — the one exception
+## Named private repositories — the exceptions
 
 **The maintainer's ruling of 2026-10-19** ([`ROSTER.md`](ROSTER.md) § *Rulings of 2026-10-19 — the Akatsuki CI repository is named*), typed
 in the picker's free field when zheref/hatsu#329 asked how the CI repository should be registered:
@@ -74,16 +76,42 @@ in the picker's free field when zheref/hatsu#329 asked how the CI repository sho
   `build` resolve `AK#<n>` here as they resolve `HA#<n>`. A text bound for `AK` itself is still a
   private target, and the guard skips it. zheref/hatsu#329's two other shapes, a git-ignored overlay
   and a committed placeholder row, are not built: for this repository the ruling removes the problem.
-- **Every other private repository is unchanged:** placeheld, never registered here. A second named
-  repository needs a second ruling and a second line.
+- **Every other private repository is unchanged:** placeheld, never registered here. Another named
+  repository needs its own ruling and its own line — as the fleet roster's did (below).
+
+### The bankai-fleet roster — the ruling of 2026-11-22
+
+**The maintainer's ruling of 2026-11-22** ([`ROSTER.md`](ROSTER.md) § *Rulings of 2026-11-22 — the
+fleet roster's repositories are named*, [HR-396](ROSTER.md#hr-396)), picked when zheref/hatsu#620
+asked where the private rows of the fleet roster should live in this public tree: option **(B)**,
+*Name them publicly by ruling*.
+
+- **What is named:** the other fourteen private repositories the roster [`fleet/registry.json`](../fleet/registry.json)
+  lists (fifteen with `zheref/akatsuki-ai`, already named above) — `zheref/AnteikuTV`, `zheref/bankai-scaffold`, `zheref/filo`, `zheref/GymKai`,
+  `zheref/instarti.us`, `zheref/kro-pwa`, `zheref/kro-spec`, `zheref/KroAndroid`, `zheref/KroApple`,
+  `zheref/KroWindows`, `zheref/Market`, `zheref/SymbIOT`, `zheref/ValleIA` and `zheref/zheref.io` —
+  their slugs and short names, in the roster, in this tree, and in a public issue or PR body — and,
+  in the roster only, each row's `stack` (a scenario id or framework name read from the repository)
+  and `owner` (a guild member). Nothing else read from their trees is public.
+- **What is not:** their contents, exactly as for `zheref/akatsuki-ai`. Nor does the ruling register
+  them here: none enters `nen/repos.json` or gets a product code from this ruling, and their object ids
+  keep the object-id rule until a ruling gives one a code.
+- **Where the exception lives:** the same committed list,
+  [`scripts/private_name_named.txt`](../scripts/private_name_named.txt), one exact `owner/name` per
+  line under its own comment; the `redaction-guard` fixture pins the widened set.
+- **What it leaves standing:** the placeholders already in the tree (`<product-repo-A>` …
+  `<product-repo-E>`, `<scaffold-repo>`, `RA` … `RE`) are not rewritten and are not mapped onto the
+  names: one letter per repository for good, and the old uses keep the meaning they had. Private
+  repositories the roster leaves out — its exclusions among them — stay placeheld.
 
 ## What is deliberately **not** redacted
 
-- **The named private repository** — `zheref/akatsuki-ai` and its code `AK` (§ *Named private
-  repositories*), by the ruling of 2026-10-19, and no other.
+- **The named private repositories** — `zheref/akatsuki-ai` and its code `AK`, by the ruling of
+  2026-10-19, and the fleet roster's other fourteen private repositories, by the ruling of 2026-11-22
+  (§ *Named private repositories*), and no other.
 
 - **`bankai:` label namespaces** (`bankai:severity/high`, `bankai:wake/iterate`, …) and product codes
-  (`BC`, `BS`, `KC`, and the placeholder codes above). These are taxonomy read out of the target
+  (`BC`, `BS`, and the placeholder codes above). These are taxonomy read out of the target
   repository's own registry at run time, not repository names — a skill that could not say
   `bankai:epic` could not do its job.
 - **Clause and rule ids** — `CON-25`, `QA-15`, `UZF-26`, `SW-{n}` and the rest. They are the upstream
@@ -104,7 +132,7 @@ in the picker's free field when zheref/hatsu#329 asked how the CI repository sho
   name, and its `BC-` prefix is kept so existing citations stay valid.
 - **The plugin name "bankai"** where it means the predecessor plugin a reader may already have installed
   (the rollback paragraph in [`docs/using/claude-code.md`](using/claude-code.md) § 5).
-- **Public repositories** — `zheref/nen`, `zheref/kro-pwa`, this repository, and **`zheref/bankai-handbooks`**,
+- **Public repositories** — `zheref/nen`, this repository, and **`zheref/bankai-handbooks`**,
   the canon repository (public, MIT): the Bankai handbooks, `CONSTITUTION.md` (`CON-{n}`) and the shared
   agent conventions live there since 2026-09-28 (`CON-13`), it is named directly and never placeheld, and
   the tag Hatsu reads is pinned in `nen/repos.json` (`maintained_tools` → `pinned`). Readers can open every
@@ -165,7 +193,7 @@ is the opposite case: the guard reads it from the committed named list, as an ex
   GitHub Support request; never retitle it again) — the zheref/hatsu#149 sitting of 2026-10-14 found both.
 - **Tree content:** `bash scripts/private_name_check.sh --tree .`, run by the maintainer, reads every
   tracked and untracked-not-ignored file's contents, its path and a symlink's target, and counts what
-  it skips. **The tree reads clean on 2026-10-18 but for ordinary-word names** (HA-PR-#305, zheref/hatsu#289 item 10): three entries on the live list are English words used as words (`docs/DISCOVERY.md`, `docs/WORKFLOW.md`, the skills), and the ignore file carries them — the maintainer's, one `name` or `owner/name` per line, written by `bash scripts/private_name_check.sh --resolve <k>` read at a terminal, never by a session. The tree check is the `redaction-tree` lane (`nen shu test --lane redaction-tree --repo <hatsu>`), run on the maintainer's credentials with that ignore file: zheref/hatsu#149's criterion 2(b), landed. It is still not a CI step, because CI holds no private list. **Without the ignore file the lane is red by design**, and the guard says so — `no ignore file, so nothing ignored`, never `0 ignored` — so a session reports the refusal's mention count and its distinct-index count and hands the red lane to the maintainer — to run with the ignore file, or to resolve the indices at a terminal; a session never judges a refusal to be no leak, and never writes the file to turn the lane green.
+  it skips. **The tree reads clean on 2026-10-18 but for ordinary-word names** (HA-PR-#305, zheref/hatsu#289 item 10): three entries on the live list are English words used as words (`docs/DISCOVERY.md`, `docs/WORKFLOW.md`, the skills), and the ignore file carries them — the maintainer's, one `name` or `owner/name` per line, written by `bash scripts/private_name_check.sh --resolve <k>` read at a terminal, never by a session. On 2026-11-22 (zheref/hatsu#149 follow-up), a fourth ordinary-word entry accounts for the `docs/history/nen-repins.md` hit under an absent host ignore file, while name-only references to `zheref/kro-pwa` stand as named under HR-396, and tracked tree leaks (`RF`, legacy `<product-repo-A>` lowercase code `ra` examples) are redacted. The tree check is the `redaction-tree` lane (`nen shu test --lane redaction-tree --repo <hatsu>`), run on the maintainer's credentials with that ignore file: zheref/hatsu#149's criterion 2(b), landed. Its hermetic fixture (`redaction-guard`) runs in both `.github/workflows/surface-mirror-check.yml` and `scripts/unit_tests_ci.mts` (`unit-tests.yml`). The live tree check is still not a CI step, because CI holds no private list. **Without the ignore file the lane is red by design**, and the guard says so — `no ignore file, so nothing ignored`, never `0 ignored` — so a session reports the refusal's mention count and its distinct-index count and hands the red lane to the maintainer — to run with the ignore file, or to resolve the indices at a terminal; a session never judges a refusal to be no leak, and never writes the file to turn the lane green.
 - **Product terms in a public pair file:** [`scripts/product_term_check.mts`](../scripts/product_term_check.mts), behind the shim
   `product_term_check.sh`, is the sibling guard for the words the private-name guard does not know — a product, a screen, a business
   rule, an object id — in `zheref/bankai-handbooks`' `handbooks/ports/*.md`, which

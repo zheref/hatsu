@@ -156,7 +156,7 @@ the report names and cited by URL, the number alone; the volume is the schedule 
 | Leorio took a **delta pass** (`invocation: delta`, preamble § 6) | **appends** one section, `## Delta <old-head> → <new-head>`, carrying that pass's report verbatim; the earlier body is never replaced, so the file reads as the effort's economic history |
 | Leorio was **`skipped-exhausted`**, or the scope was a **gap** | nothing — no file is created or touched, and the PR body says `not run` (below) |
 
-**The findings record** (`hatsu.hanten.findings/v0.1`, hanten § 5) lists every report file in `reports[]`,
+**The findings record** (`hatsu.hanten.findings/v1`, hanten § 5) lists every report file in `reports[]`,
 one entry per write: `{ scope, persona, invocation, head, path }` — `scope` `economics`, `persona`
 `leorio`, `invocation` `ran` | `delta`, `head` the commit the pass read, `path` the file above. A delta
 pass adds an entry with the same `path` and a new `head`. The field is **additive and

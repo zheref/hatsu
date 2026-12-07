@@ -144,9 +144,25 @@ try {
   assert(result.status === 1 && result.stderr.includes('report-time-guard failed'),
     'report-time fixture failure did not fail CI');
 
-  // The tenkai engine is its own fixture (--self-test), so its lane is selected by the script alone,
-  // with the verified nen's directory first on PATH and as NEN for its review-ledger cases (#427).
+  // The tenkai engine requires its own --self-test, the readiness checksum Vitest suite, and the
+  // readiness-guard Vitest and node:test fixtures, with the verified nen first on PATH and NEN (#427, #554).
   writeFileSync(join(repo, 'scripts', 'tenkai_adopt.sh'), '');
+  result = run();
+  assert(result.status === 2 && result.stderr.includes('tenkai_guard_fixture.sh'),
+    'missing tenkai guard fixture did not refuse');
+  writeFileSync(join(repo, 'scripts', 'tenkai_guard_fixture.sh'), '');
+  result = run();
+  assert(result.status === 2 && result.stderr.includes('readiness_checksum_fixture.test.mts'),
+    'missing readiness checksum fixture did not refuse');
+  writeFileSync(join(repo, 'scripts', 'readiness_checksum_fixture.test.mts'), '');
+  result = run();
+  assert(result.status === 2 && result.stderr.includes('tenkai_readiness_guard_fixture.test.mts'),
+    'missing readiness guard fixture did not refuse');
+  writeFileSync(join(repo, 'scripts', 'tenkai_readiness_guard_fixture.test.mts'), '');
+  result = run();
+  assert(result.status === 2 && result.stderr.includes('tenkai_readiness_guard_coverage.test.mts'),
+    'missing readiness guard coverage test did not refuse');
+  writeFileSync(join(repo, 'scripts', 'tenkai_readiness_guard_coverage.test.mts'), '');
   writeFileSync(log, '');
   const pathLog = join(dir, 'paths');
   result = run({ HATSU_PATH_LOG: pathLog, PATH: `/usr/bin:/bin` });
@@ -269,6 +285,17 @@ try {
   result = run({ HATSU_FAIL_LANE: 'skill-shape-guard' });
   assert(result.status === 1 && result.stderr.includes('skill-shape-guard failed'), 'failing skill-shape lane was not red (HA502)');
 
+  // HA149: the redaction guard runs in CI with its fixture, refusing without it.
+  writeFileSync(join(repo, 'scripts', 'private_name_check.sh'), '');
+  result = run();
+  assert(result.status === 2 && result.stderr.includes('private_name_check.sh has no required fixture'), 'missing redaction fixture did not refuse');
+  writeFileSync(join(repo, 'scripts', 'private_name_check_fixture.sh'), '');
+  writeFileSync(log, '');
+  result = run();
+  assert(result.status === 0, `redaction-guard lane refused: ${result.stderr}`);
+  assert(readFileSync(log, 'utf8').includes('redaction-guard||'), 'redaction-guard lane not selected (#149)');
+  result = run({ HATSU_FAIL_LANE: 'redaction-guard' });
+  assert(result.status === 1 && result.stderr.includes('redaction-guard failed'), 'failing redaction-guard lane was not red (#149)');
   // HA617: the explicit worktree preview helper must execute its Vitest and coverage fixtures in CI.
   writeFileSync(join(repo, 'scripts', 'amaterasu_preview.mts'), '');
   result = run();

@@ -143,7 +143,7 @@ then § 3's close.
 
 ## 7. The marker, and the report
 
-Write `<core>/.nen/cleanup/<slug>.json`, contract `hatsu.cleanup.plan/v0.1`: `at`,
+Write `<core>/.nen/cleanup/<slug>.json`, contract `hatsu.cleanup.plan/v1`: `at`,
 `scope`, `plan[]`, `picked[]`, `pickerAnswer`, `done[]` with bytes, `freedBytes`, `result` — `cleaned` ·
 `partial` · `none-proposed` · `none-picked` · `already-clean` · `pending`. `<slug>` (third-hand's too), one per scope:
 - `for <CODE>#<N>` → `<CODE>-<N>` as typed; this sitting's one effort → `<CODE>-<issue>`, else `<CODE>-<PR>`

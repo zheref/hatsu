@@ -64,7 +64,7 @@ the bare form is a no-clause default or an ask** (`ao`, `byakugan`, `cleanup`, `
 `third-hand`, `tsukuyomi`): a bare invocation (nothing after the skill's name) is never handed to
 `nen parse`, and the skill applies its own default or asks. A fully bracketed grammar (e.g. `bakuryuha`, `kido`) and a grammar carrying a required slot
 (e.g. `backlog-loop`, `emperor-time`, `ren`) keep parsing it. From
-the nen release carrying zheref/nen#366 (the 0.31 pin still parses it at exit `0`), an empty
+the nen 1.0 pin (zheref/nen#366; nen 0.31 parsed it at exit `0`), an empty
 `--line` against a grammar that opens with an unbracketed literal (`at [<gate>]`, `for [<scope>]`)
 exits `2`, while a bare anchor (`at`) and a line supplying a later clause (`against main`) still parse at exit
 `0`; a bracketed introducer typed with no value (`FI-PR-#42 to`) exits `2` naming the slot. A grammar
@@ -1073,7 +1073,7 @@ whose section names none is said here too: `pr-state`, whose § 2 is `nen pr rea
   `v0.20.0` (zheref/nen#367, closing zheref/nen#329) `nen issue file`, `comment` and `edit-body` refuse too, at exit `4`,
   given the script's ignore file (`file` § 4). What nen does not guard yet — `issue consolidate-close`'s
   close comments and the `pr` writers (zheref/nen#363) — is the script's alone. The committed named
-  list (`scripts/private_name_named.txt`, the one name ruled public) reaches nen through `file` § 4's
+  list (`scripts/private_name_named.txt`, the names ruled public: HR-143, HR-396) reaches nen through `file` § 4's
   joined ignore file, because nen takes one; with it the script is BC-11 debt, frozen to fixes only, and
   it retires when a nen private-name verb also checks a tree (zheref/nen#441). And § 3's single-issue
   close (`gh issue close`), since `nen issue consolidate-close` takes two or more children and a parent
