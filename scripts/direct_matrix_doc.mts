@@ -305,7 +305,6 @@ function parseTaxonomy(value: unknown): Taxonomy {
 }
 
 const DOT: Record<string, string> = { anthropic: '🟠', openai: '🟢', google: '🔵', cursor: '⚫' };
-const PROVIDER_NAME: Record<string, string> = { anthropic: 'Anthropic', openai: 'OpenAI', google: 'Google', cursor: 'Cursor' };
 const DOMAIN_NAME: Record<string, string> = { feature: 'Feature development', maintenance: 'Maintenance & operations', parity: 'Cross-platform parity', aigov: 'AI governance', library: 'Reusable library' };
 const DOMAIN_SHORT: Record<string, string> = { feature: 'Feature', maintenance: 'Maintenance', parity: 'Parity', aigov: 'AI-gov', library: 'Library' };
 const LANG_NAME: Record<string, string> = { swift: 'Swift', kotlin: 'Kotlin', typescript: 'TypeScript', csharp: 'C#', prose: 'Prose' };
@@ -340,9 +339,21 @@ export function createMatrix(root: string, options: { today?: string; workflowRo
   const models: Record<string, Record<string, string>> = Object.create(null);
   for (const key of new Set([...Object.values(reg.surfaces).map(s => s.modelsKey), 'roles'])) {
     const value = field(rawModels, key);
-    if (value !== undefined) models[key] = stringMap(value, `models.${key}`);
+    if (value === undefined) continue;
+    const at = `models.${key}`;
+    if (key === 'antigravity' && typeof field(record(value, at), 'persona') !== 'string') {
+      // zheref/nen#741 keeps loader overrides out of lead aliases and restart commands.
+      const { persona, ...tiers } = record(value, at);
+      if (persona !== undefined) stringMap(persona, `${at}.persona`);
+      models[key] = stringMap(tiers, at);
+    } else {
+      models[key] = stringMap(value, at);
+    }
   }
   const { aliases, surfaces, routing, precedence, bands, levels, surfaceMap, picks, companions, liveLookup } = reg;
+  const PROVIDER_NAME: Record<string, string> = { anthropic: 'Anthropic', openai: 'OpenAI', google: 'Google', cursor: surfaces.cursor.label };
+  // Preserve legacy provider keys until the registry names a distinct desktop product.
+  const providerLabel = (key: string) => key === 'cursor' && surfaces.cursor.label.toLowerCase() !== key ? surfaces.cursor.label : key;
   const snap = reg.snapshot; const { jobs, langs, domains, rules } = tax;
   const evidenceEnabled = snap.evidenceVersion === 1;
   const jobByKey = Object.fromEntries(jobs.map(j => [j.key, j])); const langKeys = langs.map(l => l.key);
@@ -565,7 +576,8 @@ export function createMatrix(root: string, options: { today?: string; workflowRo
       const a = aliases[name]; const s = snap.aliases[name]; const dot = a.reviewer ? '🔍' : lookup(DOT, a.provider) ?? '⚪';
       const surf = a.surface ? surfaces[a.surface].label : 'PR review bot'; const t = typed(name);
       const tt = t ? `\`${t}\` (tier \`${a.tier}\`)` : '—'; const mid = s.modelId ? ` \`${s.modelId}\`` : '';
-      const line = a.line ? `${a.provider} · \`${a.line}\`` : a.provider;
+      const provider = providerLabel(a.provider);
+      const line = a.line ? `${provider} · \`${a.line}\`` : provider;
       const up = a.escalation ? `\`${a.escalation}\`` : a.tier === 'frontier' ? '*(a frontier alias)*' : '—';
       w(`| ${dot} | \`${name}\` | ${line} | \`${a.family}\` | ${surf} | ${tt} | ${up} | ${price(name)} | **${esc(s.primary)}**${mid} | ` +
         `${esc(s.fallback)} | ${esc(a.selection)} |`);
@@ -737,7 +749,7 @@ export function createMatrix(root: string, options: { today?: string; workflowRo
       "offers — the surface's own lookup first, then the provider's model page, quoted with its URL and date. " +
       `Only when neither can be read does it quote the snapshot above, **with its date (${snap.asOf})**, ` + "and the effort map's dial."); w('');
     w('| Provider | Surface lookup | Effort dial, read live | Model pages |'); w('|---|---|---|---|');
-    for (const [p, v] of Object.entries(liveLookup)) w(`| ${p} | ${esc(v.cli || '—')} | ${esc(v.effort || 'no dial')} | ` + v.docs.map(esc).join('<br>') + ' |');
+    for (const [p, v] of Object.entries(liveLookup)) w(`| ${providerLabel(p)} | ${esc(v.cli || '—')} | ${esc(v.effort || 'no dial')} | ` + v.docs.map(esc).join('<br>') + ' |');
     w(''); w(`## ${H.sync}`); w(''); w('```bash');
     w('bash scripts/direct_matrix_doc.sh --write      # re-render after any registry, taxonomy or models edit');
     w('bash scripts/direct_matrix_doc.sh --check      # exit 1 when this page is stale (lane direct-matrix-guard)');

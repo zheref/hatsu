@@ -42,6 +42,7 @@ export function runTypedMatrixFixture(): void {
       ['bad served shape', registry, 'served.codex', d => { const snap = d.snapshot as { aliases: Record<string, { served: unknown }> }; snap.aliases.EXECUTION_FRONTIER.served = { codex: { id: 'missing required metadata' } }; }],
       ['bad precedence', registry, 'aggregation.precedence', d => { (d.aggregation as { precedence: string[] }).precedence.push('SEMANTIC_MAX'); }],
       ['unknown predicate', taxonomy, 'not one known shape', d => { (d.domains as { rule: Array<{ when: unknown }> }).rule[0].when = { run: 'touch injected.marker' }; }],
+      ['bad persona shape', 'nen/workflow.json', 'models.antigravity.persona.deep', d => { (d.models as Record<string, Record<string, unknown>>).antigravity.persona = { deep: [] }; }],
       ['bad models shape', 'nen/workflow.json', 'models.codex', d => { (d.models as Record<string, unknown>).codex = []; }],
       ['prototype key', registry, 'reserved object key', d => { (d.aliases as Record<string, unknown>).constructor = {}; }],
     ];
@@ -60,6 +61,16 @@ export function runTypedMatrixFixture(): void {
     const check = run('--check'); assert.equal(check.status, 0, check.stdout + check.stderr);
     const print = run(); assert.equal(print.status, 0, print.stdout + print.stderr);
     assert.equal(print.stdout, originals.get('docs/DIRECT-MATRIX.md')!.toString(), 'the historical no-mode CLI changed');
+    reset(); edit('nen/workflow.json', d => {
+      (d.models as Record<string, Record<string, unknown>>).antigravity.persona = { deep: 'pro', fast: 'flash' };
+    });
+    const overrides = run('--check');
+    assert.equal(overrides.status, 0, `persona keys must leave the lead matrix unchanged: ${overrides.stderr}`);
+    reset(); edit('nen/workflow.json', d => {
+      (d.models as Record<string, Record<string, unknown>>).antigravity.persona = 'legacy-tier';
+    });
+    const legacy = run('--check');
+    assert.equal(legacy.status, 0, legacy.stderr);
     reset(); edit('nen/workflow.json', d => { const models = d.models as Record<string, { deep: string }>; models.codex.deep = 'fixture-new-name'; });
     assert.equal(run('--check').status, 1, 'a model spelling edit must make the page stale');
     reset(); writeFileSync(join(data, 'docs/DIRECT-MATRIX.md'), 'stale');
