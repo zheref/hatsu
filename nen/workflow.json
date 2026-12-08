@@ -165,14 +165,15 @@
       "deep": "grok",
       "fast": "composer",
       "economy": "composer",
-      "note": "Cursor-native only; provider models there are reserved for Bugbot"
+      "note": "Grok Build-native only; provider models there are reserved for Bugbot"
     },
     "antigravity": {
-      "frontier": "gemini-4-argon",
-      "deep": "pro",
-      "fast": "flash",
+      "frontier": "gemini-4-carbon",
+      "deep": "gemini-pro-orchestrator-neon",
+      "fast": "gemini-4-hydrogen",
       "economy": "flash",
-      "note": "Google AI / Gemini tiers. A persona's model accepts only inherit, flash or pro (https://antigravity.google/docs/subagents, fetched 2026-09-20), so economy maps to flash here; flash_lite is not a documented persona value"
+      "persona": { "deep": "pro", "fast": "flash" },
+      "note": "Google tiers by the rulings of 2026-11-21 (docs/ROSTER.md HR-409..HR-421): frontier gemini-4-carbon (lead only, high at most; its availability substitute is Gemini 4 Neon), deep gemini-pro-orchestrator-neon (Orchestrator (Neon), effort not adjustable), fast gemini-4-hydrogen, economy flash. Each selected at exit 0 by agy 1.5.14 --print /model on 2026-11-21, save flash, which the CLI refuses: it is the documented persona value for Gemini 3.8 Flash. Standalone gemini-4-neon-high is a documented focused-coding mode, never a tier value; Argon is in no tier. A persona's model is documented to accept only inherit, flash or pro (https://antigravity.google/docs/subagents, re-read 2026-11-21): a host constraint, not Gemini 3.1 Pro in the matrix. Nen 1.2.0 keeps the lead IDs separate from the loader keys (zheref/nen#741). Deep personas use pro and fast personas use flash."
     },
     "roles": {
       "reviewer": "deep",

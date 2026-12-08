@@ -5,7 +5,7 @@
 > **version-ranged** and **fail-closed with auto-install**. This page is the long form of the README's
 > *Nen contract* section: what the contract file declares, how the version range is decided, what the
 > warm-up does when the range is not met, and how the binary is bound on your host. It applies the same way
-> on every surface Hatsu runs on: Claude Code, Codex, Cursor and Antigravity.
+> on every surface Hatsu runs on: Claude Code, Codex, Grok Build and Antigravity.
 
 | | |
 |---|---|
@@ -61,7 +61,7 @@ The fixture checks reviewed provenance against
 the ref, source path and script digest. Readiness activation reads the script and `linux-x64`
 digests through Tenkai's typed reader (`scripts/tenkai_readiness_policy.mts`); producer binding
 remains deferred.
-The Cursor Cloud Build verifies the script before Bash and the binary against the independent
+The Grok Build Cloud Build verifies the script before Bash and the binary against the independent
 contract platform digest before linking or executing it. Readiness integrity lands in two stages
 under [Gate configuration § 6](GATE-CONFIGURATION.md#6-adoption). First,
 `scripts/workflow_runner_policy_check.rb` accepts both the older unverified readiness form and the
@@ -95,7 +95,7 @@ implement either policy, and `$`-prefixed metadata cannot enforce it.
 
 ## The range
 
-*Current pin, echoed for convenience:* **`nen >= 1.0`**, with the bootstrap installing **`v1.2.0`**.
+*Current pin, echoed for convenience:* **`nen >= 1.2`**, with the bootstrap installing **`v1.2.0`**.
 Nen v1.2.0 adds Antigravity persona overrides. The minimum and bootstrap pin are two values and they move independently (`scripts/plugin_version_refs.sh --check-nen-pin` exits `1` when this line disagrees with the contract; the `plugin-version-refs-guard` lane runs it on the committed tree, and `unit-tests.yml` runs that lane on every pull request through `scripts/unit_tests_ci.mts`, so a repin that leaves this line stale fails the check; the lane is the pull request's own, so it catches a careless repin, not a hostile one, and the trusted workflows read their pin from `.trusted`). At the v1.0.0 repin Hatsu moves onto nen's first stable major: every Nen `$schema` and contract id it ships is `/v1`, its readers accept `/v0.1` and `/v1` alike, and the absorbed breaking notes are in [`docs/history/nen-repins.md`](history/nen-repins.md) § v1.0.0. Before that, Hatsu adopted durable prompt receipts and receipt-bound slot release at the v0.31.0 floor (see the repin history § v0.31.0), after absorbing the v0.29.0 and v0.30.0 floors with no new verb adopted (v0.30.0; the exits, verdicts and output shapes that moved are absorbed in [`docs/history/nen-repins.md`](history/nen-repins.md) § v0.30.0), `nen canon lint` and its declared home `canon.lint`, the `review.excludedPersonas` and `precedenceRestatedIn` schema rows, the spec verb family, the durable effort ledgers in the git common dir, `pr converge --composite`, `pr ledger`, `run record` and the per-gate `stop` markers (v0.28.0, zheref/hatsu#449; the exits that moved are absorbed in [`docs/history/nen-repins.md`](history/nen-repins.md) § v0.28.0), `nen pr converge` and `nen issue criteria`, the criterion-coverage verdict en §§ 4–5, shibari § 4 and rikugan § 3 read (v0.26.0, zheref/hatsu#413), `nen review ledger`, the review-cycle ledger hanten and breath call (v0.26.0, zheref/hatsu#216), the phase and usage `--dial`, `nen session record`/`show` and report data `sessions[]` (v0.24.0, zheref/hatsu#321), the `nen parse` list slots and alternations and the `--label`/`--severity` filters on `nen backlog fetch` and `nen report data`, executed by `hatsu:backlog-state` and `hatsu:backlog-board` (v0.22.0, zheref/hatsu#297), nen's own reading of `nen/gates.json` — `checks.excluded` in place of Hatsu's retired `check_exclusions`, and `round_policy.minRounds`/`.maxRounds` as nen keys, with the request ceiling in `nen pr request-reviews` (v0.21.0, zheref/hatsu#227) — the `nen classify` and `nen direct` families, executed by `hatsu:classify` and `hatsu:direct`, and the round quorum that fulfils its members' rounds (v0.20.0), the `nen runner` family, introduced in
 v0.18.0 and executed by `hatsu:jusshin`, with its interactive desktop mode and `@@MODE@@` (v0.19.0), on top of `nen canon pin` and `nen canon mirror generate|check
 --surfaces` (v0.16.0, `hatsu:limbo`), the futon label selector, `then` skill chains and advance-go gate, the
@@ -197,7 +197,7 @@ The warm-up installs `nen` itself where the host allows it, and from `v0.73.0` a
 binary on the host so your own terminal and the agent run the same build. The one surface that needs the
 binary the maintainer places before a sandboxed run is Codex, for the reason the box below gives.
 
-> **`nen` auto-installs itself on Claude Code and on Cursor — and, from `v0.73.0`, binds itself on the
+> **`nen` auto-installs itself on Claude Code and on Grok Build — and, from `v0.73.0`, binds itself on the
 > host. Put it on the host yourself before a sandboxed Codex run.** The bootstrap resolves and verifies the
 > binary into `${XDG_CACHE_HOME:-$HOME/.cache}/nen`
 > ([`nen/contract.json`](../nen/contract.json) → `dependency.bootstrap.flags`), which is **outside** the
@@ -214,7 +214,7 @@ binary the maintainer places before a sandboxed run is Codex, for the reason the
 > remembers). **Opting out**: `HATSU_NEN_GLOBAL=0`, `false`, `no` or `off` in the environment, or a file
 > `${XDG_CONFIG_HOME:-$HOME/.config}/hatsu/nen-global` containing `off`; a Windows (win32/MSYS) host is
 > skipped too. A skipped run prints `skipped (<reason>)` and `ten` § 2 falls back to its session-only
-> bind; a real file at `~/.local/bin/nen` or a refused host write does the same. A Cursor session did run
+> bind; a real file at `~/.local/bin/nen` or a refused host write does the same. A Grok Build session did run
 > the bootstrap itself, checksum-verified, and put the result on its own session `PATH`. **The hook links;
 > `ten` § 2c then verifies**: either way the warm-up asks **your own login shell** whether `nen` resolves
 > inside the contract's range ([`ten`](../claude/skills/ten/SKILL.md) § 2c) — a build outside it, or no `nen`

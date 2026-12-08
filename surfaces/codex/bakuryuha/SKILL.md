@@ -52,7 +52,7 @@ snapshot, never the checkout); else `$HATSU_PLUGIN_ROOT`; else asked (`missing-c
 | Claude Code | `~/.claude/skills/hatsu` → the checkout, in place (`hatsu@skills-dir`) | `hatsu@hatsu`, copied to the cache | `claude plugin list --json`: the serving row — an enabled `hatsu@hatsu` shadows, else `hatsu@skills-dir` |
 | Codex | the `hatsu` plugin from the checkout's marketplace | `.agents/skills/` copies | `codex plugin list`: the `hatsu@hatsu` row |
 | Antigravity | `~/.gemini/config/plugins/hatsu` → `<checkout>/surfaces/antigravity` | `.agents/` copies | the linked `plugin.json` |
-| Cursor | `.cursor/skills/` links into `<checkout>/surfaces/cursor/` | — | the link's target checkout `.claude-plugin/plugin.json` (it serves in place, so before and after are the same bytes; no marker carries a version, HA#530) |
+| Grok Build | `.cursor/skills/` links into `<checkout>/surfaces/cursor/` | — | the link's target checkout `.claude-plugin/plugin.json` (it serves in place, so before and after are the same bytes; no marker carries a version, HA#530) |
 | cloud session (only by the ask) | none: it "doesn't load the plugins you installed on your own machine" | — | **not applicable**, said; § 7 still ends the run |
 
 **You are the JSON parser** (`ten` § 0): no `jq`. A surface on both forms is on its legacy form.
@@ -71,7 +71,7 @@ shadowing `hatsu@hatsu` and removes its marketplace **and the declarations setti
 reload reinstalls the copy. Exit `0` → § 4. Exit `3` (a destination not ours) is quoted and asked
 (`missing-maintainer-choice`, recorded through `nen stop answer`), never overwritten; `2` (the checkout refused) is quoted and asked
 (`missing-configuration`); `5` names the missing CLI; `1` (a step or read-back failed) is quoted and the
-install never claimed. `5` and `1` end in § 7's refusal. Cursor has no install yet.
+install never claimed. `5` and `1` end in § 7's refusal. Grok Build has no install yet.
 
 ## 4. Update the checkout
 
@@ -79,7 +79,7 @@ install never claimed. `5` and `1` end in § 7's refusal. Cursor has no install 
 "$checkout/scripts/hatsu_plugin_update.sh" --root "$checkout" [--channel <c>] [--claude | --codex] [--dry-run]
 ```
 
-`--claude` on Claude Code, `--codex` on Codex, no flag on Antigravity and Cursor. **Never `--auto`**:
+`--claude` on Claude Code, `--codex` on Codex, no flag on Antigravity and Grok Build. **Never `--auto`**:
 a dirty tree, an authoring branch, a diverged trunk, no `origin`, a failed fetch — and on Codex a
 failed or mismatched `plugin add` read-back — **refuse** at exit `2`, quoted and asked
 (`missing-maintainer-choice`); `3` (not a Hatsu tree) and `4` (a plugin cache, or not a git checkout)
@@ -91,7 +91,7 @@ authoring branch is served as it stands, said. Git never runs in a surface's plu
 
 Run the new `ten` from disk as `$ten bakuryuha`, `$base_dir` its directory: Claude Code
 `<checkout>/claude/skills/ten/`, Codex `<after cache root>/claude/skills/ten/`, Antigravity
-`<checkout>/surfaces/antigravity/skills/ten/`, Cursor `<checkout>/surfaces/cursor/ten/`. **The host
+`<checkout>/surfaces/antigravity/skills/ten/`, Grok Build `<checkout>/surfaces/cursor/ten/`. **The host
 link is bound here, to the NEW pin, before anything in § 6** (hatsu#201): the new `ten` § 2 — its host
 default, its exit table and the session-bind fallback — and § 2c's `host-nen-link` offer, under its
 own predicate, run **now**, never after the reload, and the `nen-global:` line reaches § 7 inside
@@ -109,7 +109,7 @@ Each cell is quoted in its guide's § 9:
 |---|---|---|
 | [Claude Code](../../../docs/surfaces/claude-code.md) | keeps what it loaded | **type `/reload-plugins`** (skills, agents, hooks; plugin MCP waits in the desktop app), or open a new session |
 | [Codex](../../../docs/surfaces/codex.md) | skills and hooks refresh after the plugin upgrade (codex-cli 0.154.0); trust in `/hooks` covers a hook's **definition**, so a changed definition **waits for your trust** | personas at the next run or TUI session |
-| [Cursor](../../../docs/surfaces/cursor.md) | the chat keeps its skill list; hooks reload on save | a new chat (forum-sourced), or **Developer: Reload Window** |
+| [Grok Build](../../../docs/surfaces/cursor.md) | the chat keeps its skill list; hooks reload on save | a new chat (forum-sourced), or **Developer: Reload Window** |
 | [Antigravity](../../../docs/surfaces/antigravity.md) | CLI ≥ 1.2.4: **type `/skills reload`**; the IDE documents none | a new conversation lists the new skills |
 
 **A human-only step is handed over, never performed**: no surface documents an agent reloading
@@ -133,7 +133,7 @@ surface; Hatsu does not load here`; **dry run** — `Next: $bakuryuha without --
 at § 3 or § 4 — `Next: <what to settle>, then $bakuryuha again`; **already current**, *after* equal
 to *before* by version **and** the checkout's commit — `Next: nothing; this surface serves v<x>`;
 **switched** — Claude Code `type /reload-plugins, or open a new session`; Codex `open a new session, and
-trust any changed hook in /hooks`; Cursor `open a new chat, or run Developer: Reload Window`;
+trust any changed hook in /hooks`; Grok Build `open a new chat, or run Developer: Reload Window`;
 Antigravity `type /skills reload (CLI ≥ 1.2.4), or open a new conversation`. Every value is read back
 or quoted, and the block is printed as text, never offered as a picker option: it is not a decision.
 Inside `ren` it closes the turn's line; no bell of its own.

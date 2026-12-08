@@ -62,7 +62,7 @@ raised together. Before and after each round, `git status --porcelain` of the se
 checkouts (the target's lapses, said, where there is none) and `shasum -a 256` of every file in the brief's scratch directory —
 `brief.md`, `title.txt`, any `comment.md` — are read; a change no settlement made is a G5 naming it. The
 examiners' `tools` grant (no `Edit`, `Write` or `MultiEdit`) holds on Claude Code and Antigravity only:
-the Codex and Cursor mirrors carry no tool restriction today, so there the hash is the only control,
+the Codex and Grok Build mirrors carry no tool restriction today, so there the hash is the only control,
 disclosed in the run. Each raise is one `nen usage record` (WORKFLOW § *The effort's
 ledgers*' flags, keyed by the session's branch), `--source` the literal `"emperor-time § 4: <examiner>"`.
 

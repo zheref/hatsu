@@ -32,7 +32,7 @@ nen parse kazaana --grammar "<repo> [on <line:claude|gpt|gemini|grok|composer>]"
 **The line is the surface's main model, read, never remembered**: the session's surface as the harness
 reports it ([`direct`](../direct/SKILL.md) § 2), then `aliases.<a>.line` **read from the registry file**
 `$hatsu_root/contracts/direct.registry.json` for the alias whose `surface` is that surface and whose
-`tier` is `deep` (`claude`, `gpt`, `grok`, `gemini`); § Residue: `nen direct registry` prints no `line`. A typed `on <line>` overrides it. Cursor's second line is inventoried, its
+`tier` is `deep` (`claude`, `gpt`, `grok`, `gemini`); § Residue: `nen direct registry` prints no `line`. A typed `on <line>` overrides it. Grok Build's second line is inventoried, its
 own run named, never selected here (futon § 11).
 
 Then the futon line, parsed as futon § 1 does and **echoed before anything is fetched**:

@@ -5,7 +5,7 @@
 # `claude/skills/**` and `claude/agents/**` are the ONE authored copy of every
 # skill and persona. `surfaces/codex/**`, `surfaces/cursor/**` and
 # `surfaces/antigravity/**` are generated from them by `nen surface mirror
-# generate` and committed, because a Codex, Cursor or Antigravity session has
+# generate` and committed, because a Codex, Grok Build or Antigravity session has
 # no plugin loader: the warm-up places those files into the repository the
 # session is standing in (claude/skills/ten/SKILL.md § 5). Edit a
 # SKILL.md without regenerating and the other surfaces keep serving the

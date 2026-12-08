@@ -77,7 +77,7 @@ Everything is cleanly excluded through `.git/info/exclude`; `.gitignore` is neve
 - **Completion Bell (`Stop`)**: `hooks/stop-bell.sh` fires at turn completion to ring the local audio and notification bell when human review or decision is needed.
 
 **In-Session Subagents:**
-Every reviewer `hanten` raises (the personas `review.scopes` routes: Nobunaga, Feitan, Chrollo, Hisoka, Uvogin, Phinks, Leorio) runs as an isolated subagent via `invoke_subagent` with `Workspace: "branch"`, at the tier `models.roles.reviewer` names (`pro`; a persona pinned to a fast model keeps its pin). Workers and measurers run on `fast` (`flash`), maximizing throughput and SWE-bench efficiency under Google AI Pro or Ultra subscriptions.
+Every reviewer `hanten` raises (the personas `review.scopes` routes: Nobunaga, Feitan, Chrollo, Hisoka, Uvogin, Phinks, Leorio) runs as an isolated subagent via `invoke_subagent` with `Workspace: "branch"`, using the configured reviewer tier. The agent loader reads `pro` for deep work and `flash` for fast work. Workers and measurers use the fast tier.
 
 ## 3 · Usage
 
@@ -95,11 +95,17 @@ plugin's `Stop` hook. Every turn that renders a report writes it as a **native a
 `templates/spiritual-message.md` or `templates/rikugan.md`, copied verbatim and never composed by hand
 ([`PROCESS.md`](../PROCESS.md) § *The Markdown report*), and a chat summary never stands in for it.
 
-**Headless**: `agy --model pro "<prompt>"` in the target repository.
+**Headless**, in the target repository: `agy --model gemini-pro-orchestrator-neon "<prompt>"` for deep work
+(planning, orchestration, multi-step features; it takes no `--effort`), `agy --model gemini-4-carbon --effort high "<prompt>"`
+for the frontier escalation (Ultra and Enterprise), `agy --model gemini-4-hydrogen "<prompt>"` for fast work. For focused coding
+(implementation, bug-fix, refactor, scoped tests) on one model, the documented mode is `agy --model gemini-4-neon-high "<prompt>"`.
+Argon is not routed; do not select it.
 
-**Models.** A persona's `model:` accepts only `inherit`, `flash` or `pro` on this surface, so the
-`models.antigravity` block maps `economy` to `flash`. Which model `hatsu:direct` recommends for a job, and
-when this surface is the recommended one, is [`../DIRECT-MATRIX.md`](../DIRECT-MATRIX.md).
+**Models.** The agent loader accepts `inherit`, `flash` and `pro`. Nen v1.2.0 reads
+`models.antigravity.persona` separately from the [lead model matrix](../DIRECT-MATRIX.md).
+Deep agents use `pro`, fast agents use `flash`, and economy inherits its `flash` tier value.
+The previous mirror loaded only 3 of 18 agents ([HR-423](../ROSTER.md#hr-423)).
+Run `agy plugin validate surfaces/antigravity --json` after regeneration and check for 18 agents.
 
 **Porting between sibling repositories.** `/kamui` specs one issue or shipped PR for the whole product
 family, `/hiraishin` ports one merged PR to one sibling, and `/kido` records the port rulings both of
@@ -107,7 +113,7 @@ them ask for. They are described in [the hub's *Porting work between sibling
 repositories*](README.md#porting-work-between-sibling-repositories); run each with `--dry-run` first.
 
 **Ending a session on a checkable goal.** The `nen goal check` hook adapters cover Claude Code, Codex and
-Cursor; on this surface the wiring is **unverified**, and [`goals.md`](goals.md) gives the CLI form to
+Grok Build; on this surface the wiring is **unverified**, and [`goals.md`](goals.md) gives the CLI form to
 run explicitly at the end of the work, with the fixed-scope rules and worked examples.
 
 ## 4 · Maintenance

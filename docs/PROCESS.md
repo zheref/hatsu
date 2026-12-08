@@ -173,8 +173,8 @@ release proposal's verdict returns to getsuga and § 3a merges: en rings no bell
 the version from `found`, the range from `pinned`, the floor from the `compat floor:` line — else
 `floor not reported (nen <version>)` — never inferred from the pin. § 4b's line, carried verbatim by
 every surface (zheref/hatsu#67), off Claude Code § 5's too: what was placed (or `mirrors: current` /
-`not applicable`), the surface CLI's version (Cursor below its skills minimum **unclaimed**), every
-rejected, walked-up or out-versioned root, Cursor's skill names (shadowing), and which `nen` § 2 bound —
+`not applicable`), the surface CLI's version (Grok Build below its skills minimum **unclaimed**), every
+rejected, walked-up or out-versioned root, Grok Build's skill names (shadowing), and which `nen` § 2 bound —
 the host link or the session bind.
 
 ## Publishing a report
@@ -183,7 +183,7 @@ the host link or the session bind.
 - **On Claude Code**, republished to ONE URL per key — the skill names the key (the branch for a turn or landing page, the repository for a gate register); a new URL only for a key that has none yet, and a better title never mints a new one. **Read before you overwrite**: a republish notice, or a listing showing a version this session did not publish, means the page moved — re-read it and re-resolve the data rather than repainting what this session happens to be holding.
 - **On Antigravity**, published as a native Markdown artifact into `<appDataDir>/brain/<conversation-id>/<report-name>.md` (e.g. `spiritual-message.md` for turn/landing reports, `backlog-board.md` for gate registers, `black-voice.md` for validation) via `write_to_file` with `ArtifactMetadata` (`{ Summary: "<Variant> report for <effort>", UserFacing: true, RequestFeedback: false }`). **Its body is a template's fill, never composed by hand**: § *The Markdown report* below. **One file per report name per conversation**: the path is keyed by `<conversation-id>`, so every render in a conversation writes the same `<report-name>.md`, with `Overwrite: true` whenever it already exists in that conversation's directory, and never a new file per turn; an effort that continues in a new conversation starts its own file there.
 - **On Codex**, the page is the ACTIVE worktree's `<reports.dir>/current.html`, overwritten every render, git-ignored, **transient** — and the one chat line names that file by absolute path with the worktree and the branch; a render from another worktree moves the line to its own file, and a tab still showing an older worktree's page is never presented as current (zheref/hatsu#205; `nen report render --out` writes only inside `--repo`, so each worktree holds its own).
-- **Elsewhere** (surfaces without native artifact capability, e.g. Cursor), the page is `<reports.dir>/current.html`, overwritten every render, git-ignored, **transient**. **Say which happened.**
+- **Elsewhere** (surfaces without native artifact capability, e.g. Grok Build), the page is `<reports.dir>/current.html`, overwritten every render, git-ignored, **transient**. **Say which happened.**
 
 **Every object notation on a page is `nen ref format`'s output.** Where it cannot be resolved — no
 `nen/repos.json` — the page falls back to `<owner>/<name>#<n>` and the failed resolution goes into
@@ -728,7 +728,7 @@ work runs in-session as named **sequential** passes, one scope at a time, in the
 **saying so** — and an in-session pass is never presented as a raised delegate.
 
 **Every question goes through the surface's own option picker** — `AskUserQuestion` on Claude Code,
-`request_user_input` on Codex, `AskQuestion` on Cursor, `ask_question` on Antigravity — never a
+`request_user_input` on Codex, `AskQuestion` on Grok Build, `ask_question` on Antigravity — never a
 paragraph ending in a question mark. **A deferred picker tool is loaded first**, never treated as
 absent; only a surface with none prints lettered options in chat, closing with *answer with a letter*,
 and says so. **The picker carries the question alone**, the stop's other parts in the chat message
@@ -754,7 +754,7 @@ it after); `3` is `mirrors: not installed` (no `hatsu@` install record and no `s
 `mirrors: not comparable (<the line>)` — the served copy is the only copy (a working directory on a feature branch is no source), or no `jq` read the record;
 `5` is `mirrors: broken install (<the line>)` — an entry with no usable installPath, a stale record, a
 dangling link; `2` is a wiring stop, quoted. Only `0` reads current. **Ten never
-generates a mirror**; `surface_bootstrap.sh` is the pre-skill shell carve-out; Cursor lists
+generates a mirror**; `surface_bootstrap.sh` is the pre-skill shell carve-out; Grok Build lists
 `.cursor/skills` **before installing**; the models are the TARGET's `nen/workflow.json` → `models`.
 
 ## PR composition before every write
@@ -818,7 +818,7 @@ whose section names none is said here too: `pr-state`, whose § 2 is `nen pr rea
   at the handbook pin says required checks, a gap for a G4 handbook question), so Hatsu's own readiness
   loop stops on it.
 - **`ten`.** Copying a mirror (the drift check is nen's), composing `AGENTS.override.md`,
-  writing `info/exclude` and proving it took, the first install on Codex and Cursor, resolving the
+  writing `info/exclude` and proving it took, the first install on Codex and Grok Build, resolving the
   plugin root (and ordering the checkout's manifest version against the bound pin's, zheref/hatsu#67), updating the plugin source and binding the pinned `nen` on the host (`scripts/nen_global.sh`: the
   `~/.local/bin/nen` link and the shell rc's PATH block, around nen's own bootstrap) are done by the warm-up's scripts and the warm-up session's own steps: no nen
   verb owns a checkout's local exclude, a host's `PATH` or its shell profile, and where Hatsu is checked out is the host's property. The
@@ -828,7 +828,7 @@ whose section names none is said here too: `pr-state`, whose § 2 is `nen pr rea
   named, and the maintainer names the skill it is for by typing `then aka+mukai`. Neither warm-up
   verb is this skill: `nen warmup` is the target's read-only policy sweep and `nen shu warmup` is
   breath's working-copy warm-up, so ten runs first, then `nen warmup --current <vX.Y.Z>` on the target.
-  Cursor's version check is a string compare on a date part; the host-global half of the skill-name
+  Grok Build's version check is a string compare on a date part; the host-global half of the skill-name
   collision question has no answer from inside a repository. **§ 5's Claude Code `mirrors:` is
   `nen surface status` (the retired `nen surface status`'s job, zheref/hatsu#289 item 6)**, a byte comparison with six exit codes (five verdicts and a wiring stop) that no verb owns: an
   owned dependency, zheref/nen#339 (a plugin-layout mode of `surface mirror check --installed`, or a

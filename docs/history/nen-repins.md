@@ -50,13 +50,13 @@ adoption narrative in the contract.
 | `v0.31.0` | 0.31 | 0.31 | 2026-11-25 | `d766c3e71` | HA-PR-#636 | [§ v0.31.0](#v0310) |
 | `v1.0.0` | 1.0 | 1.0 | 2026-12-04 | this repin commit | HA-PR-#651 | [§ v1.0.0](#v100) |
 | `v1.1.0` | 1.0 | 1.0 | 2026-12-06 | this repin commit | HA-PR-#661 | [§ v1.1.0](#v110) |
-| `v1.2.0` | 1.0 | 1.0 | 2026-12-08 | this repin commit | zheref/nen#742 | [§ v1.2.0](#v120) |
+| `v1.2.0` | 1.2 | 1.0 | 2026-12-08 | this repin commit | zheref/nen#742 | [§ v1.2.0](#v120) |
 
 One move had no pin: the minimum rose to 0.16 at `a228b0855` (2026-09-29, `hatsu:limbo`) with
 `pinned_ref` unchanged at `v0.16.0`.
 
 The minimum's own path, as the contract recorded it: 0.13, then 0.14, 0.15, 0.16, 0.18, 0.19, 0.20,
-0.21, 0.22, 0.24, 0.26, 0.28, 0.30, 0.31 and 1.0. Nen raised its floor to 0.17 at v0.17.0, to 0.18 at v0.18.0 (the maintainer's
+0.21, 0.22, 0.24, 0.26, 0.28, 0.30, 0.31, 1.0 and 1.2. Nen raised its floor to 0.17 at v0.17.0, to 0.18 at v0.18.0 (the maintainer's
 ruling of 2026-09-30: nen commit format's new exit 2 on an unreadable commitlint config with prose lines
 over 100, zheref/nen#302, is breaking), to 0.19 at v0.19.0, to 0.20 at v0.20.0, to 0.21 at v0.21.0, to
 0.22 at v0.22.0, to 0.24 by v0.24.0, to 0.26 at v0.26.0, to 0.28 at v0.28.0, to 0.29 at v0.29.0, to 0.30 at v0.30.0, to 0.31 at v0.31.0 and to 1.0 at v1.0.0, where the floor stops being consulted. So 0.18 was the minimum on both counts at that repin, the
@@ -69,8 +69,8 @@ v0.24.0 repin, 0.26 at the v0.26.0 repin (the floor and `nen review ledger`), 0.
 ## v1.2.0
 
 [Nen v1.2.0](https://github.com/zheref/nen/releases/tag/v1.2.0) adds the
-Antigravity persona map. The bootstrap moves first so trusted checks can read future
-agent overrides. The existing tiers still work with a 1.0 minimum. Nen’s compatibility floor remains 1.0.
+Antigravity persona map. Hatsu requires 1.2 to keep agent model keys separate
+from the lead model names. Nen’s compatibility floor remains 1.0.
 Tag `6a36a734` points to `dcd10716`. All three binaries matched the release
 manifest. The unchanged bootstrap installed the same macOS arm64 binary
 in a fresh cache and the binary reported `1.2.0`.

@@ -57,7 +57,7 @@ Two steps, in this order. They are not interchangeable and the second cannot sub
 **1 · The Nen dependency contract (D10).** Load and run the **`ten`** skill. Its § 0 block is ONE
 shell: it resolves the Hatsu root — `$HATSU_PLUGIN_ROOT`, else the path it was handed, else
 `$CLAUDE_PLUGIN_ROOT`, each accepted only if it is a Hatsu checkout, canonicalised to an absolute path (the
-last is Claude Code's alone, and on Codex and Cursor it is unset or names another plugin) — prints it, and
+last is Claude Code's alone, and on Codex and Grok Build it is unset or names another plugin) — prints it, and
 reads `nen/contract.json` from it in that same shell; nothing there depends on a variable from an earlier
 shell. That file is **the single source of truth for every value on this
 path**, kept at nen's own location and in nen's own shape so that `nen schema check` validates it — and

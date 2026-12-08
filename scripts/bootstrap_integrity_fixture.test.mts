@@ -17,7 +17,7 @@ const prepared = policy.split('READINESS_INTEGRITY_BOOTSTRAP = {')[1];
 assert.ok(prepared, 'validator preparation must carry a literal integrity form');
 const body = prepared.split(`"run" => <<~'RUN'.strip\n`)[1].split('\n  RUN')[0]
   .split('\n').map(line => line.slice(4)).join('\n');
-const cloudDoc = readFileSync(join(root, 'docs/using/cursor.md'), 'utf8').split('### Cursor Cloud agents')[1];
+const cloudDoc = readFileSync(join(root, 'docs/using/cursor.md'), 'utf8').split('### Grok Build Cloud agents')[1];
 const cloud = JSON.parse(cloudDoc.split('```json\n')[1].split('\n```')[0]).install as string;
 assert.ok(cloud.includes(contract.bootstrap.scriptSha256), 'Cloud script pin must move with the contract');
 assert.ok(cloud.includes(contract.bootstrap.sha256['linux-x64']), 'Cloud binary pin must move with the contract');

@@ -139,7 +139,7 @@ quoted=0
 [ "${1:-}" = "--quoted" ] && { quoted=1; shift; }
 
 # walk_up PATH — print the first of PATH and its four nearest ancestors that IS a Hatsu root, or
-# nothing. `..` segments are resolved by the kernel, so a symlinked skill directory (Cursor's
+# nothing. `..` segments are resolved by the kernel, so a symlinked skill directory (Grok Build's
 # .cursor/skills/<name> → <root>/surfaces/cursor/<name>) walks up through its TARGET's parents.
 walk_up() {
   probe=$1; depth=0

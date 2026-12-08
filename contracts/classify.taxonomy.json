@@ -951,12 +951,12 @@
         {
           "key": "grok",
           "title": "Grok",
-          "description": "hatsu:direct's primary pick is on the Grok line (xAI, served by Cursor)"
+          "description": "hatsu:direct's primary pick is on the Grok line (xAI, served by Grok Build)"
         },
         {
           "key": "composer",
           "title": "Composer",
-          "description": "hatsu:direct's primary pick is on Cursor's Composer line"
+          "description": "hatsu:direct's primary pick is on Grok Build's Composer line"
         }
       ]
     }

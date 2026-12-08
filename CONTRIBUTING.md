@@ -9,7 +9,7 @@ phase conventions are [`docs/PROCESS.md`](docs/PROCESS.md).
 
 Work on this repository runs through Hatsu's own loop, on whichever surface you use:
 
-| Step | Claude Code | Codex | Cursor · Antigravity | What it does |
+| Step | Claude Code | Codex | Grok Build · Antigravity | What it does |
 |---|---|---|---|---|
 | warm up and author | `/kurapika <request>` or `/hatsu:ren <request>` | `$hatsu:ten`, then `$hatsu:ren <request>` | `/ten`, then `/ren <request>` | isolated effort worktree, branch off `main`, the change and its focused checks, a local commit |
 | publish the branch | `/hatsu:aka` | `$hatsu:aka` | `/aka` | lint, squash, catch up, push. Yours to call |
@@ -59,7 +59,7 @@ runtime script an installed copy executes (`scripts/surface_bootstrap.sh`, `scri
 `scripts/amaterasu_preview.mts`, `scripts/en_push_guard.mts`, `scripts/cleanup_plan_guard.mts`)
 — the one list is `PLUGIN_SURFACE_GLOBS` in the
 script, from which the refusal message is generated; this paragraph is a copy of it — everything an
-installed runtime reads, the generated Codex and Cursor mirrors included: the warm-up reads plugin resources
+installed runtime reads, the generated Codex and Grok Build mirrors included: the warm-up reads plugin resources
 from `$CLAUDE_PLUGIN_ROOT`, while first-run bootstrap and the plugin-source updater read their scripts
 from the canonical `$HATSU_PLUGIN_ROOT` checkout. Bump
 `version` (patch for wording, minor for behaviour or a new skill, major for a breaking interface change —
@@ -101,7 +101,7 @@ execute a PR-controlled guard.
 
 ```sh
 claude plugin validate . --strict
-scripts/surface_mirror_check.sh   # the Codex/Cursor mirrors match their source
+scripts/surface_mirror_check.sh   # the Codex/Grok Build mirrors match their source
 ```
 
 The second writes nothing and needs no credential. **At the pinned build it runs the real check** —

@@ -13,6 +13,13 @@ test('a delegate branch reads as model, persona, issue and title', async () => {
   })
 })
 
+test('the cursor adapter shows Grok Build and Gemini tiers keep their model names', async () => {
+  expect(parseEffort('cursor/grok/example').surface).toBe('Grok Build')
+  for (const model of ['carbon', 'neon', 'hydrogen', 'flash']) {
+    expect(parseEffort(`antigravity/${model}/example`).model).toBe(model)
+  }
+})
+
 test('a Codex effort names its surface', async () => {
   const name = parseEffort('codex/sol/kurapika/kazaana-gpt-idle-followup')
   expect(name.surface).toBe('Codex')

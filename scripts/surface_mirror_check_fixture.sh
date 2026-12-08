@@ -102,7 +102,7 @@ run codex-refused 2 STUB_CODEX=2
 expect_in codex-refused "$out" 'refused at exit 2'
 expect_not_in codex-refused "$out" 'the committed mirror is not what the source generates'
 
-# (d) Cursor drifts: exit 1, checked once.
+# (d) Grok Build drifts: exit 1, checked once.
 run cursor-drift 1 STUB_CURSOR=1
 [ "$(printf '%s\n' "$calls" | grep -c '^cursor ')" = 1 ] || fail "cursor-drift: cursor was checked more than once: $calls"
 

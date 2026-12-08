@@ -2,7 +2,7 @@
 # Install Hatsu's first discoverable skill, or refresh a whole generated surface.
 #
 # This script exists for the one moment a Hatsu skill cannot run: before Codex or
-# Cursor has discovered ten. It deliberately shares the warm-up's
+# Grok Build has discovered ten. It deliberately shares the warm-up's
 # safety contract: only generated Hatsu destinations may be replaced, tracked
 # files always win, and local installation state belongs in info/exclude.
 
@@ -849,7 +849,7 @@ prepare_staged_surface() {
         # a global install and a workspace one. But THIS placement is a
         # workspace install: the hook SCRIPTS land beside this very file, at
         # `.agents/hooks/`, same as Codex's placed copy already falls back to
-        # `./.codex` and Cursor's to `./.cursor` (both by generation, since
+        # `./.codex` and Grok Build's to `./.cursor` (both by generation, since
         # neither surface shares a directory with another one that also
         # writes there). Antigravity does share `.agents/` with Codex, so its
         # generated mirror cannot default to a bare `./.agents` without also
