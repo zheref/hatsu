@@ -65,7 +65,9 @@ A workflow that **stopped** rather than ended is still a scope: the page then ca
 `· from: typed`. **The scope is read, never remembered**: the run's record and the checkout say what
 was touched; the session's impression of it does not.
 
-## 3. Compute the rows — fresh, from the verbs
+## 3. Compute fresh rows
+
+Report replacements per WORKFLOW § *Superseded pull requests*.
 
 ```bash
 nen report data --repo <path> --base origin/<branch.base> --target <owner/name> --prs <n,...> --issues <n,...> --register <desk> --json  # an object scope

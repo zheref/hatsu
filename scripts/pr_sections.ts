@@ -469,7 +469,7 @@ function validFence(line: string): string | null {
   const fence = match[1] as string;
   return fence[0] === "`" && (match[2] as string).includes("`") ? null : fence;
 }
-function visibleLines(body: string): string[] {
+export function visibleLines(body: string): string[] {
   const source = body.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
   const rawLines = source.split("\n");
   const spans = codeMasks(rawLines);
@@ -547,6 +547,22 @@ function validateRequirements(requirements: unknown): Requirement[] {
   });
 }
 
+// Keep predecessor declarations visible and distinct from issue-closing keywords.
+export function predecessors(lines: readonly string[]): Map<string, string> {
+  const result = new Map<string, string>();
+  let checklist = false;
+  for (const line of lines) {
+    if (/^ {0,3}#{1,2}\s/.test(line)) checklist = /^## (?:📋 )?Completion checklist$/i.test(line.trim());
+    if (!/^ {0,3}- Supersedes\b/i.test(line)) continue;
+    const match = /^- Supersedes ([a-z\d-]+\/[a-z\d_.-]+#[1-9]\d*) at ([a-f\d]{40}) — (\S.*)$/i.exec(line.trim());
+    if (!checklist || !match) throw new Error("Expected - Supersedes owner/repo#N at <full SHA> — <reason> in Completion checklist");
+    const key = match[1]!.toLowerCase();
+    if (result.has(key)) throw new Error("Duplicate supersession of " + key);
+    result.set(key, match[2]!.toLowerCase());
+  }
+  return result;
+}
+
 export function check(cat: Catalogue, body: string, rawRequirements: unknown, maximum: number): [string[], string[]] {
   if (!Number.isInteger(maximum) || typeof maximum !== "number" || maximum < 1 || maximum > cat.max) throw new Error("--max must be positive and within the catalogue cap");
   const requirements = validateRequirements(rawRequirements);
@@ -556,6 +572,7 @@ export function check(cat: Catalogue, body: string, rawRequirements: unknown, ma
   const headingPattern = /^ {0,3}#{1,2}(?:[ \t]+|$)/;
   const headings = lines.flatMap((line, index): [number, string][] => headingPattern.test(line) ? [[index + 1, line]] : []);
   const findings: string[] = [];
+  try { predecessors(lines); } catch (error) { findings.push(String(error)); }
   const setext = /^ {0,3}(?:=+|-+)[ \t]*$/;
   const block = /^ {0,3}(?:#{1,6}(?:[ \t]+|$)|>|[-+*][ \t]|\d{1,9}[.)][ \t]|<(?:div|table|details|pre|script|style|section|p)(?:[\s>]))/i;
   const thematic = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;

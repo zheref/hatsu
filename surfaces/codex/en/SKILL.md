@@ -768,6 +768,10 @@ maintainer sees a budget being continued rather than one silently restarting.
 
 ## 8. The dated final report
 
+For any replacement, apply WORKFLOW § *Superseded pull requests* before claiming
+completion, including when resuming after merge. Report unresolved originals
+even when the successor is merged. This never delays the readiness report.
+
 **Not under getsuga § 3** (§ 5): the proposal's report is getsuga's own.
 
 After the deterministic Ready verdict and step 6's human bell or confirmed bounded delivery merge,

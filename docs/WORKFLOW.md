@@ -3320,6 +3320,42 @@ never responsibility for the final claim. Before a handover:
    merge/release decision **as four distinct claims**, naming absent evidence as remaining work or the
    precise gate blocker — **never ending a run as delivered solely because a PR was opened**.
 
+### Superseded pull requests
+
+When a PR takes over another PR's work, record each original in the effort record
+as soon as discovered. Check open PRs on the linked issues and ask about unclear
+overlap. Include earlier replacements in a chain, even across repositories or
+when changes were rewritten, cherry-picked or squashed. Compare each original's
+head, unique changes, review threads and linked issues against the successor.
+Record what transfers, what was deliberately dropped and why, and the owner and
+tracking link for any remaining work. Obtain the maintainer's decision on gaps.
+A partial port alone does not supersede an independently active PR.
+
+Shibari writes and preserves one visible line per original under the successor's
+Completion checklist, using the full reviewed head SHA and a concrete reason.
+
+```text
+- Supersedes owner/repo#123 at <40-hex-head> — <what moved and why>
+```
+
+An open original does not block successor readiness or merge. Before declaring
+the effort complete or offering cleanup, reconcile the effort record with the
+merged diff and live checklist. Run this read-only check with the successor first
+and **all** originals from the effort record, independently of the PR body.
+
+```bash
+"$hatsu_root/scripts/gh_token_env.sh" node "$hatsu_root/scripts/pr_supersession.mts" owner/repo#456 "owner/repo#123@$reviewed_sha"
+```
+
+Require a merged successor and each reviewed original live at the recorded head,
+`CLOSED` or `MERGED`. Missing evidence, a failed read, a changed head or an open
+original leaves the effort incomplete. Report the blocker, compare changed work
+again and seek explicit disposition. Never infer permission to close, comment,
+edit or delete a branch from a replacement or merge. Preserve branches by default.
+After any authorized action, re-read and rerun. Report each original → successor
+with links, live states, reason and any tracked remainder. A passing check proves
+identity and state only. The coordinator still verifies the work and decisions.
+
 ## Delegate briefs — how a delegate waits (zheref/hatsu#473)
 
 Every brief that raises a builder delegate — [`kazaana`](../claude/skills/kazaana/SKILL.md) § 3's,
