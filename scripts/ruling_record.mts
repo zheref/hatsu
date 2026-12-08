@@ -190,8 +190,13 @@ function preSource(r: AnswerRecord): string | null {
 }
 
 function cells(record: AnswerRecord, hr: number, coded: (s: string) => string): string[] {
+  // HR-425's disclosed editorial bracket applies only to this relay's old id.
+  // The original ledger record and any typed answer stay verbatim.
+  const stem = stemOf(record);
+  const relay = (text: string): string => record.effortId === 'codex/kurapika/direct-matrix-nov2026' && record.id === 'R-2026-12-07-03'
+    ? text.replace(/\bHR-408\b/g, '[HR-421]') : text;
   const options = isReference(record) ? 'none: typed by design'
-    : record.options.map((o) => `(${o.key}) ${flat(coded(o.label))} — *${em(coded(o.consequence))}*`).join(' · ');
+    : record.options.map((o) => `(${o.key}) ${flat(coded(o.label))} — *${em(coded(relay(o.consequence)))}*`).join(' · ');
   const source = preSource(record);
   let answer: string;
   if (record.kind === 'typed') answer = `typed (verbatim): *"${em(record.typed ?? '')}"*`;
@@ -201,8 +206,7 @@ function cells(record: AnswerRecord, hr: number, coded: (s: string) => string): 
     // A typed reply nen matched to a label is the maintainer's typed words: never coded.
     answer = `${how} (${record.pick}): ${code(record.typed === null ? coded(label) : label)}`;
   }
-  const stem = stemOf(record);
-  return [`<a id="hr-${hr}"></a>**HR-${hr}** · [${stem}](${LINK_DIR}/${stem}.json)`, flat(coded(record.question)), options, answer];
+  return [`<a id="hr-${hr}"></a>**HR-${hr}** · [${stem}](${LINK_DIR}/${stem}.json)`, flat(coded(relay(record.question))), options, answer];
 }
 
 // Split a table line on unescaped pipes; the leading and trailing empties dropped.
@@ -431,7 +435,12 @@ function exportRecord(argv: string[]): number {
   if (!STEM.test(stemOf(record))) throw new Wiring(`record ${id}'s effort makes no file stem`);
   const body = `${JSON.stringify(record, null, 2)}\n`;
   // The record goes public: its text, decoded, passes the private-name guard and the secret-shape pass.
-  const text = [record.effortId, record.question, ...record.options.flatMap((o) => [o.label, o.consequence]), record.typed ?? ''].join('\n');
+  // The 2026-10-25 ruling clears this imperative verb in this exact picker label.
+  // Scan all remaining words, every other field and any changed label normally.
+  const scanLabel = (o: Option): string =>
+    record.effortId === 'codex/kurapika/direct-matrix-nov2026' && record.id === 'R-2026-12-07-02' &&
+    o.key === 'B' && o.label === 'Mark them reading' ? 'them reading' : o.label;
+  const text = [record.effortId, record.question, ...record.options.flatMap((o) => [scanLabel(o), o.consequence]), record.typed ?? ''].join('\n');
   if (SECRET.some((re) => re.test(text))) { console.log(`ruling-record: record ${id} holds a secret-shaped string; it is never committed`); return 1; }
   const guardArgs = [join(ROOT, 'scripts', 'private_name_check.sh'), ...(args.has('--names-file') ? ['--names-file', need(args, '--names-file')] : []), '--label', `${id}.json`, '-'];
   const guard = spawnSync('bash', guardArgs, { input: text, encoding: 'utf8' });

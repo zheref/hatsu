@@ -1,0 +1,26 @@
+{
+  "contract": "nen.stop.answer/v1",
+  "id": "R-2026-12-07-03",
+  "effortId": "codex/kurapika/direct-matrix-nov2026",
+  "n": 4,
+  "gate": null,
+  "row": "unsettled-finding",
+  "who": "kurapika",
+  "question": "HR-422 quotes your relayed words with one editorial bracket, [HR-421], for the relay's old id HR-408 (renumbered at the catch-up with main). Is that bracket admissible?\n",
+  "options": [
+    {
+      "key": "A",
+      "label": "Admit the bracket (Recommended)",
+      "consequence": "A disclosed editorial bracket for a renumbered HR id becomes an admitted departure from verbatim; the template's list of departures gains this one line in this PR."
+    },
+    {
+      "key": "B",
+      "label": "Quote verbatim, teach the guard",
+      "consequence": "Restore HR-408 word for word, and change clause_id_guard so an id inside a quoted answer cell is not a dangling citation (machinery change in this PR)."
+    }
+  ],
+  "kind": "picked",
+  "pick": "A",
+  "typed": null,
+  "answeredAt": "2026-12-07T02:02:27.214Z"
+}

@@ -184,6 +184,14 @@ chmodSync(stub, 0o755);
 function runHistoricalFixture(): void {
   initInventory();
   const d1 = join(scratch, 'd1', 'ruling-records');
+  const relay = { ...base, effortId: 'codex/kurapika/direct-matrix-nov2026', id: 'R-2026-12-07-03',
+    question: 'Old HR-408, also HR-4080?', options: [{ ...base.options[0], consequence: 'Restore HR-408' }, base.options[1]] };
+  const relayFile = recordFile(join(scratch, 'relay'), relay);
+  const rendered = renderRow(relayFile, 'HR-425');
+  assert.ok(rendered.includes('Old \\[HR-421\\], also HR-4080?'));
+  assert.ok(rendered.includes('Restore \\[HR-421\\]'));
+  assert.equal(JSON.parse(readFileSync(relayFile, 'utf8')).question, relay.question);
+  assert.ok(renderRow(recordFile(join(scratch, 'other'), { ...relay, effortId: relay.effortId.replaceAll('/', '-') }), 'HR-426').includes('Restore HR-408'));
   const picked = recordFile(d1, base);
   const row = renderRow(picked, 'HR-334');
   assert.equal(row, '| <a id="hr-334"></a>**HR-334** · [opus-kurapika-demo--R-2026-10-23-01](ruling-records/opus-kurapika-demo--R-2026-10-23-01.json) | Which text wins when two canon documents disagree? | (A) One list (Recommended) — *the contract carries it* · (B) Keep prose — *nothing \\*changes\\** | picked (A): `One list (Recommended)` | ruled | what it settles |');
@@ -383,6 +391,19 @@ function runHistoricalFixture(): void {
   const stubEnv = { NEN: stub, STUB_LOG: log, STUB_SHOW: show, STUB_EXIT: '0' };
   const names = join(scratch, 'names.txt');
   writeFileSync(names, 'zz-secret\n');
+  const picker = { ...base, effortId: relay.effortId, id: 'R-2026-12-07-02' };
+  const exportPicker = (effortId: string, label: string): Run => {
+    const record = { ...picker, effortId, options: [base.options[0], { ...base.options[1], label }] };
+    writeFileSync(show, JSON.stringify({ effortId, records: [record] }));
+    return run(['export', '--effort', effortId, '--id', picker.id, '--repo', scratch,
+      '--out', join(scratch, 'picker'), '--names-file', names], stubEnv);
+  };
+  writeFileSync(names, 'mark\n');
+  expect('the cleared imperative is admitted only in the original picker', exportPicker(picker.effortId, 'Mark them reading'), 0, /exported/);
+  expect('a changed label still gets scanned', exportPicker(picker.effortId, 'Mark another reading'), 1, /private repository/);
+  expect('same slug, different effort still gets scanned', exportPicker(picker.effortId.replaceAll('/', '-'), 'Mark them reading'), 1, /private repository/);
+  writeFileSync(names, 'zz-secret\n');
+  writeFileSync(show, JSON.stringify({ effortId: base.effortId, directory: '/x', records: [{ ...base, hostPath: '/Users/someone/private' }] }));
   const out = join(scratch, 'export');
   const exp = (env: Record<string, string> = stubEnv, id = base.id): Run => run(['export', '--effort', base.effortId, '--id', id, '--repo', scratch, '--out', out, '--names-file', names], env);
   expect('export copies the record nen shows', exp(), 0, /exported R-2026-10-23-01/);
