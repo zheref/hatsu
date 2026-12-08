@@ -3,7 +3,7 @@
 # release tag, or Claude Code's versioned plugin cache via `claude plugin update`.
 #
 # ten calls this with --auto after Nen is satisfied and before it
-# refreshes a target repository, so Codex/Cursor/Antigravity copies cannot
+# refreshes a target repository, so Codex/Grok Build/Antigravity copies cannot
 # silently serve last month's canon. Explicit invocation is the same command
 # without --auto: dirty trees, authoring branches and missing remotes refuse
 # instead of skipping.
@@ -447,7 +447,7 @@ reenter_verdict() {
 
 # --- settings.json reads, verbatim from scripts/hatsu_surface_link.sh (settings_file_shape_ok
 # through settings_declares_enabled_plugin). scripts/hatsu_plugin_update_fixture_check.sh fails when the
-# two copies differ, so a change is made in both or in neither. Why the updater needs them (Cursor
+# two copies differ, so a change is made in both or in neither. Why the updater needs them (Grok Build
 # Bugbot on #151): a settings.json that still declares extraKnownMarketplaces.hatsu or enables
 # hatsu@hatsu makes the next /reload-plugins reinstall the cached copy that shadows the link, even
 # with no installed_plugins.json row (docs/surfaces/evidence/surfaces.md § 10 F9). Read-only; no

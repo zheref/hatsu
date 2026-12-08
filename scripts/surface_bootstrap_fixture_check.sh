@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify the first-run bootstrap against empty Codex and Cursor repositories.
+# Verify the first-run bootstrap against empty Codex and Grok Build repositories.
 
 set -euo pipefail
 LC_ALL=C
@@ -406,9 +406,9 @@ esac
 cursor_fixture="$fixture_root/cursor"
 new_fixture "$cursor_fixture"
 "$bootstrap" --surface cursor --target "$cursor_fixture" --bootstrap
-[ -L "$cursor_fixture/.cursor/skills/ten" ] || fail "Cursor warm-up was not linked"
-[ ! -e "$cursor_fixture/.cursor/skills/breath" ] || fail "Cursor bootstrap installed more than ten"
-grep -qx 'name: ten' "$cursor_fixture/.cursor/skills/ten/SKILL.md" || fail "Cursor seed is not discoverable as ten"
+[ -L "$cursor_fixture/.cursor/skills/ten" ] || fail "Grok Build warm-up was not linked"
+[ ! -e "$cursor_fixture/.cursor/skills/breath" ] || fail "Grok Build bootstrap installed more than ten"
+grep -qx 'name: ten' "$cursor_fixture/.cursor/skills/ten/SKILL.md" || fail "Grok Build seed is not discoverable as ten"
 assert_ignored "$cursor_fixture" '.cursor/skills/ten'
 assert_empty_untracked "$cursor_fixture"
 "$bootstrap" --surface cursor --target "$cursor_fixture" --bootstrap
@@ -418,17 +418,17 @@ ln -s "$hatsu_root/surfaces/cursor/ten" "$cursor_fixture/.cursor/skills/stale-ha
 ln -s "$hatsu_root/surfaces/cursor/agents/kurapika.md" "$cursor_fixture/.cursor/agents/stale-hatsu-agent.md"
 cursor_installed_count=$(( $(count_skills "$(skills_source_dir cursor)") + $(find "$hatsu_root/surfaces/cursor/agents" -maxdepth 1 -name '[!_]*.md' -type f | wc -l | tr -d ' ') + $(count_files "$hatsu_root/surfaces/cursor/hooks" '*.sh') + 1 + 1 ))
 stale_output="$("$bootstrap" --surface cursor --target "$cursor_fixture" --install-all)"
-[ ! -e "$cursor_fixture/.cursor/skills/stale-hatsu-skill" ] || fail "Cursor full refresh kept a stale Hatsu skill"
-[ ! -e "$cursor_fixture/.cursor/agents/stale-hatsu-agent.md" ] || fail "Cursor full refresh kept a stale Hatsu persona"
-case "$stale_output" in *"installed $cursor_installed_count; removed stale stale-hatsu-skill,agents/stale-hatsu-agent.md") ;; *) fail "Cursor refresh did not report stale removals separately: $stale_output" ;; esac
-[ "$(count_skills "$cursor_fixture/.cursor/skills")" = "$(count_skills "$(skills_source_dir cursor)")" ] || fail "Cursor full refresh does not match its mirror"
-[ "$(find "$cursor_fixture/.cursor/agents" -maxdepth 1 -type l | wc -l | tr -d ' ')" = "$(find "$hatsu_root/surfaces/cursor/agents" -maxdepth 1 -name '[!_]*.md' -type f | wc -l | tr -d ' ')" ] || fail "Cursor personas were not fully installed"
+[ ! -e "$cursor_fixture/.cursor/skills/stale-hatsu-skill" ] || fail "Grok Build full refresh kept a stale Hatsu skill"
+[ ! -e "$cursor_fixture/.cursor/agents/stale-hatsu-agent.md" ] || fail "Grok Build full refresh kept a stale Hatsu persona"
+case "$stale_output" in *"installed $cursor_installed_count; removed stale stale-hatsu-skill,agents/stale-hatsu-agent.md") ;; *) fail "Grok Build refresh did not report stale removals separately: $stale_output" ;; esac
+[ "$(count_skills "$cursor_fixture/.cursor/skills")" = "$(count_skills "$(skills_source_dir cursor)")" ] || fail "Grok Build full refresh does not match its mirror"
+[ "$(find "$cursor_fixture/.cursor/agents" -maxdepth 1 -type l | wc -l | tr -d ' ')" = "$(find "$hatsu_root/surfaces/cursor/agents" -maxdepth 1 -name '[!_]*.md' -type f | wc -l | tr -d ' ')" ] || fail "Grok Build personas were not fully installed"
 assert_ignored "$cursor_fixture" '.cursor/agents/kurapika.md'
-[ -L "$cursor_fixture/.cursor/rules/hatsu.mdc" ] || fail "Cursor rules were not linked"
-[ -L "$cursor_fixture/.cursor/hooks.json" ] || fail "Cursor hooks were not linked"
+[ -L "$cursor_fixture/.cursor/rules/hatsu.mdc" ] || fail "Grok Build rules were not linked"
+[ -L "$cursor_fixture/.cursor/hooks.json" ] || fail "Grok Build hooks were not linked"
 assert_ignored "$cursor_fixture" '.cursor/rules/hatsu.mdc'
 assert_ignored "$cursor_fixture" '.cursor/hooks.json'
-[ "$(count_files "$cursor_fixture/.cursor/hooks" '*.sh')" = "$(count_files "$hatsu_root/surfaces/cursor/hooks" '*.sh')" ] || fail "Cursor hook scripts were not fully installed under .cursor/hooks"
+[ "$(count_files "$cursor_fixture/.cursor/hooks" '*.sh')" = "$(count_files "$hatsu_root/surfaces/cursor/hooks" '*.sh')" ] || fail "Grok Build hook scripts were not fully installed under .cursor/hooks"
 if [ -L "$cursor_fixture/.cursor/hooks/session-start.sh" ]; then
   assert_ignored "$cursor_fixture" '.cursor/hooks/session-start.sh'
 fi
@@ -737,10 +737,10 @@ fi
 tracked_fixture="$fixture_root/tracked"
 new_fixture "$tracked_fixture"
 mkdir -p "$tracked_fixture/.cursor/skills/ten"
-printf 'tracked Cursor skill\n' > "$tracked_fixture/.cursor/skills/ten/SKILL.md"
+printf 'tracked Grok Build skill\n' > "$tracked_fixture/.cursor/skills/ten/SKILL.md"
 git -C "$tracked_fixture" add .cursor/skills/ten/SKILL.md
-assert_fails "tracked Cursor collision reported a successful bootstrap" "$bootstrap" --surface cursor --target "$tracked_fixture" --bootstrap
-grep -qx 'tracked Cursor skill' "$tracked_fixture/.cursor/skills/ten/SKILL.md" || fail "tracked Cursor skill was overwritten"
+assert_fails "tracked Grok Build collision reported a successful bootstrap" "$bootstrap" --surface cursor --target "$tracked_fixture" --bootstrap
+grep -qx 'tracked Grok Build skill' "$tracked_fixture/.cursor/skills/ten/SKILL.md" || fail "tracked Grok Build skill was overwritten"
 
 deleted_fixture="$fixture_root/deleted-tracked"
 new_fixture "$deleted_fixture"
@@ -768,14 +768,14 @@ deleted_cursor_fixture="$fixture_root/deleted-tracked-cursor"
 new_fixture "$deleted_cursor_fixture"
 mark_adopted "$deleted_cursor_fixture" cursor
 mkdir -p "$deleted_cursor_fixture/.cursor/skills/aka" "$deleted_cursor_fixture/.cursor/agents"
-printf 'tracked then deleted Cursor skill\n' > "$deleted_cursor_fixture/.cursor/skills/aka/SKILL.md"
-printf 'tracked then deleted Cursor persona\n' > "$deleted_cursor_fixture/.cursor/agents/kurapika.md"
+printf 'tracked then deleted Grok Build skill\n' > "$deleted_cursor_fixture/.cursor/skills/aka/SKILL.md"
+printf 'tracked then deleted Grok Build persona\n' > "$deleted_cursor_fixture/.cursor/agents/kurapika.md"
 git -C "$deleted_cursor_fixture" add .cursor/skills/aka/SKILL.md .cursor/agents/kurapika.md
 rm -rf "$deleted_cursor_fixture/.cursor/skills/aka"
 rm -f "$deleted_cursor_fixture/.cursor/agents/kurapika.md"
 "$bootstrap" --surface cursor --target "$deleted_cursor_fixture" --install-all >/dev/null
-[ ! -e "$deleted_cursor_fixture/.cursor/skills/aka" ] || fail "deleted tracked Cursor skill was restored"
-[ ! -e "$deleted_cursor_fixture/.cursor/agents/kurapika.md" ] || fail "deleted tracked Cursor persona was restored"
+[ ! -e "$deleted_cursor_fixture/.cursor/skills/aka" ] || fail "deleted tracked Grok Build skill was restored"
+[ ! -e "$deleted_cursor_fixture/.cursor/agents/kurapika.md" ] || fail "deleted tracked Grok Build persona was restored"
 
 outside_fixture="$fixture_root/outside"
 parent_link_fixture="$fixture_root/parent-link"
@@ -790,8 +790,8 @@ new_fixture "$cursor_parent_link_fixture"
 mark_adopted "$cursor_parent_link_fixture" cursor
 mkdir -p "$cursor_parent_link_fixture/.cursor"
 ln -s "$outside_fixture" "$cursor_parent_link_fixture/.cursor/agents"
-assert_fails "symlinked Cursor agents parent was accepted" "$bootstrap" --surface cursor --target "$cursor_parent_link_fixture" --install-all
-[ ! -e "$cursor_parent_link_fixture/.cursor/skills/ten" ] || fail "Cursor refresh wrote skills before preflighting agents"
+assert_fails "symlinked Grok Build agents parent was accepted" "$bootstrap" --surface cursor --target "$cursor_parent_link_fixture" --install-all
+[ ! -e "$cursor_parent_link_fixture/.cursor/skills/ten" ] || fail "Grok Build refresh wrote skills before preflighting agents"
 
 submodule_source="$fixture_root/submodule-source"
 new_fixture "$submodule_source"
@@ -890,9 +890,9 @@ new_fixture "$missing_sources_target"
 mark_adopted "$missing_sources_target" codex
 mark_adopted "$missing_sources_target" cursor
 assert_fails "missing Codex personas were accepted" "$missing_sources_root/scripts/surface_bootstrap.sh" --surface codex --target "$missing_sources_target" --install-all
-assert_fails "missing Cursor personas were accepted" "$missing_sources_root/scripts/surface_bootstrap.sh" --surface cursor --target "$missing_sources_target" --install-all
+assert_fails "missing Grok Build personas were accepted" "$missing_sources_root/scripts/surface_bootstrap.sh" --surface cursor --target "$missing_sources_target" --install-all
 [ ! -e "$missing_sources_target/.agents/skills/ten" ] || fail "missing Codex personas left a partial refresh"
-[ ! -e "$missing_sources_target/.cursor/skills/ten" ] || fail "missing Cursor personas left a partial refresh"
+[ ! -e "$missing_sources_target/.cursor/skills/ten" ] || fail "missing Grok Build personas left a partial refresh"
 
 newline_target="$fixture_root/newline-target"$'\n'
 new_fixture "$newline_target"
@@ -1007,7 +1007,7 @@ generated_skill codex "$hook_newline_target/marked.md"
 # git history reaching the rename; with no such commit reachable they skip.
 if git -C "$hatsu_root" log --format=%H -1 --diff-filter=D HEAD -- claude/skills/hatsu-warmup/SKILL.md 2>/dev/null | grep -q .; then
   bash "$hatsu_root/scripts/ten_rename_collision_red.sh" || fail "ten rename: --install-all dropped Hatsu's entry for a consumer-owned ten (Phinks P-1)"
-  bash "$hatsu_root/scripts/ten_rename_cursor_bootstrap_red.sh" || fail "ten rename: a bootstrap-only Cursor consumer lost its entry (Phinks P-3)"
+  bash "$hatsu_root/scripts/ten_rename_cursor_bootstrap_red.sh" || fail "ten rename: a bootstrap-only Grok Build consumer lost its entry (Phinks P-3)"
 else
   echo "surface-bootstrap-fixture: rename cases skipped (no hatsu-warmup deletion reachable from HEAD)"
 fi
@@ -1021,4 +1021,4 @@ fi
 # Step 0 was opted out and homed under a throwaway tree: that tree is still empty.
 [ -z "$(ls -A "$hook_home")" ] || fail "a hook run wrote into its HOME ($(ls -A "$hook_home" | tr '\n' ' ')); step 0 must have been opted out"
 
-echo "surface-bootstrap-fixture: Codex, Cursor, and Antigravity first-run bootstrap checks passed"
+echo "surface-bootstrap-fixture: Codex, Grok Build, and Antigravity first-run bootstrap checks passed"

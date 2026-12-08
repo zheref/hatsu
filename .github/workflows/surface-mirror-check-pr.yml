@@ -2,7 +2,7 @@
 #
 # `claude/skills/**` and `claude/agents/**` are the one authored copy; the
 # mirrors under `surfaces/codex/**` and `surfaces/cursor/**` are generated from
-# them by `nen surface mirror generate` and committed, because Codex and Cursor
+# them by `nen surface mirror generate` and committed, because Codex and Grok Build
 # have no plugin loader and read what the warm-up places in the repository they
 # are standing in. Edit a skill without regenerating and those two surfaces keep
 # serving the old wording, silently — the same class of failure an un-bumped

@@ -1,7 +1,7 @@
 # Hatsu
 
 **Repository-centric agentic delivery, run from your own terminal on your own credentials, first-party on
-four agent surfaces: Claude Code, Codex, Cursor and Antigravity.**
+four agent surfaces: Claude Code, Codex, Grok Build and Antigravity.**
 
 One lead persona, **Kurapika**, who names which of six work-modes he is holding before he acts; a roster of
 focused independents who review, measure, watch, file and clean up but never decide; and **the skills** that take a
@@ -21,7 +21,7 @@ CLI: Nen detects, computes, formats and verifies; a skill supplies only the judg
 
 | If you want to… | Read |
 |---|---|
-| **Install Hatsu on your surface and run a first request** | [`docs/using/`](docs/using/README.md) → [Claude Code](docs/using/claude-code.md) · [Codex](docs/using/codex.md) · [Cursor](docs/using/cursor.md) · [Antigravity](docs/using/antigravity.md) |
+| **Install Hatsu on your surface and run a first request** | [`docs/using/`](docs/using/README.md) → [Claude Code](docs/using/claude-code.md) · [Codex](docs/using/codex.md) · [Grok Build](docs/using/cursor.md) · [Antigravity](docs/using/antigravity.md) |
 | Know which **workflow** to start, with what prompt, after which prerequisites | [Workflows](#-workflows), below |
 | Know **which model and surface** a piece of work will be routed to | [`docs/DIRECT-MATRIX.md`](docs/DIRECT-MATRIX.md), and [Models and surfaces](#-models-and-surfaces) below |
 | Tune a repository: **every configuration file, key by key** | [`docs/config/`](docs/config/README.md) |
@@ -40,7 +40,7 @@ CLI: Nen detects, computes, formats and verifies; a skill supplies only the judg
 
 One checkout serves every surface. Full recipes, caveats and uninstall steps are in each surface's guide.
 
-| | **Claude Code** | **Codex** | **Cursor** | **Antigravity** |
+| | **Claude Code** | **Codex** | **Grok Build** | **Antigravity** |
 |---|---|---|---|---|
 | **install** | `scripts/hatsu_surface_link.sh --surface claude-code --root <checkout>` | `scripts/hatsu_surface_link.sh --surface codex --root <checkout>` | `scripts/surface_bootstrap.sh --surface cursor --target <repo> --bootstrap` | `scripts/hatsu_surface_link.sh --surface antigravity --root <checkout>` |
 | **open a session** | `/kurapika <request>` | `$hatsu:ten` | `/ten` | `/ten` |
@@ -99,7 +99,7 @@ recommended one, and the question asked through your surface's own option picker
 
 The common ways work starts, what each one needs before it can run, and what runs once it does.
 **Spelling per surface**: Claude Code `/hatsu:<skill>` (and `/kurapika <request>` to open a session),
-Codex `$hatsu:<skill>`, Cursor and Antigravity `/<skill>`; the tables show the bare skill and its
+Codex `$hatsu:<skill>`, Grok Build and Antigravity `/<skill>`; the tables show the bare skill and its
 arguments. `<CODE>#<N>` is an issue or PR by its product code (`HA#12`), the codes declared in
 [`nen/repos.json`](nen/repos.json).
 
@@ -361,12 +361,14 @@ tiers to one alias per surface, and a role to a tier; the live id is read from t
 runs, never remembered. A subagent never runs on the frontier tier, which is where your own conversation
 lives, save the one exception [`docs/WORKFLOW.md`](docs/WORKFLOW.md) § `models` names (`great-hiker`'s prose subsession).
 
-| Tier | Role | Claude Code | Codex | Cursor | Antigravity |
+| Tier | Role | Claude Code | Codex | Grok Build | Antigravity |
 |---|---|---|---|---|---|
-| `frontier` | `orchestrator`: your own session | `fable` | `astra` | `grok` | `ultra` |
-| `deep` | `reviewer` | `opus` | `sol` | `grok` | `pro` |
-| `fast` | `worker`, `measurer` | `sonnet` | `terra` | `composer` | `flash` |
+| `frontier` | `orchestrator`: your own session | `fable` | `astra` | `grok` | `gemini-4-carbon` |
+| `deep` | `reviewer` | `opus` | `sol` | `grok` | `gemini-pro-orchestrator-neon` |
+| `fast` | `worker`, `measurer` | `sonnet` | `terra` | `composer` | `gemini-4-hydrogen` |
 | `economy` | `watcher`, `formatter` | `haiku` | `luna` | `composer` | `flash` |
+
+On Antigravity, the four tiers use Gemini 4 Carbon, Gemini 4 Neon (Orchestrator), Gemini 4 Hydrogen and Gemini 3.8 Flash, respectively. Check [model access and persona limits](docs/using/antigravity.md) before delegating.
 
 **Which model should do a given piece of work, and on which surface?** `hatsu:direct` answers it
 deterministically from an issue's `lang/` and `job/` labels through

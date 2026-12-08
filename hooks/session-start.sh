@@ -3,7 +3,7 @@
 #
 # WHAT THIS IS
 # A Claude Code `SessionStart` hook (see hooks/hooks.json) — and, mirrored by
-# `nen surface mirror generate --hooks`, a Codex `SessionStart`, a Cursor
+# `nen surface mirror generate --hooks`, a Codex `SessionStart`, a Grok Build
 # `sessionStart` and an Antigravity `SessionStart` hook. It has three purposes
 # and nothing else: (0) bind the contract-pinned nen on the HOST, (1) remind a
 # Claude Code session that Nen-owned work starts with hatsu:ten, (2) keep a

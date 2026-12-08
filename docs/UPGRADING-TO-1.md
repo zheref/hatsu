@@ -3,7 +3,7 @@
 Use this guide when a repository still pins Nen 0.x. Start with the repository's
 [dependency declaration](../nen/contract.json). A minimum of `1.0` accepts Nen
 1.0.0 through the last 1.x release. The bootstrap pin selects one exact build.
-Hatsu pins Nen v1.2.0. This release adds support for Antigravity
+Hatsu now requires Nen 1.2 or later in the 1.x series to read Antigravity
 persona overrides. Install the pinned v1.2.0 build and run `nen shu tools --repo .`.
 Projects using only 1.0 features can keep their minimum at 1.0.
 
@@ -48,7 +48,7 @@ already on the base branch, continue from that base.
 
 ## Second PR — migrate the consumer
 
-1. Start from the merged base. Set `dependency.minimum` to `"1.0"` and
+1. Start from the merged base. Set `dependency.minimum` to `"1.2"` and
    `dependency.pinned_ref` to `"v1.2.0"`. Compare the bootstrap script digest
    and platform hashes with the [reviewed pin](../nen/contract.json) and release
    checksums. Keep the repository's own project settings.

@@ -3,7 +3,7 @@
 #
 # WHAT THIS IS
 # A Claude Code `Stop` hook (see hooks/hooks.json) — and, mirrored, a Codex
-# `Stop`, a Cursor `stop` and an Antigravity `Stop` hook. It fires when the
+# `Stop`, a Grok Build `stop` and an Antigravity `Stop` hook. It fires when the
 # model finishes a turn, reads every unrung stop marker, raises an OS
 # notification carrying the ask and the report link and plays a sound, ONCE
 # PER GATE, then clears that marker alone.

@@ -208,7 +208,7 @@ exit `4` and its seat is quoted, not worked around. Hatsu's own `checks` is `["l
 `claude plugin validate . --strict` is the only mechanical check a markdown-and-bash plugin has.
 
 > **The surface-mirror check is a step of the loop, and deliberately NOT a second entry here.** Hatsu ships
-> generated Codex and Cursor mirrors of every skill and persona under `surfaces/`
+> generated Codex and Grok Build mirrors of every skill and persona under `surfaces/`
 > ([`docs/SURFACES.md`](SURFACES.md)), and [`scripts/surface_mirror_check.sh`](../scripts/surface_mirror_check.sh)
 > fails when the committed mirror is not what the source generates. It is **not** a `lint`: the `plugin`
 > lane's `lint` seat is `claude plugin validate . --strict` and stays exactly that — one seat, one meaning,
@@ -689,7 +689,7 @@ that drives this workflow. **Saying it is configured off when nobody has configu
 three-layer table read one layer stronger than it is**, which is the failure mode the table exists to
 prevent.
 
-**Cursor has its own mandate, and `includeCoAuthoredBy` does not reach it** (zheref/hatsu#66). Cursor
+**Grok Build has its own mandate, and `includeCoAuthoredBy` does not reach it** (zheref/hatsu#66). Grok Build
 appends `Co-authored-by: Cursor <cursoragent@cursor.com>` at `git commit` time, at the tooling layer and
 before hooks run — observed on the raw `git commit --file` residue path (HA-PR-#64's `4ee8ce3`,
 `c202034`, `516ed5f`, `75c8ce8`, `2025e84`, `06b45cf` carry it beside `Hatsu-Agent`). **From nen
@@ -698,12 +698,12 @@ the commit they just wrote back through git's own trailer parser and exit `3`, w
 in `injected[]`, when a hook added one. Nen 0.31 also returns exit `4` for a committed
 result after an opted-in hook strip: report `stripped[]`, never retry or undo it. Hatsu does not
 enable `commits.stripInjected` here; exit `3` takes precedence when a refused key remains. The commit exists at exit `3`, and nen prints the undo that
-applies. The off-switch is Cursor's: **Cursor Settings → Git & Pull
+applies. The off-switch is Grok Build's: **Cursor Settings → Git & Pull
 Requests → *Commit Attribution* off** (and *PR Attribution*), or for the CLI
-`"attribution": { "attributeCommitsToAgent": false }` in `~/.cursor/cli-config.json` — Cursor's own
+`"attribution": { "attributeCommitsToAgent": false }` in `~/.cursor/cli-config.json` — Grok Build's own
 forum answer of 2026-08-21 ([`docs/surfaces/cursor.md`](surfaces/cursor.md) § 9 quotes it, § 10 the
 executor path reported to ignore it and the second `Made-with: Cursor` trailer); **forum-sourced and not
-verified live on this host, which runs no Cursor**. The switch is per machine, harness-owned and
+verified live on this host, which runs no Grok Build**. The switch is per machine, harness-owned and
 unverified, so two readings stand together: the verbs' own exit `3` (`kokusen` § 5 and `aka` § 4 map it),
 and `aka` § 7, which reads **every outgoing commit** immediately before `nen wc publish`, because a
 clean catch-up merge is written by `nen wc catch-up`, which reads no trailers back (`git -C <path> log
@@ -723,7 +723,7 @@ rewritten and is disclosed by `shibari` in the PR body's checklist. Layer (b), w
 repository does not carry it.
 
 ```bash
-grep -n '"attributeCommitsToAgent": *false' ~/.cursor/cli-config.json   # no output = Cursor's default applies; the IDE toggle has no file check here
+grep -n '"attributeCommitsToAgent": *false' ~/.cursor/cli-config.json   # no output = Grok Build's default applies; the IDE toggle has no file check here
 ```
 
 **Enforcement is three-layered, and at nen `0.7.0` two of the three are mechanical.**
@@ -842,7 +842,7 @@ listed (§ *Idle batches* rule 8). `idle.budget.minutes` is wall-clock run age a
   "claude": { "frontier": "fable", "deep": "opus", "fast": "sonnet", "economy": "haiku" },
   "codex":  { "frontier": "astra", "deep": "sol",  "fast": "terra",  "economy": "luna" },
   "cursor": { "frontier": "grok",  "deep": "grok", "fast": "composer", "economy": "composer" },
-  "antigravity": { "frontier": "ultra", "deep": "pro", "fast": "flash", "economy": "flash" },
+  "antigravity": { "frontier": "gemini-4-carbon", "deep": "gemini-pro-orchestrator-neon", "fast": "gemini-4-hydrogen", "economy": "flash" },
   "roles":  { "reviewer": "deep", "worker": "fast", "measurer": "fast", "orchestrator": "frontier",
               "watcher": "economy", "formatter": "economy" }
 }
@@ -850,7 +850,7 @@ listed (§ *Idle batches* rule 8). `idle.budget.minutes` is wall-clock run age a
 
 Four **tiers** per surface, and a role maps to a tier rather than to a model. A pinned model version is a pin
 that rots; a tier survives every model release, which is the only way a matrix written today is still true in
-six months. On Cursor the tiers are Cursor-native only — provider models there are reserved for Bugbot.
+six months. On Grok Build the tiers are Grok Build-native only — provider models there are reserved for Bugbot.
 
 **Two rules ride on this matrix, and neither is optional.**
 
@@ -885,14 +885,14 @@ auto-fix, a prose reflow. Neither role authors, reviews or files; a task that do
 Hatsu runs on four surfaces ([`docs/SURFACES.md`](SURFACES.md)). The matrix is one table with a column per
 surface for exactly this reason: **the tier is the policy and the alias is the surface's answer to it.**
 
-| | **Claude Code** | **Codex** | **Cursor** | **Antigravity** |
+| | **Claude Code** | **Codex** | **Grok Build** | **Antigravity** |
 |---|---|---|---|---|
-| `frontier` — the orchestrator, the maintainer's own session | `fable` | `astra` | `grok` | `ultra` |
-| `deep` — **`models.roles.reviewer`**, so this is the reviewer tier | **`opus`** | **`sol`** | **`grok`** | **`pro`** |
-| `fast` — `worker`, `measurer` | `sonnet` | `terra` | `composer` | `flash` |
+| `frontier` — the orchestrator, the maintainer's own session | `fable` | `astra` | `grok` | `gemini-4-carbon` |
+| `deep` — **`models.roles.reviewer`**, so this is the reviewer tier | **`opus`** | **`sol`** | **`grok`** | **`gemini-pro-orchestrator-neon`** |
+| `fast` — `worker`, `measurer` | `sonnet` | `terra` | `composer` | `gemini-4-hydrogen` |
 | `economy` — `watcher`, `formatter` | `haiku` | `luna` | `composer` | `flash` |
-| **how a subagent is raised** | the harness's **Agent tool**; Hanten **omits** `isolation` — `isolation: "worktree"` would isolate the *plugin's* repository, not the target | **in-session `spawn_agent`** (ChatGPT app, CLI, IDE). Hanten's isolated reviewer is still a second **`codex exec -m <id> -C <dir> -s workspace-write`** because that reviewer must not share the author's tree | a **subagent definition** at `.cursor/agents/<persona>.md`, mirrored there from `claude/agents/` | the harness's **`invoke_subagent` tool**, `Workspace: "branch"` (reviewers and all builder efforts) or `"inherit"` (Third-Hand's Netero, En's Illumi), `Model: "pro"` |
-| **isolation** | lead/delegated authors bind separate target worktrees via the Claude guide's adapter; Hanten's reviewer: **`<core>` resolved first — `nen wc worktrees --repo <target> --json` → `core` — then `git -C <target> worktree add --detach <core>/.nen/worktrees/claude-code/hanten-<persona> HEAD`**, the path in the prompt with *"do not request a worktree"*, removed when the review returns ([`hanten`](../claude/skills/hanten/SKILL.md) § 4); **only on an OBSERVED refusal of that `worktree add`** by the harness's isolation guard (never pre-empted), the reviewer reads the effort checkout read-only at the printed HEAD, disclosed ([`PROCESS.md`](PROCESS.md) § *Residue and owned dependencies*, row (a), zheref/hatsu#218) | app authoring uses its exposed worktree tools and returned workspace path (Codex guide § *Authoring checkout adapter*); in-session spawn **shares the parent**, so delegated authors need independently provisioned paths; Hanten's reviewer is still **`git worktree add` first**, at `<core>/.nen/worktrees/codex/hanten-<persona>` — `-C` takes a directory and creates none | native Worktree mode or the Cursor guide's explicit fallback; a branch alone is insufficient — a worktree Hatsu makes is `<core>/.nen/worktrees/cursor/<name>` | **`Workspace: "branch"`** by default for all builder efforts and Hanten reviewers; **`"inherit"`** for Third-Hand's Netero (`share` only when it is the same checkout); the lead's own `git worktree add` goes to `.nen/worktrees/antigravity/<name>`. Core remains untouched unless the ORIGINAL effort prompt explicitly authorizes core authoring |
+| **how a subagent is raised** | the harness's **Agent tool**; Hanten **omits** `isolation` — `isolation: "worktree"` would isolate the *plugin's* repository, not the target | **in-session `spawn_agent`** (ChatGPT app, CLI, IDE). Hanten's isolated reviewer is still a second **`codex exec -m <id> -C <dir> -s workspace-write`** because that reviewer must not share the author's tree | a **subagent definition** at `.cursor/agents/<persona>.md`, mirrored there from `claude/agents/` | the harness's **`invoke_subagent` tool**, `Workspace: "branch"` (reviewers and all builder efforts) or `"inherit"` (Third-Hand's Netero, En's Illumi), `Model: "pro"`, the tool's documented value; the `deep` slug above is what Hatsu's persona files carry, which agy 1.5.23's loader skips ([`ROSTER.md`](ROSTER.md) HR-423) |
+| **isolation** | lead/delegated authors bind separate target worktrees via the Claude guide's adapter; Hanten's reviewer: **`<core>` resolved first — `nen wc worktrees --repo <target> --json` → `core` — then `git -C <target> worktree add --detach <core>/.nen/worktrees/claude-code/hanten-<persona> HEAD`**, the path in the prompt with *"do not request a worktree"*, removed when the review returns ([`hanten`](../claude/skills/hanten/SKILL.md) § 4); **only on an OBSERVED refusal of that `worktree add`** by the harness's isolation guard (never pre-empted), the reviewer reads the effort checkout read-only at the printed HEAD, disclosed ([`PROCESS.md`](PROCESS.md) § *Residue and owned dependencies*, row (a), zheref/hatsu#218) | app authoring uses its exposed worktree tools and returned workspace path (Codex guide § *Authoring checkout adapter*); in-session spawn **shares the parent**, so delegated authors need independently provisioned paths; Hanten's reviewer is still **`git worktree add` first**, at `<core>/.nen/worktrees/codex/hanten-<persona>` — `-C` takes a directory and creates none | native Worktree mode or the Grok Build guide's explicit fallback; a branch alone is insufficient — a worktree Hatsu makes is `<core>/.nen/worktrees/cursor/<name>` | **`Workspace: "branch"`** by default for all builder efforts and Hanten reviewers; **`"inherit"`** for Third-Hand's Netero (`share` only when it is the same checkout); the lead's own `git worktree add` goes to `.nen/worktrees/antigravity/<name>`. Core remains untouched unless the ORIGINAL effort prompt explicitly authorizes core authoring |
 
 Every worktree Hatsu makes, on every surface, lives under `<core>/.nen/worktrees/<surface>/` — § *Where
 worktrees live*, the ruling of 2026-09-30.
@@ -901,36 +901,35 @@ worktrees live*, the ruling of 2026-09-30.
 disagree the file wins and the table is the bug.
 
 **A reviewer runs at its scope's declared tier on every surface** — `models.roles.reviewer`'s `deep`
-(`opus`, `sol`, `grok`, `pro`) unless `review.scopes.<scope>.tier` says otherwise — because a role maps to a
+(`opus`, `sol`, `grok`, `gemini-pro-orchestrator-neon`) unless `review.scopes.<scope>.tier` says otherwise — because a role maps to a
 tier rather than to a product.
 [`claude/skills/hanten/SKILL.md`](../claude/skills/hanten/SKILL.md) § 4 and § 7 are the mechanism, per surface, with
 the exact invocation.
 
-**The frontier tier never runs a subagent, on any surface**, save the one exception above. Not `fable`, not `astra`, not `grok`, not `ultra`. The
+**The frontier tier never runs a subagent, on any surface**, save the one exception above. Not `fable`, not `astra`, not `grok`, not `gemini-4-carbon`. The
 frontier tier is where the maintainer's own conversation lives, and the cost lands on the maintainer's
 session rather than on the delegate's; below it, the first rule above holds (a subagent's tier is its
 scope's or role's, never its caller's).
 
-> **Antigravity Performance vs. Cost & Subscription Tiers (Google AI Pro & Ultra)**:
-> In market benchmarks (such as DeepSWE and SWE-bench Verified), Gemini 2.5 Pro demonstrates reasoning
-> on par with or exceeding Opus and o1 on difficult architectural, refactoring, and code review tasks,
-> making it the designated `deep` reviewer tier. For `worker` and `measurer` tasks, Gemini 2.5 Flash
-> provides exceptional cost efficiency (10-20x cheaper per token while retaining >80% resolution accuracy).
-> Under Google AI Pro and Ultra subscriptions, maintainers operate the lead Kurapika session interactively
-> on the frontier tier (`ultra` on Ultra, `pro` on Pro), while every spawned subagent but `great-hiker`'s prose subsession (§ `models`'s one
-> exception) stays strictly at `pro` (`deep`) and `flash` (`fast`), ensuring rate limit stability and billing efficiency.
+> **Antigravity tiers and subscriptions (Google AI Pro, Ultra and Enterprise)**, by the rulings of 2026-11-21
+> ([`ROSTER.md`](ROSTER.md) HR-409 to HR-421): Orchestrator (Neon), a Neon planner with a Hydrogen executor, is the
+> `deep` reviewer tier, and Gemini 4 Hydrogen is the `worker` and `measurer` tier. The lead Kurapika session takes
+> Gemini 4 Carbon on the frontier tier where the plan offers it (Ultra and Enterprise). Every spawned subagent but
+> `great-hiker`'s prose subsession (§ `models`'s one exception) stays at `deep` and `fast`. Nen v1.2.0 reads `models.antigravity.persona`
+> separately from lead IDs so the loader gets `pro` for deep agents and `flash` for fast agents
+> ([zheref/nen#741](https://github.com/zheref/nen/issues/741), [HR-423](ROSTER.md#hr-423)). Prices and the dated evidence are [`DIRECT-MATRIX.md`](DIRECT-MATRIX.md)'s.
 
-> **On Cursor the `frontier` and `deep` tiers name the same alias, and the rule survives that.** `grok` is
-> both, so on Cursor "never the frontier tier" cannot be checked by reading the alias — it is enforced on
+> **On Grok Build the `frontier` and `deep` tiers name the same alias, and the rule survives that.** `grok` is
+> both, so on Grok Build "never the frontier tier" cannot be checked by reading the alias — it is enforced on
 > the **role**: a reviewer is raised at `models.roles.reviewer`, never as an orchestrator, and a string
 > collision between two tiers is a fact about that line-up rather than permission to promote a delegate.
 > Say the tier *and* the alias — *"tier `deep` → `grok`"* — so a transcript read afterwards is unambiguous.
 
-**The Cursor row is Cursor-native only**, and the file says why in its own words:
+**The Grok Build row uses only native models**, and the file says why in its own words:
 
-> `"note": "Cursor-native only; provider models there are reserved for Bugbot"`
+> `"note": "Grok Build-native only; provider models there are reserved for Bugbot"`
 
-So a role on Cursor resolves to `grok` or `composer` and to nothing else — even though `cursor-agent
+So a role on Grok Build resolves to `grok` or `composer` and to nothing else — even though `cursor-agent
 --model` will happily accept a provider model, and its own `--help` gives provider models as the examples.
 Accepting one is out of policy, not a local optimisation.
 
@@ -967,7 +966,7 @@ alias in the file honest.
 
 **A persona's `model:` pin does not translate between surfaces.** `nen surface mirror generate` carries
 `model` through to `.cursor/agents/<persona>.md` verbatim — correctly, since it mirrors rather than
-translates — so Hisoka's `sonnet` arrives on Cursor as a Claude alias in a Cursor-native-only matrix. The
+translates — so Hisoka's `sonnet` arrives on Grok Build as a Claude alias in a Grok Build-native-only matrix. The
 rule is `hanten`'s § 7: **report the pin unresolvable, fall back to the role's tier, and state the
 substitution in the title.** Never silently honoured, never silently dropped.
 
@@ -995,7 +994,7 @@ one entry per reading, `source` naming the call site and the readout (Claude Cod
 tool's result totals for a subagent, Codex's session log; `--not-reported` on a surface exposing none).
 `--dial` is the actual surface effort level, recorded at each begin and usage write, not carried in
 `--note`. At the effort's first phase, record a session title plus id where the Claude desktop
-exposes both; on CLI, Codex, Cursor and Antigravity record the id if exposed. `session record`
+exposes both; on CLI, Codex, Grok Build and Antigravity record the id if exposed. `session record`
 requires a real title or id: if neither is exposed, leave `sessions[]` empty and render
 `unread — <surface> exposes none`. Never invent a value or transcribe it at PR composition.
 The model field records the harness's reported token, or the registry alias when no token is
@@ -1554,7 +1553,7 @@ regression inside an unrelated change set. It interrupts nothing that had starte
 Nothing else stops the loop. **A stop is `nen stop`'s banner, the report link, the options with ⭐ on the
 recommended decision — never on the report, which is linked and never an option — a proposed process
 issue, and the question asked through the surface's own native option picker** (Crazy Slots;
-`AskUserQuestion` on Claude Code, `request_user_input` on Codex, `AskQuestion` on Cursor,
+`AskUserQuestion` on Claude Code, `request_user_input` on Codex, `AskQuestion` on Grok Build,
 `ask_question` on Antigravity). **The picker carries the question alone**; the banner, the verdict, the link
 and every command are the chat message's, and a free-text answer typed into the picker is the maintainer's
 word — [`jutaisho`](../claude/skills/jutaisho/SKILL.md) § 4 states the shape once (ruling of 2026-10-17,
@@ -1576,7 +1575,8 @@ nen stop answer --record <effort> --row <row-id> --who kurapika --question-file 
 - **What was shown, as shown**: the question file holds the question as asked; one `--option` per option
   in the picker, its label as shown and its description line as the consequence. A reference in either is
   written coded at ask time (`<owner>/<name>#N`, `HA#N`), as PL-05 reads it; the renderer's coding of a
-  `<repository> #N` ([`ROSTER.md`](ROSTER.md) § *The ruling template*, step 3) is the safety net for older records. A `human-gate` row adds
+  `<repository> #N` ([`ROSTER.md`](ROSTER.md) § *The ruling template*, step 3) is the safety net for older records. Those cells are exempt from PL-01 as well as PL-05: an option may
+  describe a manual alternative, and the record is never rewritten to pass a rule ([HR-422](ROSTER.md#hr-422)). A `human-gate` row adds
   `--gate <its gate>`; an `ask-once-per-run` row names `--row` alone.
 - **The answer**: `--pick <key>` for a picked option; `--typed-file <file>` holding the maintainer's own
   words byte for byte for a free-text answer. **"Verbatim" is reserved for typed text**; a typed text that
@@ -1620,7 +1620,7 @@ relink, an ignore-file line, a repository setting (CON-33(b): the human gets the
 **one command per fenced `bash` block**, no `$` prompt, no interleaved output, and the message says
 **where** to run it. It runs in the maintainer's own terminal, outside the harness guard, on their own
 `gh` session — never a token pasted or printed. On the Claude desktop app's Code tab a `bash`-tagged fence
-carries a Run button and *is* the hand-over; everywhere else — the Claude Code CLI, Codex, Cursor,
+carries a Run button and *is* the hand-over; everywhere else — the Claude Code CLI, Codex, Grok Build,
 Antigravity — the fence is the copy source and the message says *paste into a terminal*
 (`docs/surfaces/<surface>.md` § 7 names each mechanism, § 10 its evidence). A register `DO` ask carries the
 same block in its `command` field, never in `why` alone. Prose that points at the register, a file or "the
@@ -1972,7 +1972,7 @@ The keys are § 2's `idle`; the manifest is nen's (§ *Recorded Futon delivery o
    supplies a missing authorization or weakens a gate; then **a Nen verb** where Nen owns the operation;
    else **the owning skill's native capability or named surface adapter** — kazaana § 3's delegate is
    raised by the host's delegation route (Claude Code's Agent tool, Codex `spawn_agent` then `codex exec -C
-   <effort-path>`, Cursor's subagent, Antigravity `invoke_subagent`), every route the surface guide names
+   <effort-path>`, Grok Build's subagent, Antigravity `invoke_subagent`), every route the surface guide names
    tried in its order, into its provisioned worktree (§ *Where worktrees live*), under `--idle` exactly as attended; **judgment, drafting and authoring** proceed, since no verb owns
    them. A step whose route is a hand-run shell operation is never improvised in the batch, Nen-owned or
    not; only a native capability the owning skill names, or judgment and authoring, proceed without a
@@ -2119,8 +2119,8 @@ The same rulings, and the rebalance of 2026-10-05 (ROSTER § *Rulings of 2026-10
 provider, a model **line** (`claude`, `gpt`, `gemini`, `grok`, `composer`), a model **family**, their Hatsu
 surface, a **tier** of this file's `models` block and an **escalation** — never a model version — so the `models`
 matrix is the only per-surface fact a consumer declares and a model release moves nothing in either file. **The
-primaries live on the deep and fast tiers** (`opus`, `sol`, `grok`, `pro`; `sonnet`, `terra`, `composer`,
-`flash`) and the frontier aliases (`SEMANTIC_MAX`, `EXECUTION_MAX`) are reached only as the **recommended**
+primaries live on the deep and fast tiers** (`opus`, `sol`, `grok`, `gemini-pro-orchestrator-neon`; `sonnet`, `terra`, `composer`,
+`gemini-4-hydrogen`) and the frontier aliases (`SEMANTIC_MAX`, `EXECUTION_MAX`) are reached only as the **recommended**
 pick, for the maintainer's own session; a subagent is still never raised on them. **Every cell yields three
 picks**: the primary (the cell's winner, the cost-aligned best), the fallback (its runner-up, on another
 provider or surface in every cell, so the work can move when one pool's funds run out — at the aggregate of
@@ -2331,7 +2331,7 @@ is verified; a watchdog bounds it at about 50 s even where no `timeout` exists.
 **Every surface has all three hooks once its hook file was placed.** `hooks/hooks.json` is Claude Code's
 manifest, discovered at the plugin's own `hooks/` path; `nen surface mirror generate --hooks` renders the
 same three rows into the hook file each other surface documents (Codex `.codex/hooks.json` with `Stop`,
-Cursor `.cursor/hooks.json` with `stop`, Antigravity `.agents/hooks.json` or the global plugin's
+Grok Build `.cursor/hooks.json` with `stop`, Antigravity `.agents/hooks.json` or the global plugin's
 `hooks.json` with `Stop`; [`docs/using/README.md`](using/README.md) § *The four surfaces, compared*), and the warm-up places that file. So
 the bell's in-session fallback in [`jutaisho`](../claude/skills/jutaisho/SKILL.md) § 5 keys on one fact,
 **was a hook file placed here**, never on a surface list: where none was placed the skill rings rungs 2
@@ -2442,7 +2442,7 @@ check (`"$hatsu_root/scripts/report_time.sh"`, `"$hatsu_root/scripts/pr_body_evi
 report's *template* is not on this list: it is the target repository's own `templates/<name>.html`,
 named by that repository's `nen/workflow.json`.) **The name they
 spell it with is `$hatsu_root`, never `$CLAUDE_PLUGIN_ROOT` on its own**, because a skill body is mirrored
-verbatim onto Codex and Cursor ([`docs/SURFACES.md`](SURFACES.md)) and `$CLAUDE_PLUGIN_ROOT` is Claude
+verbatim onto Codex and Grok Build ([`docs/SURFACES.md`](SURFACES.md)) and `$CLAUDE_PLUGIN_ROOT` is Claude
 Code's alone: **the harness exports it while a skill is running, and it is EMPTY in an ordinary tool-call
 shell and inside a subagent** — verified live, by 2026-09-10 — and on the two other surfaces it is usually unset or, exported
 from a shell profile, names a different plugin (`docs/surfaces/evidence/surfaces.md` § 8, F3). `$hatsu_root` is the
@@ -2462,7 +2462,7 @@ prints is what every later block takes:
 | `$hatsu_root` comes from | when |
 |---|---|
 | **`$HATSU_PLUGIN_ROOT`** | the environment the session was started with — the form that works on all three surfaces, and the one to prefer |
-| the path the run was handed | `$ten <path>` on Codex, `/ten <path>` on Cursor (`docs/SURFACES.md` § 1's invocation row), or whoever raised the run |
+| the path the run was handed | `$ten <path>` on Codex, `/ten <path>` on Grok Build (`docs/SURFACES.md` § 1's invocation row), or whoever raised the run |
 | **`$CLAUDE_PLUGIN_ROOT`**, when set | Claude Code's own — the installed plugin directory, which changes on every update and is never a literal. Inside a Hatsu skill invocation on Claude Code it passes the identity check on the first comparison |
 | **none of the three** | the root is reported unresolved, never guessed — `NOT INSTALLED` in the warm-up, `--reviewers` by hand in `sharingan` § 4. The prelude reads three candidates and no fourth. On Claude Code alone, a caller can obtain the path it hands in (row 2) from the surface's own registry: `claude plugin list --json` → the entry whose `id` is `hatsu@hatsu`, field **`installPath`** (verified live, by 2026-09-29, `docs/surfaces/evidence/surfaces.md` § 10.1: the `--json` flag exists and `installPath` is the plugin root); neither other surface has one |
 
@@ -2528,10 +2528,10 @@ still has no file. Codex asks through `request_user_input` and raises Netero in-
 Antigravity uses `ask_question` (`is_multi_select`) and `invoke_subagent` with `Workspace: "inherit"`.
 
 **`v0.7.0` adds no skill and adds two surfaces.** The same thirty-eight skills and eight personas are now
-also generated into Codex and Cursor layouts under `surfaces/`, placed into a target repository by the
+also generated into Codex and Grok Build layouts under `surfaces/`, placed into a target repository by the
 warm-up, checked for drift by [`scripts/surface_mirror_check.sh`](../scripts/surface_mirror_check.sh), and
 documented in [`docs/SURFACES.md`](SURFACES.md). **Two things a surface does not have were named rather than
-assumed at `v0.7.0`**: Codex and Cursor had no documented turn-end hook then (both have one now, placed with
+assumed at `v0.7.0`**: Codex and Grok Build had no documented turn-end hook then (both have one now, placed with
 their hook file, § 6), and the 2026-09-10 CLI record said Codex had no in-session subagent. **From `v0.28.0` Codex does spawn in-session subagents**; Hanten's isolated
 reviewer remains a second `codex exec` because that reviewer must not share the author's tree. **RETIRED at nen `0.5`: the mirror's own generator is in the pinned binary.**
 `nen surface mirror generate|check` runs at `v0.5.0` — `scripts/surface_mirror_check.sh` exits `0` with
@@ -2973,7 +2973,7 @@ senkaimon's carries the surface in its name, so two surfaces never share one rev
 |---|---|---|
 | **Claude Code** | "By default, the worktree is created under `.claude/worktrees/<name>/` at your repository root, on a new branch named `worktree-<name>`" ([worktrees](https://code.claude.com/docs/en/worktrees)). A `WorktreeCreate` hook may relocate it, but a hook-created directory inside a git repository is refused — the page says to "have the hook create its directories outside any repository"; the `worktree.*` settings (`baseRef`, `bgIsolation`, `sparsePaths`, `symlinkDirectories`; [settings reference](https://code.claude.com/docs/en/settings-reference)) set no location | **Hatsu-made**: `git worktree add .nen/worktrees/claude-code/<name>`, then `EnterWorktree` by `path` — a path outside `.claude/worktrees/` asks the maintainer's approval once; it is answered, not routed around. **The harness's own isolation** — `claude --worktree`, the Agent tool's `isolation: "worktree"`, a background session — stays at `.claude/worktrees/`: **the one documented exception**, git-ignored (Hatsu's `.gitignore`; tenkai's `dirs/claude-worktrees` row in a consumer), never relocated |
 | **Codex** | "Codex creates worktrees in `$CODEX_HOME/worktrees`." / "To choose another location, open **Settings > Worktrees** and change **Worktree root**." ([git worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees)) — one global root, not per repository | The app's own worktree is accepted where it is: outside the workspace but contained in the tool's home, never a sibling. **Hatsu-made** (hanten's second `codex exec`, a lead-session effort): `.nen/worktrees/codex/<name>` |
-| **Cursor** | native worktrees live in a machine worktree root — "Cursor 3.5 keeps a modified time checkpoint for the machine worktree root" ([worktrees](https://cursor.com/docs/configuration/worktrees)); the location is not documented as configurable, and `.cursor/worktrees.json` configures setup, not location | The native worktree is accepted where it is. **Hatsu-made** (hanten's `.cursor/agents/` reviewer, a lead-session effort): `.nen/worktrees/cursor/<name>` |
+| **Grok Build** | native worktrees live in a machine worktree root — "Cursor 3.5 keeps a modified time checkpoint for the machine worktree root" ([worktrees](https://cursor.com/docs/configuration/worktrees)); the location is not documented as configurable, and `.cursor/worktrees.json` configures setup, not location | The native worktree is accepted where it is. **Hatsu-made** (hanten's `.cursor/agents/` reviewer, a lead-session effort): `.nen/worktrees/cursor/<name>` |
 | **Antigravity** | "New worktree mode: The agent operates in an isolated Git worktree." ([getting started](https://antigravity.google/docs/getting-started)); the location is undocumented | `invoke_subagent` with `Workspace: "branch"` is accepted where the IDE puts it. **Hatsu-made** (the lead's direct work, [`docs/surfaces/antigravity.md`](surfaces/antigravity.md) § 11.1): `git worktree add .nen/worktrees/antigravity/<name> -b <branch>` |
 
 ### Integrity
@@ -3003,7 +3003,7 @@ senkaimon's carries the surface in its name, so two surfaces never share one rev
   Hatsu checkout costs Codex install time and cache space on every `add`: on Hatsu's own checkout the
   remove-on-landing rule has no exception.
 
-**What this does not rule.** The native modes' own locations (Codex's *Worktree root*, Cursor's machine
+**What this does not rule.** The native modes' own locations (Codex's *Worktree root*, Grok Build's machine
 root, Antigravity's root) are the tool's and are not reconfigured by Hatsu; and nen carries no verb that
 creates or removes a worktree at the canonical path — `nen wc worktrees` reads, `nen wc swap` swaps —
 so every `git worktree add` above is hand-spelt residue ([`docs/PROCESS.md`](PROCESS.md) § *Residue*;

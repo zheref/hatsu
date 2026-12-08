@@ -13,12 +13,12 @@ const SURFACES: Record<string, string> = {
   claude: 'Claude Code',
   'claude-code': 'Claude Code',
   codex: 'Codex',
-  cursor: 'Cursor',
+  cursor: 'Grok Build',
   antigravity: 'Antigravity',
 }
 
 const MODELS = new Set([
-  'opus', 'fable', 'sonnet', 'haiku', 'sol', 'gpt', 'astra', 'argon', 'grok', 'gemini',
+  'opus', 'fable', 'sonnet', 'haiku', 'sol', 'gpt', 'astra', 'argon', 'carbon', 'neon', 'hydrogen', 'flash', 'grok', 'gemini',
 ])
 
 const PERSONAS = new Set([

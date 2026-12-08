@@ -9,8 +9,8 @@ const expected = [
   ['claude', 'Claude', "hatsu:direct's primary pick is on the Claude line (Anthropic)"],
   ['gpt', 'GPT', "hatsu:direct's primary pick is on the GPT line (OpenAI)"],
   ['gemini', 'Gemini', "hatsu:direct's primary pick is on the Gemini line (Google)"],
-  ['grok', 'Grok', "hatsu:direct's primary pick is on the Grok line (xAI, served by Cursor)"],
-  ['composer', 'Composer', "hatsu:direct's primary pick is on Cursor's Composer line"],
+  ['grok', 'Grok', "hatsu:direct's primary pick is on the Grok line (xAI, served by Grok Build)"],
+  ['composer', 'Composer', "hatsu:direct's primary pick is on Grok Build's Composer line"],
 ];
 
 test('install-only model family declares all five canonical lines without changing classifier axes', () => {

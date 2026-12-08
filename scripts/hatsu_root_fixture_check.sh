@@ -100,7 +100,7 @@ canon_spaced="$(CDPATH='' cd -- "$spaced" >/dev/null 2>&1 && pwd -P)"
 run 0 "$spaced/claude/skills/ten"
 [ "$out" = "$canon_spaced" ] || fail "a path with a space resolved to '$out', expected '$canon_spaced'"
 
-# a symlinked skill directory (Cursor's .cursor/skills/<name>) walks up through its TARGET
+# a symlinked skill directory (Grok Build's .cursor/skills/<name>) walks up through its TARGET
 target="$fixture_root/target/.cursor/skills"
 mkdir -p "$target"
 ln -s "$plugin/surfaces/cursor/ten" "$target/ten"

@@ -9,7 +9,7 @@ summary: Author and maintain canon prose and canon machinery in the governance a
 
 **Conjurer** for prose, **Transmuter** for machinery, named in every reply and switched out loud.
 Great Hiker writes once, under `claude/` and `contracts/`, and proves the writing reached Claude Code,
-Codex, Cursor and Antigravity with what each one can carry (ruling of 2026-09-19, zheref/hatsu#93).
+Codex, Grok Build and Antigravity with what each one can carry (ruling of 2026-09-19, zheref/hatsu#93).
 The gate is **G4** (`CON-7`) in a canon repository, the repository's role and never the file's kind
 (`docs/ROSTER.md` HR-76).
 
@@ -68,11 +68,11 @@ residue, never improvised shell. Prose inside a dieted skill stays under 12,288 
 under 6,144 (`scripts/prose_size_check.sh`).
 
 **One body, four readers.** Claude Code and the Codex plugin read `claude/skills/` first-party, both
-listing `hatsu:<name>`; Cursor, Antigravity and a legacy Codex placement read the generated mirror. So a body names a harness tool only
-through [PROCESS.md](../../../docs/PROCESS.md) § *Surfaces and pickers*, spells every invocation
-`hatsu:<name>` for the generator to respell, builds plugin paths from `$hatsu_root`, keeps frontmatter
+listing `hatsu:<name>`; Grok Build, Antigravity and a legacy Codex placement read the mirror. Name a harness tool only
+through [PROCESS.md](../../../docs/PROCESS.md) § *Surfaces and pickers*, spell every invocation
+`hatsu:<name>` for the generator to respell, build plugin paths from `$hatsu_root`, keep frontmatter
 to `name` and `description` within the smallest budget [`docs/surfaces/README.md`](../../../docs/surfaces/README.md) § *The skeleton*
-(each surface guide's § 2) records, and reaches shared policy through `$hatsu_root` ([PROCESS.md](../../../docs/PROCESS.md)
+(each surface guide's § 2) records, and reach shared policy through `$hatsu_root` ([PROCESS.md](../../../docs/PROCESS.md)
 § *Standalone entry*), never a relative link a mirror cannot resolve. A fact true on one surface is that surface's
 row, never the rule.
 
@@ -84,7 +84,7 @@ bash scripts/surface_mirror_regenerate.sh             # codex, cursor, antigravi
 ```
 
 One plain call (HA#218): the check's own flags per surface, a refusal exiting with nen's code and
-generating nothing after it. `--models` renders the model map (Cursor's `inherit`, Codex's `[agents]` fragment), `--permissions`
+generating nothing after it. `--models` renders the model map (Grok Build's `inherit`, Codex's `[agents]` fragment), `--permissions`
 the permission pack, `--hooks` the hook rows, `--rules` the rules file (under the surface's limit), and
 `--manifest` one surface's own plugin manifest. **No marker carries the plugin version** (HA#530).
 Then, in this order:

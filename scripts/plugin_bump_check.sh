@@ -150,10 +150,10 @@ fi
 #                       CRITERION AS docs/ROSTER.md: an installed copy reads it
 #                       at run time, so a stale template renders a stale report
 #                       on every machine that already has the plugin.
-#   surfaces/*        — the GENERATED Codex and Cursor mirrors (Hatsu 0.7.0).
+#   surfaces/*        — the GENERATED Codex and Grok Build mirrors (Hatsu 0.7.0).
 #                       SAME CRITERION AS templates/ AND docs/ROSTER.md, and it
 #                       is the run-time read that puts them here rather than
-#                       their being generated: on Codex and Cursor there is no
+#                       their being generated: on Codex and Grok Build there is no
 #                       plugin loader, so `ten` § 5 reads
 #                       `$CLAUDE_PLUGIN_ROOT/surfaces/<surface>/` and links (or
 #                       copies) it into the repository the session is standing
@@ -175,7 +175,7 @@ fi
 #                       Its fixture beside it is test-only and is not covered.
 #   scripts/surface_bootstrap.sh
 #                     — the one non-skill first-run installer for Codex and
-#                       Cursor. It is invoked from an installed checkout before
+#                       Grok Build. It is invoked from an installed checkout before
 #                       ten can be discovered, then by that warm-up for
 #                       each complete surface refresh. A stale installed copy
 #                       recreates the first-run failure this guard exists to
@@ -288,7 +288,7 @@ fi
 #   .mcp.json         — forward-proofing, same reasoning: an MCP server
 #                       declaration is read by the installed plugin at start-up.
 #   docs/SURFACES.md  — the authority on how personas and skills reach Codex,
-#                       Cursor and Antigravity, read by ten § 5 (the one skill
+#                       Grok Build and Antigravity, read by ten § 5 (the one skill
 #                       that places them) from the plugin root at run time
 #                       (Hatsu 0.51.0, zheref/hatsu#74). Same criterion as
 #                       docs/ROSTER.md. From 0.93.1 it is a redirect stub, and

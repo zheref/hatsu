@@ -131,7 +131,7 @@ re-commit. **An attribution key outside `commits.allowedAttributionTrailers` is 
 default** ([WORKFLOW](../../../../docs/WORKFLOW.md) § `commits`: a key ending `-by`/`-with` or in
 `forbiddenTrailers`, case-insensitive; `Closes` is ordinary; row `injected-attribution-trailer`):
 **drop the unpublished tip with nen's undo line** — never an earlier one, never an amend — ask
-row `harness-attribution-switch` once, re-run. **A re-run that reads the key back again is a hook re-injecting on every commit** (a Cursor cloud agent's,
+row `harness-attribution-switch` once, re-run. **A re-run that reads the key back again is a hook re-injecting on every commit** (a Grok Build cloud agent's,
 [AGENT-ATTRIBUTION](../../../../docs/AGENT-ATTRIBUTION.md)): drop it, keep it staged, **G5** before
 any push, option C — never publish and disclose. **Exit `1` quoting the `commit-msg` hook's refused
 key is that hook, nothing committed**: the row's no-switch case is G5 at once, else ask once (drift:

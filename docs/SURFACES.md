@@ -2,7 +2,7 @@
 
 > **Superseded on 2026-10-11.** The surface hub is now [`docs/using/README.md`](using/README.md), with
 > one guide per surface ([Claude Code](using/claude-code.md), [Codex](using/codex.md),
-> [Cursor](using/cursor.md), [Antigravity](using/antigravity.md)) and the generated-mirror mechanics in
+> [Grok Build](using/cursor.md), [Antigravity](using/antigravity.md)) and the generated-mirror mechanics in
 > [`docs/using/mirrors.md`](using/mirrors.md). This file stays as a redirect so that every path citing it,
 > in the skills, the generated mirrors and the recorded evidence, keeps resolving; it carries no content of
 > its own. The per-surface evolution records are unchanged under [`docs/surfaces/`](surfaces/README.md).

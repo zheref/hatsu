@@ -12,7 +12,7 @@
 # WHAT IT DOES
 # Resolves every relative link — `](<target>)`, whatever the target's suffix: a page, a script, a
 # template, a JSON file, an image — in every generated file that carries markdown under surfaces/**
-# (`.md`, Cursor's `.mdc` rules, Codex's persona `.toml` bodies) from that file's own directory, and
+# (`.md`, Grok Build's `.mdc` rules, Codex's persona `.toml` bodies) from that file's own directory, and
 # fails on any that does not resolve, naming the file, the link and the path it resolved to. Pure
 # shell (bash, find, grep, sed): it downloads nothing, runs no nen verb, and reads only the tree it is
 # pointed at. Absolute paths, `http(s)://`, `mailto:` and fragment-only links are not relative links

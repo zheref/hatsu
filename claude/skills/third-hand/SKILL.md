@@ -156,7 +156,7 @@ frontier tier.**
 | Surface | How he is raised | Isolation |
 |---|---|---|
 | **Claude Code** | the harness Agent tool, `subagent_type` the Netero persona (the plugin's `netero`) | **omitted** — he needs this sitting's report, last-stop, cycle ledger and transcript, not an isolated checkout of the plugin |
-| **Cursor** | the netero definition under `.cursor/agents/netero.md`, invoked as that surface documents; if the harness only offers a generic worker, load the definition into it and keep the title | omitted, same reason |
+| **Grok Build** | the netero definition under `.cursor/agents/netero.md`, invoked as that surface documents; if the harness only offers a generic worker, load the definition into it and keep the title | omitted, same reason |
 | **Antigravity** | `invoke_subagent`: `TypeName` `netero` (the registered agent), `Role` the title, `Prompt` pass 1's harvest brief, `Workspace: "inherit"` | **`inherit`**, never `"branch"`. `branch` cuts an isolated worktree that hides this sitting's `.nen/` and `Reports/`. `"share"` is acceptable only when it is the same checkout. Model **`pro`**, never `ultra` |
 | **Codex** (ChatGPT app, CLI, IDE) | spawn **one** in-session subagent — current Codex releases enable this by default; a skill instruction is a documented trigger. Invoke `spawn_agent` (or the session's equivalent spawn tool) titled `third-hand · netero · <model alias>`. Read the full installed `docs/personas/netero.md`; the mirrored persona is a routing pointer. Never a second `codex exec` process for this harvest | Codex V2 agents **share the parent's working directory** — that is what this harvest needs. Never `astra` |
 
@@ -245,7 +245,7 @@ in the reply** when that picker exists.
 | Surface | Picker — invoke this, not prose |
 |---|---|
 | **Claude Code** | `AskUserQuestion`, multiple selection |
-| **Cursor** | `AskQuestion`, `allow_multiple: true` |
+| **Grok Build** | `AskQuestion`, `allow_multiple: true` |
 | **Antigravity** | `ask_question` with `is_multi_select: true` on one harvest question. Options are the proposals plus File none. At least two options. |
 | **Codex** (ChatGPT app, CLI, IDE) | `request_user_input` — that is the native tool. `questions` 1–3, `isBlocking: true`. Do not include an Other option; the client adds it. **ChatGPT app:** one harvest question whose options are the proposals plus File none, collecting every ticked answer. **CLI TUI:** the overlay is one selected option per question; emit **one question per proposal** (`file` / `skip`), at most three, which is the tool's documented cap. Headless or a stripped tool set: do not file, say the picker could not run. |
 

@@ -85,9 +85,9 @@ job does not replace this failing check. Set `includeCoAuthoredBy: false` as des
 
 Never report a consumer check as installed without reading that destination branch's workflow and publisher.
 
-## Cursor cloud agents: no documented off-switch
+## Grok Build cloud agents: no documented off-switch
 
-Fetched 2026-10-25 and again on 2026-10-31 from Cursor's own documentation; both reads quote the
+Fetched 2026-10-25 and again on 2026-10-31 from Grok Build's own documentation; both reads quote the
 same words. The cloud-agent page
 <https://cursor.com/docs/cloud-agent/security-network> (§ *Commit author*) says:
 
@@ -98,7 +98,7 @@ same words. The cloud-agent page
 > `Co-authored-by` trailer. Agents started by service accounts, such as automations, don't get that
 > trailer."
 
-**No Cursor page fetched that day documents a setting that turns that trailer off.** The documented
+**No Grok Build page fetched that day documents a setting that turns that trailer off.** The documented
 attribution switch, <https://cursor.com/help/integrations/git>, covers the `Made with Cursor` trailer
 ("When Agent creates commits or pull requests, Cursor can add a `Made with Cursor` trailer
 automatically"; "Toggle it in **Cursor Settings** > **Agent** > **Attribution**"), and the CLI's
@@ -115,8 +115,8 @@ The 2026-10-31 read also covered the cloud agent's settings and setup pages
 cloud agent overview (<https://cursor.com/docs/cloud-agent>) and the changelog's first page
 (<https://cursor.com/changelog>). None of them names a trailer, a commit author setting or a git
 hook. The overview's *Hooks support* section, "Cloud agents run command-based hooks from
-`.cursor/hooks.json` in your repository", concerns Cursor's agent hooks, not git's. **No off-switch
-for a cloud agent's `Co-authored-by` is documented as of 2026-10-31.** Cursor does not document how
+`.cursor/hooks.json` in your repository", concerns Grok Build's agent hooks, not git's. **No off-switch
+for a cloud agent's `Co-authored-by` is documented as of 2026-10-31.** Grok Build does not document how
 it adds the trailer. The maintainer's observation on zheref/hatsu#470 (2026-10-31) is that a
 `prepare-commit-msg` hook adds it.
 
@@ -157,7 +157,7 @@ to the squash point. Restore the folded commits with `git -C <path> reset --soft
 nothing else. The squash refuses a dirty tree, so this has the same result as the `--hard` line nen
 prints, without touching the working tree (aka § Residue).
 
-- **Where no documented switch reaches the hook, the first refusal is the stop.** That is a Cursor
+- **Where no documented switch reaches the hook, the first refusal is the stop.** That is a Grok Build
   cloud agent as of 2026-10-31, and any harness the run cannot place. Option A of row
   `harness-attribution-switch` reaches nothing there. Push nothing, then stop at **G5** through
   option C (`nen stop --who Kurapika --gate G5 <efforts.md>`) and name the hook's line in the stop.

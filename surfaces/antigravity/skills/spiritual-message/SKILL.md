@@ -114,7 +114,7 @@ sets `notReported: true`, `reported: false`. `actionsMinutes` sums
 [`PROCESS.md`](../../../../docs/PROCESS.md) § *The report data document* — compose only the rest.
 
 **Record usage before rendering** ([`WORKFLOW.md`](../../../../docs/WORKFLOW.md) § *The effort's ledgers*,
-its flags) from the surface's readout — Claude Code's `/cost`, Codex's session log, Cursor and
+its flags) from the surface's readout — Claude Code's `/cost`, Codex's session log, Grok Build and
 Antigravity `--not-reported`; Actions minutes from `node '<installed Hatsu root>/scripts/gh_api_read.mts' actions-timing <owner/repo> <run-id>` (paste the absolute root literally),
 `nen usage record --minutes <n> --source "gh actions timing"`.
 

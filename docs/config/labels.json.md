@@ -103,8 +103,8 @@ The two axes of [`contracts/classify.taxonomy.json`](../../contracts/classify.ta
 | `claude` | the primary pick is on the Claude line (Anthropic) |
 | `gpt` | the primary pick is on the GPT line (OpenAI) |
 | `gemini` | the primary pick is on the Gemini line (Google) |
-| `grok` | the primary pick is on the Grok line (xAI, served by Cursor) |
-| `composer` | the primary pick is on Cursor's Composer line |
+| `grok` | the primary pick is on the Grok line (xAI, served by Grok Build) |
+| `composer` | the primary pick is on Grok Build's Composer line |
 
 ### Who writes it, and in which order
 

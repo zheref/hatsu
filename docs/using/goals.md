@@ -185,7 +185,7 @@ For a **frozen** goal, a session-start step reads the host's session id, runs `n
 with that id and a session-specific output file. The `Stop` command is then a small wrapper that reads
 the session id from the hook's stdin, derives the same session-specific file, and runs
 `nen goal check --spec <spec> --frozen <file> --hook <mode>` with that stdin. In hook mode the adapter
-takes the session from stdin (`session_id`, or `conversation_id` on Cursor), not from `--session-id`;
+takes the session from stdin (`session_id`, or `conversation_id` on Grok Build), not from `--session-id`;
 a snapshot from another session, or a definition that changed since the freeze, is an `error`. A static
 command string cannot name a per-session file, which is why the wrapper exists. For a **live or fixed**
 goal, the `Stop` command needs only `--spec`.
@@ -265,7 +265,7 @@ Review and trust the new command once in `/hooks`; Codex never trusts a hook by 
 project skips every `.codex/` layer ([Codex](codex.md) § 3). Reference:
 [Codex hooks](https://learn.chatgpt.com/docs/hooks).
 
-### Cursor
+### Grok Build
 
 Add a `stop` entry to `.cursor/hooks.json` (`version: 1`) with `--hook cursor`. **On a workspace Hatsu has
 adopted, that file is a symlink into the checkout's generated mirror**
@@ -283,9 +283,9 @@ is your own file:
 }
 ```
 
-`--hook cursor` reads `conversation_id` and `loop_count` from Cursor's hook input, returns
-`followup_message` to continue the agent and `{}` to stop. Cursor documents no `systemMessage` on `stop`, so errors
-and the guard's stop explanation go to stderr. Reference: [Cursor hooks](https://cursor.com/docs/hooks#stop).
+`--hook cursor` reads `conversation_id` and `loop_count` from Grok Build's hook input, returns
+`followup_message` to continue the agent and `{}` to stop. Grok Build documents no `systemMessage` on `stop`, so errors
+and the guard's stop explanation go to stderr. Reference: [Grok Build hooks](https://cursor.com/docs/hooks#stop).
 
 ### Antigravity
 
@@ -308,10 +308,10 @@ A hook-driven goal ends in one of five ways, and each leaves something to read.
 | Ends because | Where it shows | What you see |
 |---|---|---|
 | **the goal is met** | the verdict is `met`; the adapter returns `{}` | the session stops; the evidence file holds the final record |
-| **no progress** | the same evidence on consecutive checks | on the third consecutive check with unchanged evidence (`--unchanged-limit <n>` changes the limit) the adapter allows the stop and says so: `Goal remains not met. Stopping after 3 unchanged checks.` plus the unmet items. Claude Code and Codex receive it as `systemMessage`; Cursor receives it on stderr |
+| **no progress** | the same evidence on consecutive checks | on the third consecutive check with unchanged evidence (`--unchanged-limit <n>` changes the limit) the adapter allows the stop and says so: `Goal remains not met. Stopping after 3 unchanged checks.` plus the unmet items. Claude Code and Codex receive it as `systemMessage`; Grok Build receives it on stderr |
 | **the check errors** | the verdict is `error` | the session stops with a visible *could not evaluate* message and the reason; the goal is never reported met |
 | **the command never reached the adapter** | no `goal` verb, `nen` missing, or a hook timeout | the host's own exit-code rule applies, not nen's; Claude Code and Codex read exit `2` on `Stop` as keep working, so confirm `nen goal --help` first (§ 4) |
-| **the surface's own cap** | the host stops continuing | a host may cap consecutive continuations on its own (Cursor documents `loop_limit`; Claude Code and Codex are unverified here); read the host's hook reference in the links above. Whichever limit comes first ends the loop |
+| **the surface's own cap** | the host stops continuing | a host may cap consecutive continuations on its own (Grok Build documents `loop_limit`; Claude Code and Codex are unverified here); read the host's hook reference in the links above. Whichever limit comes first ends the loop |
 
 A goal that cannot be satisfied (an item that needs a human, a closed set that includes a PR no session
 may merge) ends through the second row: the agent works, the evidence does not change, and the third
@@ -346,5 +346,5 @@ so run both on a throwaway goal first and read what your surface does.
 
 - [nen `goal` reference at `da985d21`](https://github.com/zheref/nen/blob/da985d21089d8d89cda36b96103482c255237963/docs/USAGE.md): *`nen goal freeze`*, *`nen goal check`*; the condition kinds, verdicts, exits and adapter behaviour above are read from it, and from `src/goal/model.ts` and `src/goal/command.ts` at the same commit
 - [`../../hooks/hooks.json`](../../hooks/hooks.json), the plugin's own `Stop` bell, which a goal hook sits beside
-- [The hub](README.md), [Claude Code](claude-code.md), [Codex](codex.md), [Cursor](cursor.md), [Antigravity](antigravity.md)
-- [Claude Code `/goal`](https://code.claude.com/docs/en/goal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stop) · [Codex hooks](https://learn.chatgpt.com/docs/hooks) · [Cursor hooks](https://cursor.com/docs/hooks#stop)
+- [The hub](README.md), [Claude Code](claude-code.md), [Codex](codex.md), [Grok Build](cursor.md), [Antigravity](antigravity.md)
+- [Claude Code `/goal`](https://code.claude.com/docs/en/goal) · [Claude Code hooks](https://code.claude.com/docs/en/hooks#stop) · [Codex hooks](https://learn.chatgpt.com/docs/hooks) · [Grok Build hooks](https://cursor.com/docs/hooks#stop)

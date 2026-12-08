@@ -1,8 +1,12 @@
-# Cursor
+# Grok Build
 
-Cursor reads Hatsu from symlinks the warm-up places under `<repo>/.cursor/`: one per mirrored skill, one
+[Grok Build](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) is the desktop app’s new name.
+Hatsu still uses `cursor` as its adapter key, `.cursor/` for project files and `cursor-agent` for the
+commands tested here. The companion TUI has a separate command line.
+
+Grok Build reads Hatsu from symlinks the warm-up places under `<repo>/.cursor/`: one per mirrored skill, one
 per persona, plus a rules file, a permissions file and a hooks file rendered from the contract.
-**Correction, 2026-09-20: Cursor has hooks.** The hub used to say it had no turn-end hook; the official
+**Correction, 2026-09-20: Grok Build has hooks.** The hub used to say it had no turn-end hook; the official
 hooks page documents `stop` and `sessionStart` among twenty-one events, read from
 `<project>/.cursor/hooks.json`, and the permission pack has been emitting a `sessionStart` hook there
 since v0.41.0.
@@ -20,14 +24,14 @@ since v0.41.0.
 | invocation spelling | `/<name>` |
 | worktrees | the IDE's own live in a machine worktree root — "Cursor 3.5 keeps a modified time checkpoint for the machine worktree root" (https://cursor.com/docs/configuration/worktrees, 2026-09-30); the location is not documented as configurable, and `.cursor/worktrees.json` configures setup, not location; accepted as it comes. **Hatsu-made** (hanten's `.cursor/agents/` reviewer, a lead-session effort): `<core>/.nen/worktrees/cursor/<name>`, removed when the effort lands — `docs/WORKFLOW.md` § *Where worktrees live* |
 | headless command | `cd <repo> && cursor-agent -p --output-format text --model "$grok" -f "<prompt>"`, with `grok` resolved live from `cursor-agent models` (the newest Grok id at `-high`, never `-fast`: `grok-4.7-high` on 2026-10-05, beside the older `cursor-grok-4.6-high` — the 4.7 ids carry no `cursor-` prefix, so the resolve matches both spellings); a G5 is answered with the same line plus `--resume <chatId>`. The full record is [`evidence/surfaces.md`](evidence/surfaces.md) § 8 and Appendix A |
-| pointing at a local checkout | `surface_bootstrap.sh --surface cursor --target "$HATSU_PLUGIN_ROOT" --install-all` when authoring Hatsu on Cursor, so `.cursor/skills/` links into this `surfaces/cursor/`; otherwise Cursor discovers Claude's versioned cache and serves last-tag prose. **The tree is named, never trusted by itself** (zheref/hatsu#67): inside a Hatsu checkout whose manifest is newer than the bound pin's, `scripts/hatsu_root.sh` keeps the pin and prints the deferral on stderr — the bodies Cursor inlined this session are the pin's; read `<checkout>/claude/skills/<name>/SKILL.md`; the quoted `export HATSU_PLUGIN_ROOT='<checkout>'` binds the tree from the next session. That line exists from the first installed pin that carries it (0.53.0 or later); below it the export is the only form. Whether `.cursor/skills/` then outranks the Claude cache Cursor also discovers is § 10's open gap |
-| commit attribution | Cursor appends `Co-authored-by: Cursor <cursoragent@cursor.com>` at `git commit` time; turn it off before the first commit — Cursor Settings → Agent → *Attribution* (Git & PRs → *Attribution* from Cursor 3.11, per Cursor's help page, § 9; the forum answer names Git & Pull Requests → *Commit Attribution*), or `attribution.attributeCommitsToAgent: false` in `~/.cursor/cli-config.json` (§ 9, forum-sourced, not verified live; [`docs/WORKFLOW.md`](../WORKFLOW.md) § `commits`, zheref/hatsu#66). **Cloud agents are different**: Cursor's own docs say they commit as `Cursor Agent <cursoragent@cursor.com>` and add the person who started them as `Co-authored-by` on each commit, and document no switch for it (§ 9, fetched 2026-10-25 and re-read 2026-10-31; [`docs/AGENT-ATTRIBUTION.md`](../AGENT-ATTRIBUTION.md)), so a cloud-agent effort stops at G5 before its first push (zheref/hatsu#470). Where the repository's nen-written `commit-msg` hook refuses the key, no commit is written at all and that refusal is the stop; no nen verb strips the key at the pin (zheref/nen#594); `kokusen` § 5 reads the written tip back and `aka` § 7 every outgoing commit before the push and stop on an attribution key (a key ending `-by`/`-with`, or listed in `forbiddenTrailers`; `Closes` is ordinary) outside `allowedAttributionTrailers` |
+| pointing at a local checkout | `surface_bootstrap.sh --surface cursor --target "$HATSU_PLUGIN_ROOT" --install-all` when authoring Hatsu on Grok Build, so `.cursor/skills/` links into this `surfaces/cursor/`; otherwise Grok Build discovers Claude's versioned cache and serves last-tag prose. **The tree is named, never trusted by itself** (zheref/hatsu#67): inside a Hatsu checkout whose manifest is newer than the bound pin's, `scripts/hatsu_root.sh` keeps the pin and prints the deferral on stderr — the bodies Grok Build inlined this session are the pin's; read `<checkout>/claude/skills/<name>/SKILL.md`; the quoted `export HATSU_PLUGIN_ROOT='<checkout>'` binds the tree from the next session. That line exists from the first installed pin that carries it (0.53.0 or later); below it the export is the only form. Whether `.cursor/skills/` then outranks the Claude cache Grok Build also discovers is § 10's open gap |
+| commit attribution | Grok Build appends `Co-authored-by: Cursor <cursoragent@cursor.com>` at `git commit` time; turn it off before the first commit — Cursor Settings → Agent → *Attribution* (Git & PRs → *Attribution* from Cursor 3.11, per Grok Build's help page, § 9; the forum answer names Git & Pull Requests → *Commit Attribution*), or `attribution.attributeCommitsToAgent: false` in `~/.cursor/cli-config.json` (§ 9, forum-sourced, not verified live; [`docs/WORKFLOW.md`](../WORKFLOW.md) § `commits`, zheref/hatsu#66). **Cloud agents are different**: Grok Build's own docs say they commit as `Cursor Agent <cursoragent@cursor.com>` and add the person who started them as `Co-authored-by` on each commit, and document no switch for it (§ 9, fetched 2026-10-25 and re-read 2026-10-31; [`docs/AGENT-ATTRIBUTION.md`](../AGENT-ATTRIBUTION.md)), so a cloud-agent effort stops at G5 before its first push (zheref/hatsu#470). Where the repository's nen-written `commit-msg` hook refuses the key, no commit is written at all and that refusal is the stop; no nen verb strips the key at the pin (zheref/nen#594); `kokusen` § 5 reads the written tip back and `aka` § 7 every outgoing commit before the push and stop on an attribution key (a key ending `-by`/`-with`, or listed in `forbiddenTrailers`; `Closes` is ordinary) outside `allowedAttributionTrailers` |
 | update and activation | `hatsu:bakuryuha`: the updater fast-forwards `$HATSU_PLUGIN_ROOT`, the `.cursor/skills/` links already follow it, and the new `ten` repairs links and places any new name; the running chat keeps the skill list it started with, a new chat gets the updated set (forum-sourced), and a restart or **Developer: Reload Window** is the documented form; hooks reload on save (§ 9) |
 | minimum build | `cursor-agent 2026.01.*`: the CLI changelog dates skills, rules and commands in the CLI to January 2026, and `2025.09.18-39624ef` saw no skills at all (evidence § 8 F2). The changelog groups by month, so the floor is a month; compare the date part of `cursor-agent -v` |
 
 **Symlinks are honest here.** On `2026.09.08-6caf4ff` a symlink inside the workspace, one pointing
 outside it, and a copy are all discovered, and a skill through a symlink into this checkout is listed
-under its bare `name` with no plugin namespacing: Codex's F1 does not reproduce on Cursor (evidence
+under its bare `name` with no plugin namespacing: Codex's F1 does not reproduce on Grok Build (evidence
 § 8, § 1.4 P3 to P5). The warm-up prints `cursor-agent -v` beside the install count and refuses to claim
 the surface below the minimum.
 
@@ -36,16 +40,16 @@ fetched, cut a branch, rebased and first-published inside a linked worktree with
 (evidence § 8). The working root is the shell's own `cd`; `--workspace` and `--add-dir` exist from
 `2026.09.08` and the `cd` form works on both.
 
-### Cursor Cloud agents
+### Grok Build Cloud agents
 
-Cursor-hosted Cloud Agents (formerly Background Agents) boot from a Build rather than from the local
-IDE host. Cursor runs `.cursor/environment.json`'s `install` while making that Build and preserves its
+Grok Build-hosted Cloud Agents (formerly Background Agents) boot from a Build rather than from the local
+IDE host. Grok Build runs `.cursor/environment.json`'s `install` while making that Build and preserves its
 disk state, but not an exported `PATH`; the setup guide says, *"Builds preserve disk state only"*.
-The Cursor adapter therefore installs the contract pin into
+The Grok Build adapter therefore installs the contract pin into
 `${XDG_CACHE_HOME:-$HOME/.cache}/nen/zheref_nen/<ref>/nen-linux-x64`, links the verified binary at
 `$HOME/.local/bin/nen`, and binds it per agent command with `PATH="$HOME/.local/bin:$PATH"`. The
 copyable current-pin form and the `AGENTS.md` instruction are in
-[`docs/using/cursor.md`](../using/cursor.md#cursor-cloud-agents). An export performed by `install` is
+[`docs/using/cursor.md`](../using/cursor.md#grok-build-cloud-agents). An export performed by `install` is
 not proof that the agent can resolve `nen`.
 
 The Build step uses exactly the two-step flow in `nen/contract.json`: fetch
@@ -53,7 +57,7 @@ The Build step uses exactly the two-step flow in `nen/contract.json`: fetch
 path after it has fetched `SHA256SUMS` and the Linux release asset, then link that path. Restricted
 egress must admit `raw.githubusercontent.com` for the script and GitHub's release/API path for both
 `SHA256SUMS` and `nen-linux-x64`: `github.com`, `api.github.com` when `gh` is present, and the release
-asset redirect host `release-assets.githubusercontent.com`. Cursor documents network allowlists at
+asset redirect host `release-assets.githubusercontent.com`. Grok Build documents network allowlists at
 the user, environment and team levels; this is ordinary HTTPS egress, not git-egress-proxy traffic.
 
 Cloud agents read repository `AGENTS.md`, so that file carries the per-command PATH binding and the
@@ -62,7 +66,7 @@ probe/bootstrap result — including `not run` — to be quoted in every PR body
 bootstrap or the session warm-up bootstrap fails, no Nen-owned operation is replaced with raw git,
 `gh`, or a remembered shell equivalent. The run halts and reports the bootstrap failure.
 
-Configuration precedence is material: Cursor checks a personal saved environment, then a team saved
+Configuration precedence is material: Grok Build checks a personal saved environment, then a team saved
 environment, then the committed `.cursor/environment.json` for a single-repository run. A saved
 environment reads the file only when its Environment JSON location points at it; otherwise the
 committed bootstrap can be bypassed. Self-Hosted Machines do not read `.cursor/environment.json`.
@@ -78,7 +82,7 @@ committed bootstrap can be bypassed. Self-Hosted Machines do not read `.cursor/e
 | description budget | not documented; a session self-reported thirty characters surviving (evidence § 8 F13) |
 
 **The name space is flat, global and shared, and a collision silently wins.** One listing carried the
-mirrored skills plus Cursor's own `autopilot`, `create-hook`, `loop`, `review-bugbot` plus this host's
+mirrored skills plus Grok Build's own `autopilot`, `create-hook`, `loop`, `review-bugbot` plus this host's
 Claude Code plugin skills, `build` and `drive` among them (evidence § 8 F4). The shadowing itself is
 inferred, not proven: two probes could not tell two rival `build` entries apart because the surviving
 descriptions are too short. The warm-up lists every name already standing under `.cursor/skills/`
@@ -88,7 +92,7 @@ claims forty-nine ordinary words at once, `build`, `file`, `en`, `ao`, `ren`, `b
 **Do not shorten a description to fit thirty characters.** Asked for the length of `build`'s
 description, a session answered "30 characters long"; the description dies inside its first clause, and
 the number is a self-report on a host with ~70 skills visible, not a constant. There is no length that
-survives here, the other surfaces keep the tail, and on Cursor the skill `name` does almost all of the
+survives here, the other surfaces keep the tail, and on Grok Build the skill `name` does almost all of the
 routing work, which is the argument for keeping names distinctive.
 
 ## 3. Personas and model config
@@ -98,20 +102,20 @@ routing work, which is the argument for keeping names distinctive.
 | file | `.cursor/agents/<persona>.md`, YAML frontmatter then the body |
 | frontmatter documented | `name`, `description`, `model`, `readonly`, `is_background` |
 | model values | `inherit` or a specific model ID; `inherit` uses the parent's model and is the default |
-| what the generator writes | `model: inherit` on every persona, from the matrix row: Cursor is Cursor-native only, and the id a tier resolves to is a live fact the file must not carry |
+| what the generator writes | `model: inherit` on every persona, from the matrix row: Grok Build uses only native models, and the id a tier resolves to is a live fact the file must not carry |
 | tier aliases (`nen/workflow.json` → `models.cursor`) | frontier `grok`, deep `grok`, fast `composer`, economy `composer`; provider models are reserved for Bugbot |
 
 `--model grok` does not exist: `cursor-agent` refuses an alias and lists the catalogue. The id is read
 from `cursor-agent models` (`cursor-grok-4.6-high` on 2026-09-10, evidence § 8 F1; `grok-4.7-high` on
 2026-10-05, the newest, listed as `grok-4.7-{low,medium,high,xhigh}[-fast]` with no `cursor-` prefix — a
-resolve that matches only `cursor-grok-*` picks 4.6 and is wrong). Cursor's own model sheet lists Grok 4.7,
-4.6 and 4.5 as Cursor-pool models at $2 / $6 per million tokens beside Composer 2.5 at $0.5 / $2.5
+resolve that matches only `cursor-grok-*` picks 4.6 and is wrong). Grok Build's own model sheet lists Grok 4.7,
+4.6 and 4.5 as Grok Build-pool models at $2 / $6 per million tokens beside Composer 2.5 at $0.5 / $2.5
 (https://cursor.com/docs/models, 2026-10-05); the registry's `EDITOR_FRONTIER` alias is this surface's `deep`
 tier (`contracts/direct.registry.json`). Hanten's isolated
 reviewer is a `.cursor/agents/` subagent in a worktree at `<core>/.nen/worktrees/cursor/hanten-<persona>` (§ 1).
 
-**Grok coding route, 2026-10-17.** Cursor remains the actionable Hatsu surface for Grok-based coding.
-The [Cursor and SpaceX announcement](https://cursor.com/blog/joining-spacex) describes their shared
+**Grok coding route.** Grok Build is the actionable Hatsu surface for Grok-based coding.
+The [2026 acquisition announcement](https://cursor.com/blog/joining-spacex) describes their shared
 model work. xAI separately documents [Grok Build headless scripting](https://docs.x.ai/build/cli/headless-scripting)
 for automated jobs using `grok -p` and `--no-auto-update`. That CLI is a CI option for a job with
 declared credentials and checks, not a fifth Hatsu surface; see the
@@ -126,7 +130,7 @@ the IDE's native **Worktree** mode or use Hatsu's named `git worktree add` fallb
 `<core>/.nen/worktrees/cursor/<name>`, then bind its absolute directory for every cwd, edit and
 `--repo`. A new branch in the existing core workspace does not satisfy the rule.
 Each delegated author receives an independent target checkout and its absolute scope; a subagent
-definition alone establishes no isolation. A Cursor subagent is the native capability kazaana § 3
+definition alone establishes no isolation. A Grok Build subagent is the native capability kazaana § 3
 raises a builder with, attended or `--idle`: that no Nen verb raises a delegate never makes it unavailable; an effort parks only on one of rule 3's observed facts, its evidence named ([WORKFLOW](../WORKFLOW.md) § *Idle batches* rule 3). Report unavailable creation or write access with the
 actual path and command; never change permissions, invoke a swap or fall back to core.
 Native root/setup facts are § 1's cited worktree guide, not a Hatsu location setting.
@@ -255,10 +259,10 @@ bash scripts/surface_mirror_check.sh "$HATSU_PLUGIN_ROOT"   # source vs surfaces
 - Whether `stop` fires at the end of a `-p` run; a `-p` process was once observed staying alive after
   its answer (evidence § 8), so give a headless run a timeout.
 - The `--resume` path in anger: no G5 fired in the recorded run.
-- The cloud-agent `Co-authored-by` off-switch: none in Cursor's docs on 2026-10-25 (§ 9); the Enterprise admin toggle names neither cloud agents nor that trailer, so it is not claimed to reach them.
+- The cloud-agent `Co-authored-by` off-switch: none in Grok Build's docs on 2026-10-25 (§ 9); the Enterprise admin toggle names neither cloud agents nor that trailer, so it is not claimed to reach them.
 - The IDE/CLI commit-attribution off-switch for `Co-authored-by`: forum-sourced only; a forum report (https://forum.cursor.com/t/local-executor-ignores-cli-config-attribution-opt-out-forcing-co-authored-by-trailer/167722) says the SDK local executor ignores `attributeCommitsToAgent: false`, and a second trailer `Made-with: Cursor` is reported (https://forum.cursor.com/t/allow-disabling-made-with-cursor-commit-trailer/154494) — the `kokusen`/`aka` read-back stops on any key outside `allowedAttributionTrailers` for that reason; whether the injection reaches a nen verb's child `git commit` is unobserved (zheref/hatsu#66).
 - Whether a running chat reads a linked skill's changed body when it is invoked again; the pages document discovery at start only, and `hatsu:bakuryuha` § 5 reads the body from disk rather than assume it.
-- Whether `.cursor/skills/` linked into a checkout outranks the Claude plugin cache Cursor also discovers (zheref/hatsu#67's first criterion): unverified — no Cursor on the authoring host.
+- Whether `.cursor/skills/` linked into a checkout outranks the Claude plugin cache Grok Build also discovers (zheref/hatsu#67's first criterion): unverified — no Grok Build on the authoring host.
 
 ## 11. How this guide evolves
 

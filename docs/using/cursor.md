@@ -1,6 +1,10 @@
-# Hatsu on Cursor
+# Hatsu on Grok Build
 
-> **Setup · usage · maintenance** for the Cursor surface (`cursor-agent` and the IDE). The cross-surface
+[Grok Build](https://forum.cursor.com/t/cursor-is-now-grok-build/179623) is the desktop app’s new name.
+Hatsu still uses `cursor` as its adapter key, `.cursor/` for project files and `cursor-agent` for the
+commands tested here. The companion TUI has a separate command line.
+
+> **Setup · usage · maintenance** for the Grok Build surface (`cursor-agent` and the IDE). The cross-surface
 > requirements, the checkout you keep and the update table are in [the hub](README.md); the surface's
 > evolution record is [`../surfaces/cursor.md`](../surfaces/cursor.md).
 
@@ -31,10 +35,10 @@
 > bytes — and the control that settles it is that the same build cannot see a plain `cp -R` **copy**
 > either: it has no skills mechanism at all, and reached its answer by grepping the working tree.
 >
-> **The floor is a month, not a build id.** [Cursor's CLI changelog](https://cursor.com/docs/cli/changelog)
+> **The floor is a month, not a build id.** [Grok Build's CLI changelog](https://cursor.com/docs/cli/changelog)
 > dates *"Skills, rules, and commands in the CLI"* to its **January 2026** entry and groups by month, while
 > `cursor-agent -v` prints `YYYY.MM.DD-<sha>` — so there is no exact version string to pin and the
-> comparison is the date part. The build every Cursor fact on this page was measured on is
+> comparison is the date part. The build every Grok Build fact on this page was measured on is
 > **`2026.09.08-6caf4ff`**. **The warm-up prints `cursor-agent -v` beside the install count and refuses to
 > claim the surface below the minimum**, because an install that succeeded onto a build that cannot read it
 > is the exact shape of an unperformed step reported as a passing one.
@@ -47,20 +51,20 @@ Check the version **first** — below `2026.01` the install succeeds and the sur
 cursor-agent -v          # 2026.09.08-6caf4ff on the host these records were made on
 ```
 
-Then, from the repository you want to work in, seed the one skill Cursor must discover first:
+Then, from the repository you want to work in, seed the one skill Grok Build must discover first:
 
 ```sh
 "$HATSU_PLUGIN_ROOT/scripts/surface_bootstrap.sh" --surface cursor --target . --bootstrap
 ```
 
 It links only `.cursor/skills/ten/`, preserving the same collision, tracked-file and
-`info/exclude` safeguards as the full warm-up. Restart or open Cursor in that repository, then invoke:
+`info/exclude` safeguards as the full warm-up. Restart or open Grok Build in that repository, then invoke:
 
 ```
 /ten
 ```
 
-The warm-up refreshes the complete Cursor surface every session:
+The warm-up refreshes the complete Grok Build surface every session:
 
 | | |
 |---|---|
@@ -70,13 +74,13 @@ The warm-up refreshes the complete Cursor surface every session:
 **Symlinks are honest here, and that is measured rather than assumed.** Four controlled probes on
 `2026.09.08-6caf4ff` found a skill through a symlink **inside** the workspace and through one pointing
 **outside** it, and listed a symlink into this plugin checkout under its **bare** name — so Codex's
-namespacing behaviour does **not** reproduce on Cursor and the mirrors' `/<name>` spelling works as
+namespacing behaviour does **not** reproduce on Grok Build and the mirrors' `/<name>` spelling works as
 printed.
 
-**The first two refusals apply to the local generated Cursor adapter too** — a destination the warm-up
+**The first two refusals apply to the local generated Grok Build adapter too** — a destination the warm-up
 did not make is left alone and named, and your `.gitignore` is never written (`info/exclude`, again).
-That adapter generates no `AGENTS.md`; instead, **`.cursor/agents/` is a directory a Cursor user is
-*expected* to keep their own subagents in**, which makes it the likeliest collision of all. Cursor Cloud
+That adapter generates no `AGENTS.md`; instead, **`.cursor/agents/` is a directory a Grok Build user is
+*expected* to keep their own subagents in**, which makes it the likeliest collision of all. Grok Build Cloud
 is different: create a repository `AGENTS.md`, or merge the Cloud bullets below into the file already
 there, because Cloud agents read it. Before installing anything the local warm-up **lists every name
 already standing under `.cursor/skills/`** and reports what it found by name — and says plainly what
@@ -89,9 +93,9 @@ mirror, and is invisible from inside your repository.**
 scripts/surface_mirror_check.sh
 ```
 
-### Cursor Cloud agents
+### Grok Build Cloud agents
 
-Cursor Cloud agents run on isolated Ubuntu machines and start from a prepared Build. Put the current
+Grok Build Cloud agents run on isolated Ubuntu machines and start from a prepared Build. Put the current
 contract pin in the Build's disk state with this committed `.cursor/environment.json` (merge its
 `install` command with any existing one):
 
@@ -103,18 +107,18 @@ contract pin in the Build's disk state with this committed `.cursor/environment.
 
 Those literals are the current `nen/contract.json` values: `zheref/nen@v1.2.0`. Keep the ref, `bootstrap.scriptSha256` and `bootstrap.sha256["linux-x64"]` together
 when the contract repins. The Build verifies the downloaded script against the independently reviewed
-contract digest before Bash runs, then verifies the binary against the contract before linking or executing it. On Cursor's Linux host, the bootstrap caches the verified binary at
+contract digest before Bash runs, then verifies the binary against the contract before linking or executing it. On Grok Build's Linux host, the bootstrap caches the verified binary at
 `${XDG_CACHE_HOME:-$HOME/.cache}/nen/zheref_nen/v1.2.0/nen-linux-x64`; the stable link is
 `$HOME/.local/bin/nen`. The bootstrap fetches `SHA256SUMS` before the binary, verifies the manifest's
 digest, deletes rejected bytes, and prints a path only after verification. The command is idempotent:
 an already-valid cache entry is rechecked and reused, while a real file at the link path is refused.
 
-Builds preserve disk state, but Cursor explicitly says exported shell variables do not continue into
+Builds preserve disk state, but Grok Build explicitly says exported shell variables do not continue into
 an agent run. Create a repository `AGENTS.md` with this section, or merge the bullets into its existing
 instructions:
 
 ```md
-### Cursor Cloud specific instructions
+### Grok Build Cloud specific instructions
 
 - Run the Hatsu warm-up before any other Nen-owned operation.
 - Bind the Build-installed binary on every call: `PATH="$HOME/.local/bin:$PATH" nen ...`.
@@ -125,12 +129,12 @@ instructions:
 For restricted network mode, allow the exact HTTPS path the bootstrap needs:
 `raw.githubusercontent.com` for the pinned script; `github.com`, `api.github.com` (the `gh` path), and
 `release-assets.githubusercontent.com` for the release's `SHA256SUMS` and `nen-linux-x64`. GitHub API
-and `gh` requests use Cursor's Cloud Agent egress, not its git egress proxy.
+and `gh` requests use Grok Build's Cloud Agent egress, not its git egress proxy.
 
-Finally, point the saved environment's **Environment JSON location** at this committed file. Cursor's
+Finally, point the saved environment's **Environment JSON location** at this committed file. Grok Build's
 resolution order is personal saved environment, team saved environment, then the committed file; an
 already-saved environment whose location is **None** skips it. Self-Hosted Machines also skip it by
-design. A local fixture can prove the JSON and checksum flow, but only an actual Cursor Cloud Build can
+design. A local fixture can prove the JSON and checksum flow, but only an actual Grok Build Cloud Build can
 prove the saved-environment selection and its network policy.
 
 ## 3 · Usage
@@ -152,16 +156,16 @@ id resolved rather than remembered, is under [Headless, for automation](#headles
 whose `build` you get when two plugins claim the name, who rings the bell, and which aliases the matrix
 answers with.
 
-**Cursor is Hatsu's coding surface for Grok-based models.** The `EDITOR_FRONTIER` route uses Cursor's
+**Grok Build is Hatsu's coding surface for Grok-based models.** The `EDITOR_FRONTIER` route uses Grok Build's
 Grok line for local authoring. For a declared CI job that needs a Grok agent, xAI also documents
 [Grok Build's headless CLI](https://docs.x.ai/build/cli/headless-scripting) with `grok -p` and
-`--no-auto-update`; that job must supply its own authentication, permissions and checks. Grok Build
+`--no-auto-update`; that job must supply its own authentication, permissions and checks. This headless job
 is not a separate Hatsu interactive surface ([the ruling](../ROSTER.md#rulings-of-2026-10-17--cursor-carries-grok-coding-grok-build-is-a-ci-option)).
 
 
 ### Invoking a skill
 
-**You type `/<name>`** — `/ren`, `/aka`, `/mukai`, `/ten`. **Cursor lists a mirrored skill under
+**You type `/<name>`** — `/ren`, `/aka`, `/mukai`, `/ten`. **Grok Build lists a mirrored skill under
 its bare frontmatter `name`, with no plugin namespace** — even through a symlink into this checkout, which
 carries a plugin manifest. Codex's namespacing behaviour does not reproduce here, so the `/name` spelling
 the mirrors print is the one that works.
@@ -176,34 +180,34 @@ not a stop. As on Codex, **the picker is not the turn-end hook**; the bell is a 
 
 ### Personas and reviewers
 
-**Cursor has subagents, so a persona is a file again** — `.cursor/agents/<persona>.md`, one per persona,
+**Grok Build has subagents, so a persona is a file again** — `.cursor/agents/<persona>.md`, one per persona,
 placed by the warm-up. `/hanten` classifies the change set by scope and invokes the matching persona as
 that surface documents; the reviewer runs at `models.roles.reviewer` = tier `deep`.
 
 > **A persona's `model:` pin does not translate between surfaces, and one of them collides.**
 > `nen surface mirror generate` carries `model` through verbatim — correctly, since it mirrors rather than
-> translates — so **Hisoka arrives on Cursor carrying `model: sonnet`, a Claude alias in a Cursor-native
+> translates — so **Hisoka arrives on Grok Build carrying `model: sonnet`, a Claude alias in a Grok Build-native
 > matrix.** The rule is `hanten`'s: **report the pin unresolvable, fall back to the role's tier (`grok`),
 > and state the substitution in the title.** Never silently honoured, never silently dropped.
 
 ### The bell
 
-**Cursor has a `stop` hook.** Where it is absent, `/jutaisho` uses its in-session fallback: it writes
+**Grok Build has a `stop` hook.** Where it is absent, `/jutaisho` uses its in-session fallback: it writes
 the marker, rings the rungs **your repository's** `notifications.rungs` declares, says which actually
 rang, and removes its marker once the stop is answered. A headless `cursor-agent -p` run has no OS or
 sound seat; the stop itself still stands.
 
 ### The model matrix
 
-| tier | role | Cursor alias |
+| tier | role | Grok Build alias |
 |---|---|---|
 | `frontier` | `orchestrator` — never a subagent, save [`WORKFLOW.md`](../WORKFLOW.md) § `models`'s one exception | `grok` |
 | `deep` | `reviewer` | **`grok`** |
 | `fast` | `worker`, `measurer` | `composer` |
 | `economy` | | `composer` |
 
-**The Cursor column is Cursor-native only**, and the file says why in its own words:
-`"Cursor-native only; provider models there are reserved for Bugbot"`. `cursor-agent models` lists provider
+**The Grok Build column uses only native models**, and the file says why in its own words:
+`"Grok Build-native only; provider models there are reserved for Bugbot"`. `cursor-agent models` lists provider
 ids too — `claude-opus-5-*`, `gpt-5.6-sol-*`, `gemini-3.7-*` — and `--help`'s own examples *are* provider
 models: **the CLI accepts them and this policy does not.** Naming one here is out of policy, not a local
 optimisation.
@@ -225,7 +229,7 @@ cd <repo> && cursor-agent -p --output-format text --model "$grok" -f "<prompt>"
 
 > **`--model grok` does not exist and nothing runs.** `grok` is the *alias* the policy file carries; the
 > command line needs the id the host is serving. `cursor-agent models` prints `<id> - <label>`, one per
-> line, and the Cursor-native rows today are `cursor-grok-4.6-{low,medium,high,xhigh}[-fast]`,
+> line, and the Grok Build-native rows today are `cursor-grok-4.6-{low,medium,high,xhigh}[-fast]`,
 > `cursor-grok-4.5-high[-fast]` and `composer-2.5[-fast]`. The id is a **two-axis** choice — version and
 > reasoning tier — so the rule is written down rather than left to each caller: **newest version, plain
 > `-high`, never `-fast`.** The `sed` / `sort -Vr` above is that rule, executable; it resolves to
@@ -245,7 +249,7 @@ cd <repo> && cursor-agent -p --output-format text --model "$grok" -f "<prompt>"
   also lists `--workspace <path-or-name>`, `--add-dir <path>` and `-w, --worktree [name]`.
 - **There is no sandbox to widen, and that is a difference rather than an absence.** Codex's whole
   `--add-dir` box exists because `-s workspace-write` cannot perform a single git write in a linked
-  worktree. Cursor has no counterpart to that failure: a headless run fetched, cut a branch, rebased and
+  worktree. Grok Build has no counterpart to that failure: a headless run fetched, cut a branch, rebased and
   first-published **inside a linked worktree** with no permission failure of any kind.
 - **Answering a G5 stop is `--resume`, a flag on the same command line** — unlike `codex exec resume`, so a
   stop is answered with the same line plus the id. Fix the id up front with `cursor-agent create-chat`,
@@ -263,9 +267,9 @@ cd <repo> && cursor-agent -p --output-format text --model "$grok" -f "<prompt>"
    inside its own first clause, taking the trigger, the invocation spelling and every never-clause with it.
    **Do not shorten a description to fit this**: there is no length that survives, the other surfaces
    keep the tail, and a thirty-character description would be worse everywhere and no better here. What
-   follows instead is that **on Cursor the skill `name` does almost all of the routing work.**
+   follows instead is that **on Grok Build the skill `name` does almost all of the routing work.**
 2. **The name space is flat, global and shared.** It is not only your repository's `.cursor/skills/`: on
-   this host one listing carried the fifty-one mirrored skills **plus** Cursor's own built-ins **plus**
+   this host one listing carried the fifty-one mirrored skills **plus** Grok Build's own built-ins **plus**
    this host's Claude Code plugin skills, `build` and `drive` among them. Hatsu claims sixty ordinary
    words at once — `build`, `file`, `en`, `ao`, `ren`, `breath`. **The shadowing itself is inferred, not
    proven, and is written here as such**: two probes tried to confirm it and could not, because the
@@ -274,14 +278,14 @@ cd <repo> && cursor-agent -p --output-format text --model "$grok" -f "<prompt>"
    because it lives outside your repository entirely.
 3. **`$CLAUDE_PLUGIN_ROOT` is not this surface's variable**, and may point at another plugin. Use
    `$HATSU_PLUGIN_ROOT`.
-4. **`--model` is Cursor-native only.** The CLI will accept a provider model; the policy will not.
+4. **`--model` is Grok Build-native only.** The CLI will accept a provider model; the policy will not.
 5. **A mirrored persona keeps its `model:` pin verbatim**, which may name a model this surface cannot
    resolve — reported and substituted, never silently either way.
 6. **One half is still unverified**: which repository a mirror's relative `../../../nen/workflow.json`
    lands in **through a symlink** was not re-tested here. The rule that carries it is the one the warm-up
    states — **read the file in the repository the session is standing in**, and where it has none, say so
    and use the defaults rather than falling back to this plugin's copy.
-7. **A Cursor cloud agent cannot commit cleanly here.** Cursor's own docs say a cloud agent commits as
+7. **A Grok Build cloud agent cannot commit cleanly here.** Grok Build's own docs say a cloud agent commits as
    `Cursor Agent <cursoragent@cursor.com>` and adds the person who started it as `Co-authored-by` on each
    commit, and document no switch for that trailer (the IDE/CLI *Attribution* toggle covers
    `Made with Cursor`). `Co-Authored-By` is forbidden, so a cloud-agent effort reads the trailer back
@@ -289,7 +293,7 @@ cd <repo> && cursor-agent -p --output-format text --model "$grok" -f "<prompt>"
    ([`../AGENT-ATTRIBUTION.md`](../AGENT-ATTRIBUTION.md), zheref/hatsu#470). In a repository whose
    `commit-msg` hook `nen scaffold init` wrote, the hook refuses the commit outright and nothing is
    committed: that first refusal is the G5, and `--no-verify` or any other way past the hook is never
-   the fix (no nen verb strips the key at the pin, zheref/nen#594). Cursor's docs, re-read 2026-10-31,
+   the fix (no nen verb strips the key at the pin, zheref/nen#594). Grok Build's docs, re-read 2026-10-31,
    still document no switch. The IDE and `cursor-agent`
    have a documented *Attribution* toggle, but it is documented for `Made with Cursor` only: turn it off,
    and if a `Co-authored-by` still reads back, that path stops on the same read-back before any push.
@@ -324,7 +328,7 @@ authoring branch) rather than pretending the source moved. Same hand form as Cod
 |---|---|---|
 | `.cursor/skills/<name>` links into `<checkout>/surfaces/cursor/` | fast-forward the checkout (`--auto` in the warm-up); `/ten` repairs links | a new chat, or **Developer: Reload Window** |
 
-### Targeting a local checkout, and authoring this repository on Cursor
+### Targeting a local checkout, and authoring this repository on Grok Build
 
 ```sh
 export HATSU_PLUGIN_ROOT="$HOME/Code/Agents/hatsu"
@@ -333,7 +337,7 @@ export HATSU_PLUGIN_ROOT="$HOME/Code/Agents/hatsu"
 ```
 
 
-**Authoring this repository on Cursor** — so the session does not bind Claude's versioned cache (on this
+**Authoring this repository on Grok Build** — so the session does not bind Claude's versioned cache (on this
 host that cache has sat at `0.14.0` while `plugin.json` on the tree already read `0.30.0`):
 
 ```sh
@@ -342,8 +346,8 @@ export HATSU_PLUGIN_ROOT="$HOME/Code/Agents/hatsu"   # this checkout
 ```
 
 That writes `.cursor/skills/<name>` → `surfaces/cursor/<name>` of **this tree**, excluded through
-`info/exclude`, and that workspace path is what Cursor lists ahead of `~/.claude/plugins/cache/hatsu/…`.
-`$HATSU_PLUGIN_ROOT` already belongs in the shell profile; without the bootstrap, Cursor still discovers
+`info/exclude`, and that workspace path is what Grok Build lists ahead of `~/.claude/plugins/cache/hatsu/…`.
+`$HATSU_PLUGIN_ROOT` already belongs in the shell profile; without the bootstrap, Grok Build still discovers
 the Claude cache and serves last-tag prose while you edit current canon. `--auto` will skip this tree
 while you are on a feature branch — correctly — and `ten` § 5 still installs the branch's own mirrors.
 
@@ -357,9 +361,9 @@ and `.cursor/agents/<persona>.md` symlinks; the warm-up recorded every one of th
 
 The honest list under *Usage* above is the full set. The three that bite first: roughly thirty characters
 of a skill description survive on this surface, so the skill **name** does the routing; the skill name
-space is flat, global and shared with Cursor's built-ins and every other plugin on the host; and
+space is flat, global and shared with Grok Build's built-ins and every other plugin on the host; and
 `--model` accepts a provider model that the policy file forbids, so a headless run resolves the
-Cursor-native id live rather than remembering one.
+Grok Build-native id live rather than remembering one.
 
 ## Sources
 

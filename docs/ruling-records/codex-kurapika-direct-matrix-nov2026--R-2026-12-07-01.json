@@ -1,0 +1,31 @@
+{
+  "contract": "nen.stop.answer/v1",
+  "id": "R-2026-12-07-01",
+  "effortId": "codex/kurapika/direct-matrix-nov2026",
+  "n": 2,
+  "gate": null,
+  "row": "unsettled-finding",
+  "who": "kurapika",
+  "question": "On agy 1.5.23 the loader skips the 15 Antigravity personas whose `model:` is `gemini-pro-orchestrator-neon` or `gemini-4-hydrogen` (main loads all 18). Which persona values should 0.189.0 ship? (Reopens HR-421.)\n",
+  "options": [
+    {
+      "key": "A",
+      "label": "Personas back to pro/flash (Recommended)",
+      "consequence": "models.antigravity deep=pro, fast=flash, so all 18 personas load. The Orchestrator Neon and Hydrogen slugs are documented as what the lead types; Antigravity restart lines say pro/flash again. A new HR row supersedes HR-421 with the loader evidence."
+    },
+    {
+      "key": "B",
+      "label": "Keep slugs, file nen persona key",
+      "consequence": "Ship the slugs as HR-421 ruled, and file a nen issue for a separate persona-model key. Until nen ships it, 15 of 18 personas do not load on Antigravity: hanten has no reviewers there."
+    },
+    {
+      "key": "C",
+      "label": "Hold the PR for nen",
+      "consequence": "Do not push this map until nen gives the generator a persona key that maps slugs to pro/flash. The PR waits on a nen release."
+    }
+  ],
+  "kind": "picked",
+  "pick": "B",
+  "typed": null,
+  "answeredAt": "2026-12-07T02:02:27.035Z"
+}

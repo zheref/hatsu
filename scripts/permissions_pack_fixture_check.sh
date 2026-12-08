@@ -82,11 +82,11 @@ const fs = require('node:fs');
 // A GRANT is what must never appear: deny rows naming gh api (HA#331's ceremony denies) are refusals, not grants.
 const { permissions } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const allow = (permissions && permissions.allow) || [];
-if (!Array.isArray(allow) || allow.length === 0) throw new Error('Cursor cli.json carries no permissions.allow list to check');
+if (!Array.isArray(allow) || allow.length === 0) throw new Error('Grok Build cli.json carries no permissions.allow list to check');
 if (allow.some((entry) => entry.startsWith('Shell(node:') || entry.startsWith('Shell(gh:api'))) {
-  throw new Error('Cursor inherited an unbounded API reader or raw gh api grant');
+  throw new Error('Grok Build inherited an unbounded API reader or raw gh api grant');
 }
-if (!((permissions.deny) || []).includes('Shell(gh:secret set *)')) throw new Error('Cursor lost the gh secret set deny row (HA#331)');
+if (!((permissions.deny) || []).includes('Shell(gh:secret set *)')) throw new Error('Grok Build lost the gh secret set deny row (HA#331)');
 JS
 node "$hatsu_root/scripts/gh_api_read_fixture.mts"
 node - "$claude_settings" <<'JS'
@@ -247,11 +247,11 @@ cmp -s "$user_settings" "$fixture_root/user-before.json" || fail "user diagnosis
 echo "ok    user modes show the proposal, recheck removal, report an override, and keep settings read-only"
 
 run_pack 0 --surface cursor --render
-grep -q '# --- .cursor/hooks.json ---' "$result" || fail "Cursor render omitted its hook header"
+grep -q '# --- .cursor/hooks.json ---' "$result" || fail "Grok Build render omitted its hook header"
 run_pack 0 --surface antigravity --render
 grep -q 'Nothing to write here' "$result" || fail "Antigravity render claimed to place an allowlist"
 run_pack 0 --surface cursor --install --target "$wt"
-[ -f "$wt/.cursor/cli.json" ] && [ -f "$wt/.cursor/hooks.json" ] || fail "Cursor scratch placement lost its pack files"
+[ -f "$wt/.cursor/cli.json" ] && [ -f "$wt/.cursor/hooks.json" ] || fail "Grok Build scratch placement lost its pack files"
 
 nonconsumer="$fixture_root/nonconsumer"
 git init -q "$nonconsumer"

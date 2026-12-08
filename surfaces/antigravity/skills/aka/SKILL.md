@@ -391,7 +391,7 @@ actually has; never describe a hook as installed where none is.
 > **Layer (c) is live at this pin, and any wording that still calls it residue is stale.**
 > Re-verified on 2026-09-10 from this repository's checkout: `nen commit format --repo . --trailer
 > "Co-Authored-By=someone"` is refused at exit `2`, naming the policy file and the two admitted keys.
-> **The reason this needs saying** is that a headless Cursor run against nen `0.3.0` found `--repo`
+> **The reason this needs saying** is that a headless Grok Build run against nen `0.3.0` found `--repo`
 > *accepted and silently ignored* there, so the guard never fired and the flag read as though it had
 > (`docs/surfaces/evidence/surfaces.md` § 8, F12). That was the old pin. **Do not present the trailer guard as
 > something no verb enforces** — layer (a) stays because it survives a forgotten flag, not because
@@ -481,7 +481,7 @@ A harness can append a trailer at `git commit` time. **An attribution key** —
 `injected-attribution-trailer`, [`kokusen`](../kokusen/SKILL.md) § 5): a tip above the squash point is
 unpublished by construction and is re-squashed once the maintainer answers row
 `harness-attribution-switch` (their own toggle; no file this skill writes). **A re-squash that reads
-the key back again is a hook re-injecting on every commit** — a Cursor cloud agent's, put there by the
+the key back again is a hook re-injecting on every commit** — a Grok Build cloud agent's, put there by the
 cloud environment's `commit-msg` hook ([`docs/AGENT-ATTRIBUTION.md`](../../../../docs/AGENT-ATTRIBUTION.md)
 § *A hook that re-injects*): restore the folded commits with the undo line, **push nothing** — the
 first publish included — and stop at **G5** through row `harness-attribution-switch` option C
@@ -489,7 +489,7 @@ first publish included — and stop at **G5** through row `harness-attribution-s
 stop is unconditional; it does not wait on whether a switch exists. Publishing and then disclosing is
 never the recovery for a commit this run wrote (zheref/hatsu#470). **Where the repository's
 `commit-msg` hook refuses the key outright** (§ 4's exit `1`, nothing committed), it is the same
-stop. Where no documented switch reaches the hook (a Cursor cloud agent, or a harness the run cannot
+stop. Where no documented switch reaches the hook (a Grok Build cloud agent, or a harness the run cannot
 place), option A reaches nothing, so the first refusal is the G5. On an IDE or CLI harness with a
 documented switch, ask the row once, and a second refusal is the G5. `--no-verify`,
 `-c core.hooksPath`, an edited `.git/hooks/` file or `git commit-tree` is never the way past it, and

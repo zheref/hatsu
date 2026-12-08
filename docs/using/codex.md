@@ -125,7 +125,7 @@ Then run `$ten` again: the unconditional re-copy is what refreshes the target. A
 self-healing, and the one failure mode it has is a session that never warmed up serving last month's wording
 with no error anywhere. If you *changed* a skill, regenerate the mirrors in the same commit —
 [`mirrors.md` § 3](mirrors.md#3--regenerating) has the commands and the check. The full per-surface recipe, including how to
-point Cursor at this checkout so it does not bind a stale Claude plugin cache, is
+point Grok Build at this checkout so it does not bind a stale Claude plugin cache, is
 [*Updating Hatsu on each surface*](README.md#updating-hatsu-on-each-surface).
 
 ## 3 · Usage
