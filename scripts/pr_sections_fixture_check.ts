@@ -892,3 +892,75 @@ test("HA#565 AC-1/AC-2/AC-4/SC-1/SC-2: flat requirements exclude conditional acr
   assert.ok(withHitNen.stdout.includes("across") || withHitNen.stderr.includes("across"));
   assert.ok(withHit.some((r: { name: string }) => r.name === "across"));
 });
+
+import { verify as verifyReplacement } from "./pr_supersession.mts";
+
+const reviewed = "a".repeat(40);
+const checklist = "## 📋 Completion checklist\n";
+const replacement = `- Supersedes acme/old#1 at ${reviewed} — ported resolver`;
+function snapshots(body = checklist + replacement, state = "CLOSED", head = reviewed) {
+  return (target: string, n: string) => ({
+    url: `https://github.com/${target}/pull/${n}`, body: n === "3" ? body : "",
+    state: n === "1" ? state : "MERGED", pr: { number: Number(n), headSha: head },
+  });
+}
+
+test("supersession accounts for all originals across repositories", () => {
+  const rows = verifyReplacement("Acme/new#3", ["acme/old#1@" + reviewed, "acme/new#2@" + reviewed],
+    snapshots(checklist + replacement + "\n" + replacement.replace("old#1", "new#2")));
+  assert.equal(rows.length, 2);
+  assert.match(rows[0]!, /pull\/1 CLOSED/);
+  assert.match(rows[1]!, /pull\/2 MERGED/);
+});
+
+test("supersession requires visible and complete declarations matching independent scope", () => {
+  for (const body of ["", replacement, checklist + "<!-- " + replacement + " -->",
+    checklist + "```\n" + replacement + "\n```", checklist + replacement.replace(reviewed, "aa"),
+    checklist + replacement + "\n" + replacement, checklist + replacement.split(" —")[0]]) {
+    assert.throws(() => verifyReplacement("acme/new#3", ["acme/old#1@" + reviewed], snapshots(body)), /missing|Expected|Duplicate/);
+  }
+  let reads = 0;
+  assert.throws(() => verifyReplacement("acme/new#3", ["acme/old#2@" + reviewed], (target, n) => {
+    reads++;
+    return snapshots()(target, n);
+  }), /Missing from effort/);
+  assert.equal(reads, 1);
+  for (const refs of [[], ["acme/new#3@" + reviewed], ["acme/old#1@" + reviewed, "ACME/old#1@" + reviewed]])
+    assert.throws(() => verifyReplacement("acme/new#3", refs, snapshots()), /distinct/);
+});
+
+test("supersession fails closed for unresolved, moved, unread or mismatched PRs", () => {
+  const run = (read: ReturnType<typeof snapshots>) => verifyReplacement("acme/new#3", ["acme/old#1@" + reviewed], read);
+  assert.throws(() => run(snapshots(undefined, "OPEN")), /unresolved/);
+  assert.throws(() => run(snapshots(undefined, "CLOSED", "b".repeat(40))), /head changed/);
+  assert.throws(() => run((target, n) => {
+    if (n === "1") throw new Error("unread");
+    return snapshots()(target, n);
+  }), /unread/);
+  assert.throws(() => run((target, n) => ({ ...snapshots()(target, n), state: "OPEN" })), /has not merged/);
+  assert.throws(() => run((_, n) => snapshots()("acme/wrong", n)), /Unexpected PR/);
+});
+
+test("an edited declaration cannot authorize a changed original", () => {
+  const moved = "b".repeat(40);
+  assert.throws(() => verifyReplacement("acme/new#3", ["acme/old#1@" + reviewed],
+    snapshots(checklist + replacement.replace(reviewed, moved), "CLOSED", moved)), /differs from reviewed/);
+});
+
+test("undeclared earlier replacements block completion without triggering arbitrary reads", () => {
+  const reads: string[] = [];
+  assert.throws(() => verifyReplacement("acme/new#3", ["acme/old#1@" + reviewed], (target, n) => {
+    reads.push(n);
+    const row = snapshots()(target, n);
+    if (n === "1") row.body = checklist + replacement.replace("old#1", "old#2");
+    return row;
+  }), /missing or conflicting predecessor/);
+  assert.deepEqual(reads, ["3", "1"]);
+});
+
+test("ordinary PR validation catches malformed replacement rows before publication", () => {
+  const report = resolution();
+  const draft = body(report).replace(checklist, checklist + replacement + "\n");
+  assert.deepEqual(check(cat, draft, report.requirements, 7)[0], []);
+  assert.match(check(cat, draft.replace(reviewed, "abc"), report.requirements, 7)[0].join(" "), /Supersedes/);
+});

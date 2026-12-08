@@ -30,8 +30,8 @@ leftover; a missing item is asked inline (`missing-argument`).
 
 ## 2. When it runs — wrap-up, both prerequisites
 
-**Only when (1) every PR in the sitting's scope reads `MERGED` live** (unread: not; one the maintainer closed
-unmerged leaves the scope, HR-367) **and (2) the maintainer explicitly declared the sitting satisfied**, in their
+First pass WORKFLOW § *Superseded pull requests* before excluding originals.
+**Only when (1) all scoped PRs read `MERGED` live** (exclude maintainer-closed PRs, HR-367) **and (2) the maintainer explicitly declared the sitting satisfied**, in their
 own words this sitting, quoted in question and report (HR-366, zheref/hatsu#480): never solicited, nothing else
 supplies it, so `--idle` never offers or runs it. Else no picker, no run, the missing one named; a later declaration: WORKFLOW § *Two offers*. A typed
 `/cleanup` is § 1's. Required after a completed session (HR-209).

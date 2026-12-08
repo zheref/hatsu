@@ -50,6 +50,8 @@ never G5. [Mukai](../mukai/SKILL.md) § 1 owns grants (HA#101).
 
 ## 3. The body
 
+Keep Supersedes rows per WORKFLOW § *Superseded pull requests*.
+
 **A published injected attribution trailer** ([`aka`](../aka/SKILL.md) § 7, zheref/hatsu#66) goes
 in `## Completion checklist` as `injected attribution trailer: <sha> <key>, published before the switch; not rewritten`.
 
@@ -60,10 +62,10 @@ in `## Completion checklist` as `injected attribution trailer: <sha> <key>, publ
 `--out <absolute-requirements.json>`. `--idle` adds the decisions section for an idle run's pre-answers
 (HR-334); `--decisions` for any other decision taken for the maintainer, attended or mid-run
 (zheref/hatsu#474 AC-1), which no nen manifest records (PR-SECTIONS step 3). The
-resolver's printed ids give order; its array governs this write.
+resolver's array sets the order.
 `contracts/pr-sections.json` owns titles, glyphs, fragments and matrix; fill `templates/pr-body/<id>.md`.
 
-That page owns each section's content (*Write for the decision*), the seven-reader cap and the
+PR-SECTIONS defines content (*Write for the decision*), the seven-reader cap and the
 prose budget (*Check every write*). Screenshots stay in the
 [UZF-26 table](../../../docs/WORKFLOW.md#the-uzf-26-evidence-shape); replace all Evidence on rewrite.
 

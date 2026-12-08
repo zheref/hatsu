@@ -195,6 +195,9 @@ handling, and ren neither retries past it nor smooths it over. What ren adds is 
 still run**: a turn that stopped at step 3 is still a turn, and the report names the stop in *Not
 delivered*.
 
+Record any replaced PR and reviewed head in the effort record on discovery
+(WORKFLOW § *Superseded pull requests*). Carry them through handoff and resumption.
+
 ## 3. What each turn produces, and what it never produces
 
 **Produces:** local commits on the effort's branch, a launch result or explicit deferral under
