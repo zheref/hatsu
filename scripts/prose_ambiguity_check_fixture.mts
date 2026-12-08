@@ -153,6 +153,17 @@ try {
     put(root, 'docs/ROSTER.md', `# Roster\n\n| HR id | Q | O | P | Status | S |\n|---|---|---|---|---|---|\n${row('Carried by #71')}\n`);
     expectFinding(root, 'PL-05', /#71/, 'PL-05 a rendered record row still lints what it settles');
   }
+  {
+    const root = base();
+    put(root, 'docs/ruling-records/e--R-2026-11-22-01.json', '{}\n');
+    const row = (settles: string): string => `| <a id="hr-4"></a>**HR-4** · [e--R-2026-11-22-01](ruling-records/e--R-2026-11-22-01.json) | Land it by hand? | (A) Hold it — *the docs name the slugs to type by hand* · (B) Land it — *as written* | picked (B): \`Land it\` | ruled | ${settles} |`;
+    put(root, 'docs/ROSTER.md', `# Roster\n\n| HR id | Q | O | P | Status | S |\n|---|---|---|---|---|---|\n${row('The map lands as written.')}\n`);
+    expectClean(root, 'PL-01 a rendered record row: its question, options and answer are the record\'s text');
+    put(root, 'docs/ROSTER.md', `# Roster\n\n| HR id | Q | O | P | Status | S |\n|---|---|---|---|---|---|\n${row('The slugs are typed by hand.')}\n`);
+    expectFinding(root, 'PL-01', /by hand/, 'PL-01 a rendered record row still lints what it settles');
+    put(root, 'docs/ROSTER.md', `# Roster\n\n| HR id | Q | O | P | Status | S |\n|---|---|---|---|---|---|\n| <a id="hr-4"></a>**HR-4** (ruled) — *Land it by hand?* | the docs name the slugs to type by hand | settled |\n`);
+    expectFinding(root, 'PL-01', /by hand/, 'PL-01 a hand-written ruling row has no record exemption');
+  }
   planted('PL-06', '# P\n\nThe exit was verified live against the binary.\n', /verified live/, 'PL-06 an undated verified-live claim');
   {
     const root = base();

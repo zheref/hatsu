@@ -50,6 +50,7 @@ adoption narrative in the contract.
 | `v0.31.0` | 0.31 | 0.31 | 2026-11-25 | `d766c3e71` | HA-PR-#636 | [§ v0.31.0](#v0310) |
 | `v1.0.0` | 1.0 | 1.0 | 2026-12-04 | this repin commit | HA-PR-#651 | [§ v1.0.0](#v100) |
 | `v1.1.0` | 1.0 | 1.0 | 2026-12-06 | this repin commit | HA-PR-#661 | [§ v1.1.0](#v110) |
+| `v1.2.0` | 1.0 | 1.0 | 2026-12-08 | this repin commit | zheref/nen#742 | [§ v1.2.0](#v120) |
 
 One move had no pin: the minimum rose to 0.16 at `a228b0855` (2026-09-29, `hatsu:limbo`) with
 `pinned_ref` unchanged at `v0.16.0`.
@@ -64,6 +65,15 @@ direct families), 0.21 at the v0.21.0 repin (the floor and nen's gates keys), 0.
 (v0.22.0 moved the floor to 0.22 and Hatsu adopted the list slots and backlog filters), 0.24 at the
 v0.24.0 repin, 0.26 at the v0.26.0 repin (the floor and `nen review ledger`), 0.28 at the v0.28.0 repin (the floor, nen canon lint and the spec family) and 0.30 at the v0.30.0 repin (the floor alone: no new verb).
 
+
+## v1.2.0
+
+[Nen v1.2.0](https://github.com/zheref/nen/releases/tag/v1.2.0) adds the
+Antigravity persona map. The bootstrap moves first so trusted checks can read future
+agent overrides. The existing tiers still work with a 1.0 minimum. Nen’s compatibility floor remains 1.0.
+Tag `6a36a734` points to `dcd10716`. All three binaries matched the release
+manifest. The unchanged bootstrap installed the same macOS arm64 binary
+in a fresh cache and the binary reported `1.2.0`.
 
 ## v1.1.0
 
