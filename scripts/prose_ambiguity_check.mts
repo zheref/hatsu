@@ -359,8 +359,14 @@ function resolveTarget(ctx: Ctx, from: string, target: string): { rel: string | 
 // Render's reference coding is the primary PL-05 mechanism there: it codes a `<repository> #N` the
 // registry resolves in the question, the options and the picked label. This exemption covers only what
 // render cannot code, the maintainer's typed words and a #N with no resolvable repository before it, so
-// a bare #N left in those three cells is the record's. The HR id cell, the status and what it settles
-// are the lead's words and stay linted.
+// a bare #N left in those three cells is the record's. PL-01 is exempt in the same three cells: a
+// question or an option may describe a by-hand alternative the maintainer was shown, and the record is
+// kept word for word, so its words are never rewritten to pass a rule (docs/ROSTER.md HR-422). The HR id cell, the status and what it settles
+// are the lead's words and stay linted under every rule.
+// The exemption reads the row's shape and the linked file's presence (PL-04) only, never the record:
+// that the three cells equal the record is the ruling-record lane's check (`ruling_record.mts check`),
+// so a hand-written row dressed as a rendered one is caught there, not here.
+const RECORD_CELL_RULES = new Set(['PL-01', 'PL-05']);
 const RENDERED_ROW = /^\| <a id="hr-\d+"><\/a>\*\*HR-\d+\*\* · \[[^\]]*\]\(ruling-records\/[^)]*\.json\) \|/;
 function inRenderedRecord(p: Para, off: number): boolean {
   if (p.kind !== 'table' || !RENDERED_ROW.test(p.text)) return false;
@@ -379,7 +385,7 @@ function check(ctx: Ctx, d: Doc): Finding[] {
     const line = lineAt(p, off);
     if (d.retired.has(line) && ctx.c.retired.rules.includes(rule)) return;
     if (isRecord && ctx.c.records.rules.includes(rule)) return;
-    if (rule === 'PL-05' && d.path === ctx.c.rulingsFile && inRenderedRecord(p, off)) return;
+    if (RECORD_CELL_RULES.has(rule) && d.path === ctx.c.rulingsFile && inRenderedRecord(p, off)) return;
     const t = text.replace(/\s+/g, ' ').trim().slice(0, 160);
     out.push({ path: d.path, line, rule, severity: r.severity, text: t, key: `${d.path}\u0000${rule}\u0000${t.toLowerCase()}` });
   };
