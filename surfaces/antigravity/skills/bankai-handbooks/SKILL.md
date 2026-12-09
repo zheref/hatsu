@@ -288,7 +288,7 @@ held (its stack directory is missing) — quoted, never retried as an invocation
 `--canon-root`) fall through to § 1's exit-`2` row, a finding about the command. The form does not verify the pin, so § 0's `describe` gate still runs first. **`portHandbook: null`**
 (stderr `no port handbook for <from>--<to>: no rulings file yet`) reads `port rulings: none` — a port
 that has met no drift, not an error — at a pin below `v0.13.0`, where `CON-13` still has a pair file
-created on first use; **at `v0.13.0` or later, the tag that is to carry the amended `CON-13`
+created on first use; **at `v0.13.0` or later, under the amended `CON-13`
 (zheref/bankai-handbooks#21: every directed pair ships its file), absent is a refusal at exit `2`
 naming the pair and the tag** — this skill's refusal, since nen exits `0` on an absent pair; **a
 present file whose two tables hold no `PT-` row — every pair at `v0.11.0` — reads `port rulings: none
