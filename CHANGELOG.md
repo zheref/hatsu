@@ -2,6 +2,24 @@
 
 All notable changes to Hatsu are documented in this file. Releases follow [Semantic Versioning](https://semver.org/).
 
+## v1.1.3 — Model routing and pull request completion
+
+This release includes [#670](https://github.com/zheref/hatsu/pull/670), [#671](https://github.com/zheref/hatsu/pull/671), [#672](https://github.com/zheref/hatsu/pull/672), [#673](https://github.com/zheref/hatsu/pull/673). Fresh installations use Nen v1.2.0. Hatsu now requires Nen 1.2.
+
+### Changed
+
+- **`hatsu:direct` runs on the November 2026 model map** (the maintainer's rulings of 2026-11-21, `docs/ROSTER.md` HR-409 to HR-421). No routing cell, alias key, tier or escalation moves. Three Google aliases change their model, and every snapshot version is refreshed. On Antigravity, `VISUAL_MAX` is Gemini 4 Carbon (`gemini-4-carbon`, was Argon), `VISUAL_ORCHESTRATOR` is Orchestrator (Neon) (`gemini-pro-orchestrator-neon`, was Gemini 3.1 Pro and the typable `pro`) and `VISUAL_FALLBACK` is Gemini 4 Hydrogen (`gemini-4-hydrogen`, was Flash). Gemini 3.8 Flash remains the economy model and Hydrogen's availability substitute. Use `flash` as a persona key only. The CLI rejects that shorthand and serves `gemini-3.8-flash`. Carbon's availability substitute is Gemini 4 Neon. Argon is no longer routed. Standalone `gemini-4-neon-high` is documented for focused coding. The snapshot now names Claude Fable 5.2, GPT-6.2 Astra, GPT-6.2 Sol and GPT-6.1 Terra; the typable Claude and Codex aliases are unchanged. Taxonomy `max` is spelled `high` on Claude Code (Fable's top band measured about twice the cost for no score gain), on Grok Build (was `xhigh`) and on Antigravity (Carbon's ceiling). The Orchestrator's effort is not adjustable: on agy 1.5.14, `--effort xhigh` exits 1 for `gemini-pro-orchestrator-neon`. `docs/DIRECT-MATRIX.md` is regenerated. Nen v1.2.0 separates agent keys from lead IDs. The generated agents use `pro` for deep and `flash` for fast, restoring the 15 agents previously skipped by the loader. Consumers update their own `models.antigravity` after checking their served availability. Cost and plan: Carbon is offered on Antigravity Ultra and Enterprise only (an AI Pro lead falls to Gemini 4 Neon); Hydrogen lists at $1.50 / $7.50, twice Flash's list price until 2026-12-31 and equal to it from 2027-01-01; the Orchestrator has no published combined price (`docs/DIRECT-MATRIX.md` holds the dated rows).
+- **The model map's review rulings** (`docs/ROSTER.md` HR-423 to HR-425): the original loader failure is recorded in HR-423 and resolved by zheref/nen#741, the 2026-11-21 rows stay ruled as the maintainer's adopted proposal (HR-424), and the ruling template admits one disclosed editorial bracket for a quoted HR id a renumbering moved (HR-425).
+- Use Grok Build for the desktop app and keep the `cursor` adapter key and `.cursor/` paths.
+- Hatsu now requires Nen 1.2 to keep Antigravity agent keys separate from lead model IDs.
+- Hatsu now bootstraps [Nen 1.2](https://github.com/zheref/nen/releases/tag/v1.2.0) so trusted checks can read Antigravity persona overrides. The minimum is 1.2.
+- Apply the HR-422 ruling from the model map review to the trusted prose checker. It preserves quoted questions, choices and answers in generated ruling rows. PL-01 still checks the decision, status and handwritten rows.
+- Hatsu now checks the reviewed head and live disposition of each superseded pull request before reporting an effort complete or offering cleanup.
+
+### Fixed
+
+- Render HR-424 and HR-425 from the original model-map decisions. Preserve the historical text in the records and disclose the renumbered reference in the roster.
+
 ## v1.0.4 — Updated pull request checks and Nen 1.1.0
 
 Fresh installations use [Nen v1.1.0](https://github.com/zheref/nen/releases/tag/v1.1.0). Nen 1.0 remains supported. An older compatible installation reports `BEHIND` (exit 7) when checked against the new pin. See the [1.x upgrade and rollback guide](https://github.com/zheref/hatsu/blob/v1.0.4/docs/UPGRADING-TO-1.md).
