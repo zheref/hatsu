@@ -8,7 +8,7 @@ description: Resolve the right adversarial-test tooling, performance-measurement
 
 `handbooks/quality-baseline.md` (`QA-{n}`), read live from a checkout of the public canon repository
 **`zheref/bankai-handbooks`** at the tag Hatsu's `nen/repos.json` pins (`maintained_tools` → `pinned`,
-`v0.12.0` since the repin of 2026-10-23; the canon home since 2026-09-28, `CON-13`) — Hatsu ships no handbooks of its own —
+`v0.14.0` since the repin of 2026-12-09; the canon home since 2026-09-28, `CON-13`) — Hatsu ships no handbooks of its own —
 is the **single canonical source** for adversarial-QA method, test tooling, and performance budgets. This
 skill is a **resolver**: it resolves *which* tooling, budget thresholds, and rules apply to the repo in
 front of you, and no more. The judgment layer — which `QA-{n}` class applies, a finding's severity, the
@@ -33,7 +33,7 @@ nen repo scenario --repo <path to a checkout carrying nen/repos.json — or sche
 ```
 
 `--repo` is a **path**, not a slug — the checkout whose `nen/repos.json` records the target under
-`consumers[]` with a `scenario`: `zheref/bankai-handbooks`' own registry first (at `v0.12.0`, as at
+`consumers[]` with a `scenario`: `zheref/bankai-handbooks`' own registry first (at `v0.14.0`, as at
 `v0.11.0` and `v0.6.0`, it records **no consumers** — the estate's products are private and a public registry names none), then the
 target's own checkout when it records itself; [`bankai-handbooks`](../bankai-handbooks/SKILL.md) § 1
 carries that order, the verified refusals and the open question it leaves the maintainer. `--target` is the
@@ -79,7 +79,7 @@ declaration PR at that repository's gate, then the resolution re-run.
 
 All three are read from the `zheref/bankai-handbooks` checkout that [`bankai-handbooks`](../bankai-handbooks/SKILL.md)
 § 0 locates or fetches (`$canon`), at the pinned **tag**, never at a branch
-(`git -C "$canon" describe --tags --exact-match` → `v0.12.0` at the repin of 2026-10-23), and never written to from
+(`git -C "$canon" describe --tags --exact-match` → `v0.14.0` at the repin of 2026-12-09), and never written to from
 this skill — a gap is a finding (§ *Rules*). The frozen `<reference-repo>`'s pre-migration `handbooks/` copy
 is not read at all.
 
@@ -108,8 +108,8 @@ the verb — the manifest is deliberately the caller's, per its own `--help` tex
 authors one (conventionally at `docs/Quality/tooling.json`, keyed by scenario, in the shape `nen quality
 tooling` expects — see `docs/ab/bankai-quality.md` § 2.2 for a worked, clearly-labelled constructed
 example transcribed from the live handbook), the values below are the **reference content to seed it
-with**, transcribed from `zheref/bankai-handbooks`' `handbooks/quality-baseline.md` § B (current as of `v0.12.0`: between
-`v0.6.0` and `v0.11.0` the tag's diff of that file touches § A, reserving `QA-26`, and the `Quality-Gate:` note, never §§ B–C; between `v0.11.0` and `v0.12.0` it adds the Electron desktop row to § B and a desktop measurement row to § C, nothing else) — cite
+with**, transcribed from `zheref/bankai-handbooks`' `handbooks/quality-baseline.md` § B (current as of `v0.14.0`: between
+`v0.6.0` and `v0.11.0` the tag's diff of that file touches § A, reserving `QA-26`, and the `Quality-Gate:` note, never §§ B–C; between `v0.11.0` and `v0.12.0` it adds the Electron desktop row to § B and a desktop measurement row to § C, nothing else. The file is unchanged through `v0.14.0`) — cite
 the handbook when reporting a tooling choice, never invent a value, and prefer running the verb the moment
 a manifest exists over reading this table by eye.
 
@@ -243,7 +243,7 @@ Phinks' nor Uvogin's: the plan without `--run` is a read of where the candidate 
 
 ## Rules this resolver still carries
 
-- **Cite findings by rule id, never invent one.** `QA-26` is **reserved** at `v0.11.0` and `v0.12.0` — withdrawn before it
+- **Cite findings by rule id, never invent one.** `QA-26` is **reserved** at `v0.11.0` through `v0.14.0` — withdrawn before it
   merged, its rule is `SP-14` in `handbooks/spec/authoring.md` — so a report never cites it. A gap no `QA-{n}` covers is a canon question — a
   `bankai:handbook-question` against `zheref/bankai-handbooks`, landing as a canon-lane PR the human merges
   at **G4** (`CON-37`), never authored by this skill as a side effect of a run, and never against the frozen
@@ -256,7 +256,7 @@ Phinks' nor Uvogin's: the plan without `--run` is a read of where the candidate 
 - **Measurement is tool-pinned per scenario** (`QA-12`) — a cross-tool number is a `diagnostic`, never a
   budget check, and stays labelled as one.
 - **The verdict marker is `Quality-Gate:`, never `Verdict:`** (`QA-21`) — that marker is reserved for the
-  CI review gates (Sasuke, Tenma, the design reviewer — named by role since handbook set v0.7, read here at `v0.12.0`) that still run in the consuming product repos' own CI today, and
+  CI review gates (Sasuke, Tenma, the design reviewer — named by role since handbook set v0.7, read here at `v0.14.0`) that still run in the consuming product repos' own CI today, and
   a quality report must never collide with it. This resolver produces the tooling choice and the
   threshold/method-block computations that feed that line; Phinks emits it, per his own file.
 - **No LLM-improvised fallback for a Nen-owned operation, ever.** If `nen` is unavailable and the

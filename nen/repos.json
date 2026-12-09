@@ -15,8 +15,8 @@
     {
       "repo": "zheref/bankai-handbooks",
       "role": "Canonical handbooks, constitution and shared agent conventions (CON-13) -- the canon Hatsu resolves live and mirrors into consumers",
-      "pinned": "v0.12.0",
-      "pinnedSha": "5f0b2f4b2d481be3049018825f302416ea1ce93c"
+      "pinned": "v0.14.0",
+      "pinnedSha": "72bf81001ae09c04dd4042abbf54f364bfb9caf8"
     },
     {
       "repo": "zheref/akatsuki-ai",
