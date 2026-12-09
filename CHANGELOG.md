@@ -2,6 +2,14 @@
 
 All notable changes to Hatsu are documented in this file. Releases follow [Semantic Versioning](https://semver.org/).
 
+## v1.1.4 — Bankai Handbooks v0.14.0
+
+[Hatsu #675](https://github.com/zheref/hatsu/pull/675) updates the shared pin to [Bankai Handbooks v0.14.0](https://github.com/zheref/bankai-handbooks/releases/tag/v0.14.0). Hatsu still requires Nen 1.2 and installs v1.2.0.
+
+### Changed
+
+- Resolve Bankai Handbooks v0.14.0 for Grok Build naming, Gemini tiers and Expo SDK 55 guidance. The five baseline handbooks and quality tooling table are unchanged in scope.
+
 ## v1.1.3 — Model routing and pull request completion
 
 This release includes [#670](https://github.com/zheref/hatsu/pull/670), [#671](https://github.com/zheref/hatsu/pull/671), [#672](https://github.com/zheref/hatsu/pull/672), [#673](https://github.com/zheref/hatsu/pull/673). Fresh installations use Nen v1.2.0. Hatsu now requires Nen 1.2.
