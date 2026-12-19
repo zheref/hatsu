@@ -31,7 +31,7 @@ that already has the plugin installed** — no error, no warning, the fix ships 
 surface is `.claude-plugin/**`, `.codex-plugin/**`, `claude/**`, `nen/**`, `contracts/**`, `hooks/**`, `templates/**`, `surfaces/**`,
 `.mcp.json`, the shipped docs (`docs/ROSTER.md`, `docs/delegation-grammar-DRAFT.md`, `docs/WORKFLOW.md`,
 `docs/DISCOVERY.md`, `docs/LAUNCH-MIGRATION.md`, `docs/AGENT-ATTRIBUTION.md`, `docs/STANDALONE-ENTRY.md`,
-`docs/GATE-CONFIGURATION.md`, `docs/PROCESS.md`, `docs/SURFACES.md`, `docs/using/README.md`, `docs/using/mirrors.md`,
+`docs/GATE-CONFIGURATION.md`, `docs/PROCESS.md`, `docs/SURFACES.md`, `docs/BANKAI-IDE-CANON.md`, `docs/using/README.md`, `docs/using/mirrors.md`,
 `docs/PUBLIC-REDACTION.md`, `docs/personas/**`) and every
 runtime script an installed copy executes (`scripts/surface_bootstrap.sh`, `scripts/surface_marker.sh`, `scripts/nen_global.sh`,
 `scripts/branch_authorship_check.sh`, `scripts/hatsu_plugin_update.sh`,

@@ -19,6 +19,10 @@ and dated transcripts remain unchanged.
 
 ---
 
+## Project-lifecycle work modes
+
+`nen/workflow.json` → `lifecycle.mode` (`mvp-vibe` \| `mvp-local` \| `production`) selects delivery strictness. **Gon** owns `mvp-vibe`, **Killua** owns `mvp-local`, **Kurapika** owns `production` (the formal process below). Absent reads `production`. Graduation to `production` is the maintainer's word after a public MVP ship (`docs/PROCESS.md` § *Project-lifecycle work modes*).
+
 ## Kurapika — the lead persona
 
 **`claude/agents/kurapika.md`** · summoned with **`/kurapika`** (`claude/commands/kurapika.md`) · badge 🟨 ·
@@ -49,7 +53,7 @@ workspace branch isolation (`Workspace: "branch"`).
 
 ## The independents
 
-**Twelve independents' definitions stand in `claude/agents/` beside Kurapika's (the four intake examiners stand apart, § *The intake examiners*): eleven ratified, and one — Illumi —
+**Thirteen independents' definitions stand in `claude/agents/` beside Kurapika's (the four intake examiners stand apart, § *The intake examiners*): twelve ratified, and one — Illumi —
 *provisioned* rather than ratified, marked as such in its own row and in its own file.** Every reviewer
 among them reads one shared preamble first, [`claude/agents/_review-preamble.md`](../claude/agents/_review-preamble.md),
 which is not itself an agent. Each carries a
@@ -61,7 +65,8 @@ the ruling of 2026-09-30. **Shizuku lands at `v0.108.0`** on the ruling of 2026-
 
 | Agent | Definition | Discipline | Status |
 |---|---|---|---|
-| **Gon** | `claude/agents/gon.md` | **Mission-scoped trusted delegate.** May cross named human gates *only* under an explicit per-run grant. He always asks: **what is the mission · which gates may I cross · under what conditions** — plus when the grant expires and where it is logged. | **Ratified as an agent.** His delegation grammar is **NOT** ratified — see below. |
+| **Gon** | `claude/agents/gon.md` | **Interactive IDE vibe coding (`lifecycle.mode` `mvp-vibe`).** Punch-by-punch beside the maintainer in the Bankai IDE Canon IDE; small rapid iterations; then asks whether to merge locally or open a formal PR, never forced. Entry: [`hatsu:jajanken`](../claude/skills/jajanken/SKILL.md). | **Ratified.** His delegation grammar is **NOT** ratified — see below. He crosses no production gate. |
+| **Killua** | `claude/agents/killua.md` | **Fast local agentic MVP (`lifecycle.mode` `mvp-local`).** Agent window; the maintainer stays out of the code. Local authoring, local AI review, local merge to integration/trunk. No PR/network/CI by default. Entry: [`hatsu:godspeed`](../claude/skills/godspeed/SKILL.md). | **Ratified** on the ruling of 2026-12-19; definition landed at `v1.2.0`. |
 | **Hisoka** | `claude/agents/hisoka.md` | **UI/UX review + quality measurement, before a PR is posted.** Cites `UX-1`–`UX-12` by rule id; checks the `UZF-26` visual-evidence set and the Design Direction; measures the cheap objective things — contrast ratios, target sizes, type scale, reduced-motion, artifact delta — on the human's own machine. | **Ratified** |
 | **Phinks** | `claude/agents/phinks.md` | **Adversarial pre-release QA — the proven-finding discipline.** From `v0.5.0` also a **`hanten` routing target**, pre-PR, on a release-adjacent change set (§ *Rulings*, 6). All eight `QA-2` hypothesis classes, a disposition recorded for every one (`QA-3`), and nothing filed that is not proven (`QA-1`): a committed test failing **3/3** against the candidate, or a measured number with its method block. Owns the advisory `Quality-Gate:` line (`QA-21`). | **Ratified** |
 | **Uvogin** | `claude/agents/uvogin.md` | **Performance tests — the fixed seven metrics, method blocks, baselines.** `QA-11`'s P1–P7 on every pre-release run, with `QA-12`'s pinned tooling, `QA-13`'s regression thresholds and absolute ceilings, `QA-14`'s in-repo baselines, and `QA-15`'s five-field method block. | **Ratified** |
@@ -787,27 +792,18 @@ declared report variant with no caller.
 
 ---
 
-## 🔶 OPEN — Killua, and the rest of Illumi's row
+## 🔶 OPEN — the rest of Illumi's row
 
-> **These rows are OPEN sub-decisions. The ruling is G4-class and it has not been made.** This is
-> **OPEN-1** of the ratified migration plan, decided when Hatsu's agent definitions are authored — and it is
-> the **maintainer's** call, not this repository's. What follows is recorded **verbatim as proposals**.
-> **Killua has no definition in `claude/agents/` and may not be acted as. Illumi has one, and it covers the
-> ruled half only** — the loop engines below are outside it and he may not be acted as on them.
+> **Illumi's unruled half remains OPEN.** Killua's row closed on 2026-12-19: he is the `mvp-local`
+> persona, definition at `claude/agents/killua.md`. Illumi has a definition, and it covers the
+> ruled half only — the loop engines below are outside it and he may not be acted as on them.
 
 | Agent | **Proposed** role | Status |
 |---|---|---|
 | **Illumi** — the unruled half | *Proposed:* the long-running loop **engines**: `backlog-loop`, `futon`, `senkei` (needle control of many bodies at once) | **STILL OPEN.** The ruling of 2026-09-09 provisioned him for `en`'s long watch **and nothing else**; his definition ([`../claude/agents/illumi.md`](../claude/agents/illumi.md)) refuses these three by name |
-| **Killua** | *Proposed:* delegate-run watchdog paired with Gon — a Gon mission never runs unwatched — plus fast single-object interventions | **OPEN** — no definition, and none implied by Illumi's |
 
-**Killua's row touches Gon's grammar and must not be collapsed into it.** If ratification adopts the
-pairing, `watched` becomes a **mandatory** condition on every Gon grant; if it does not, `watched` stays
-optional or is dropped. **Neither is assumed.** The delegation-grammar draft records this dependency in its
-§5 and settles nothing.
-
-**What to do when work arrives that plainly wants one of them:** do it in the fitting Kurapika mode and
-**name the gap**. Naming it is what eventually gets the ruling made. Standing up the agent instead closes an
-open question with nobody deciding it.
+**What to do when work arrives that plainly wants Illumi's unruled engines:** do it in the fitting Kurapika mode and
+**name the gap**.
 
 ---
 
@@ -914,8 +910,8 @@ fixed shape and crosses no gate, and **Shalnark** hands his pass / fail / not-te
 
 | Item | What is open | Where it is decided |
 |---|---|---|
-| **OPEN-1** | Illumi's and Killua's final roles | **PARTIALLY RULED 2026-09-09** (§ *Rulings*, 5): Illumi is **provisioned** for `en`'s long watch, and his definition landed at `v0.5.0` scoped to exactly that. His other proposed engines — `backlog-loop`, `futon`, `senkei` — **and the whole of Killua's row, remain OPEN**: a G4-class ruling by the maintainer, **unmade**. Provisioned is not ratified. |
-| **OPEN-2** | Gon's delegation-grammar clause | **Untouched.** Drafted here; ratified with the P3 constitution in the migration tracker (private). **Until then, Gon crosses no gate.** |
+| **OPEN-1** | Illumi's and Killua's final roles | **PARTIALLY RULED 2026-09-09** (§ *Rulings*, 5): Illumi is **provisioned** for `en`'s long watch. **FURTHER RULED 2026-12-19:** Killua is the `mvp-local` persona; definition at `v1.2.0`. Illumi's other proposed engines — `backlog-loop`, `futon`, `senkei` — **remain OPEN**. |
+| **OPEN-2** | Gon's delegation-grammar clause | **Untouched.** Drafted here; ratified with the P3 constitution in the migration tracker (private). **Until then, Gon crosses no production gate.** |
 | **OPEN-3** | Genei Ryodan bench adoption — which profiles activate, and when | **PARTIALLY RULED 2026-09-09** (§ *Rulings*, 4): **Feitan** (security only) and **Chrollo** (architecture and handbook conformance) are activated, definitions at `v0.5.0`. **FURTHER RULED 2026-09-19** (§ *Rulings of 2026-09-19 — Nobunaga, Shalnark, the review preamble*): **Shalnark** is activated as the optional post-merge UI validation automator, reachable only through `hatsu:black-voice`, definition at `v0.42.0`; **Nobunaga**, never benched, is activated as the general code reviewer in the same ruling. **FURTHER RULED 2026-10-13** (§ *Rulings of 2026-10-13*, 4): **Shizuku** is activated as cleanup, reachable only through `hatsu:cleanup`, definition at `v0.108.0`. The other **three** profiles — Machi, Kortopi, Pakunoda — remain **bench doc only**, unscheduled. |
 | **OPEN-4** | Who challenges a product brief adversarially, under what contract and what cap — [`emperor-time`](../claude/skills/emperor-time/SKILL.md) § 4 | **RULED 2026-10-20/21** (§ *Rulings of 2026-10-20 — the SDD assessment sitting* and § *Rulings of 2026-10-21 — the SDD sitting's follow-up questions*): **(a) who** — [HR-14](#hr-14), reversed by [HR-23](#hr-23): a dedicated intake cast, never a code reviewer, the Hunter Exam examiners ([HR-24](#hr-24)), every matching examiner ([HR-25](#hr-25)), Satotz for anything unmapped ([HR-26](#hr-26)), Menchi — renamed **Bisky** by [HR-38](#hr-38) — for the Design Direction ([HR-27](#hr-27)), Satotz challenging it ([HR-31](#hr-31)); **(b) the contract** — [HR-18](#hr-18), a brief-challenge mode in the review preamble, shared machinery and isolated roles ([HR-28](#hr-28)); **(c) the cap and its ledger** — [HR-19](#hr-19), reversed by [HR-29](#hr-29): no count, until the brief is fulfilled, each criterion ideally testable, stalled examiners dropping out until none remains and the maintainer is asked, a decline filing the open questions ([HR-30](#hr-30), [HR-33](#hr-33), [HR-32](#hr-32)), the stall's test and its human-gate row ([HR-35](#hr-35), [HR-36](#hr-36)), a dropped examiner's unsettled challenges open questions ([HR-37](#hr-37)); the key's shape — [HR-21](#hr-21), a map from artifact to persona; the Design Direction's return shape — [HR-38](#hr-38); a passed examiner re-activated by a later amendment, sibling specs cited by path only, the name kept — [HR-39](#hr-39), [HR-40](#hr-40), [HR-41](#hr-41). **Closed.** **Landed at `0.131.0`**: the four definitions and § *The intake examiners* (HR-24); `intake.challenger` with its four catalogue rows and Hatsu's value written by `config_values.sh set`, `docs/config/workflow.json.md`, the `intake-challenger` row rewritten to read it and the `intake-stall` row added; the preamble's § 10 (HR-18); `emperor-time` §§ 3, 4 and 6, with the loop in full at [`docs/INTAKE-CHALLENGE.md`](INTAKE-CHALLENGE.md); ROSTER § *Kurapika*'s Specialist row; `README.md`'s persona table, agent count and diagram; the lines in `README.md`, `claude/skills/README.md` and `docs/STANDALONE-ENTRY.md`. HR-23's interim has ended. Opened 2026-10-19 (the item as opened, kept unchanged; its *until ruled* means *until the key lands*): `hanten`'s reviewers are routed by `nen review scopes` over a change set, and a scope claiming no path is refused by `nen schema check` at `0.22.0` (*"names no paths. A scope that claims nothing can never be raised by any diff"*), so a brief's challenger is a declared value, not a scope. Kurapika never reviews his own work (`claude/agents/kurapika.md` § *Hard limits*). Three questions, drafted as the picker on the PR that landed the skill: **(a) who** — ⭐ **A** Nobunaga (adversarial reading, scope completeness) · **B** Phinks (the `QA-2` hypothesis classes, over a brief) · **C** Chrollo; **(b) under what contract** — whether a reviewer persona may be raised outside `hanten` at all, and the return shape (the preamble's § 4 with `path` = the brief's field, or a declared brief-challenge mode in the preamble); **(c) the cap and its ledger** — the skill ships two rounds counted nowhere. The declared home proposed: `nen/workflow.json` → `intake.challenger`, a Hatsu-own key on the `aiReviewers` precedent — read from the **session's** checkout (who challenges is Hatsu policy, not consumer policy), value set `{nobunaga, phinks, chrollo}` with its `$intake` annotation and catalogue row, an out-of-set value re-asking. Until ruled, `nen/decisions.json` row `intake-challenger` asks once per run and the answer binds that run only, **never written**. |
 | **AK OPEN-4** | Hidan's activation — the Akatsuki CI repository's own `OPEN-4`, a different register from Hatsu's `OPEN-4` above, recorded here because Hatsu installs the tier | **RULED 2026-10-19 per consumer** (§ *Rulings of 2026-10-19 — the CI reviewers tier*, 3): asked at install by `kuchiyose`, recorded in the consumer's `ci.rulings.hidan`. **Closed.** |

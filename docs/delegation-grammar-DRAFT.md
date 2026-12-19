@@ -200,14 +200,12 @@ is a grant both parties understood the same way.
 
 ## 5 · The watchdog question is OPEN-1, not this one
 
-The plan proposes **Killua** as the delegate-run watchdog — *"a Gon mission never runs unwatched"* — paired
-with Gon. That is a **proposal** under **OPEN-1**, whose ruling is G4-class and unmade; Killua's role is
-recorded as OPEN in `ROSTER.md`.
+The plan proposed **Killua** as the delegate-run watchdog — *"a Gon mission never runs unwatched"* — paired
+with Gon. That pairing was **not** adopted. The ruling of 2026-12-19 closed Killua's row: he is the
+`mvp-local` persona (`claude/agents/killua.md`). Illumi's unruled engines remain OPEN-1.
 
-The two open items touch and must not be collapsed. If ratification adopts the pairing, `watched` becomes a
-**mandatory** condition on every grant rather than an optional one, and §2.3's table changes. If it does
-not, `watched` stays optional or is dropped. **Neither is assumed here.** Nothing in this draft may be read
-as having settled OPEN-1.
+The two items touched and were not collapsed. `watched` stays optional or is dropped; it is not a
+mandatory condition on every Gon grant. Nothing in this draft may be read as having settled OPEN-2.
 
 ---
 

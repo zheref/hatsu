@@ -31,6 +31,22 @@ effort edits by the missing section's name, and never fails a skill no effort to
 predates the check is fixed when an effort next edits it. Keys and exits:
 [`config/skill-shape.json.md`](config/skill-shape.json.md).
 
+## Project-lifecycle work modes
+
+Three strictness modes, driven by `nen/workflow.json` → `lifecycle.mode`. Absent reads `production`,
+said out loud. Kurapika's six Nen-type work-modes are unchanged; this key selects **how strictly**
+delivery runs.
+
+| `lifecycle.mode` | Persona | Entry | What runs |
+|---|---|---|---|
+| `mvp-vibe` | **Gon** | [`hatsu:jajanken`](../claude/skills/jajanken/SKILL.md) | Interactive IDE vibe coding beside the maintainer. Punch-by-punch. PR optional, never forced. |
+| `mvp-local` | **Killua** | [`hatsu:godspeed`](../claude/skills/godspeed/SKILL.md) | Agent window. Local authoring, local AI review, local merge to integration/trunk. No PR, network or CI by default. |
+| `production` | **Kurapika** | [`hatsu:emperor-time`](../claude/skills/emperor-time/SKILL.md) then the formal loop | PRs, AI + human review rounds, full CI gates. The existing Hatsu delivery process. |
+
+**Graduation.** After an MVP has shipped publicly, the maintainer sets `lifecycle.mode` to
+`production`. `mvp-vibe` and `mvp-local` never graduate themselves. Debug in the fast modes is
+[`hatsu:mangekyo`](../claude/skills/mangekyo/SKILL.md) and the [`Bankai IDE Canon`](BANKAI-IDE-CANON.md).
+
 ## Standalone entry
 
 **Shared policy (`docs/*.md`) lives at the Hatsu plugin root that `ten` prints**, and every

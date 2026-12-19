@@ -622,5 +622,10 @@
       "minutes": 480,
       "tokens": 4000000
     }
+  },
+  "lifecycle": {
+    "mode": "production",
+    "$mode": "one of: mvp-vibe | mvp-local | production",
+    "$comment": "Project-lifecycle strictness (PROCESS § Project-lifecycle work modes). mvp-vibe: Gon, interactive IDE vibe coding, PR optional. mvp-local: Killua, Agent-window local authoring, local review, local merge, no PR/CI by default. production: Kurapika's formal delivery (PRs, AI + human review, full CI). Absent reads production, said out loud. Hatsu's own value is production: this plugin has shipped publicly. Graduation from either MVP mode to production is the maintainer's word after a public MVP ship. nen schema check tolerates the block."
   }
 }

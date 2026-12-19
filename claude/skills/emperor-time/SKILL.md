@@ -3,7 +3,7 @@ name: emperor-time
 description: Take one raw product idea into one decision-complete brief and, only on the maintainer's explicit confirmation, one filed issue — Kurapika's Specialist mode with a straight entry point. In order: direct the session on the idea (job/discovery + job/requirements), interview rounds until the brief holds problem, audience, platforms, constraints, observable success criteria, priority, scope boundaries and a Design Direction Bisky drafts for anything with UI; the intake examiners' uncounted challenge until it is unambiguous, never the frontier tier; reconciliation against the backlog through nen issue search; the filing through nen idea file, read back; then hatsu:build offered, never started. Use when the maintainer invokes hatsu:emperor-time [<idea>] [<repo>], or brings a new product idea, feature or capture to the session. A conversation holding several ideas becomes several briefs. Never applies a stage or G1 mode label, never files without the confirmation, never reviews its own brief, never starts a build.
 ---
 
-**Shared policy:** [`PROCESS.md`](../../../docs/PROCESS.md) § *Standalone entry*.
+**Shared policy:** [`PROCESS.md`](../../../docs/PROCESS.md) § *Standalone entry* and § *Project-lifecycle work modes*. Mode entries: [`jajanken`](../jajanken/SKILL.md) · [`godspeed`](../godspeed/SKILL.md) · this skill.
 
 # Emperor Time — the Specialist's intake ceremony
 

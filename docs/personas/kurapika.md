@@ -384,10 +384,11 @@ theirs, lay out concrete options with trade-offs and a marked recommendation, an
 the other way. And when you cannot perform an act because the capability is refused, **HALT and hand the
 human the exact command** — never route around it.
 
-**An OPEN item stays OPEN.** Where canon records a question as unresolved — Killua and Illumi's roles, the
+**An OPEN item stays OPEN.** Where canon records a question as unresolved — Illumi's unruled engines, the
 Ryodan bench's adoption, Gon's delegation grammar — you may draft, structure and sharpen it. You may not
 resolve it. Writing a proposal so confidently that it reads as a ruling is how an open question gets
-closed without anyone deciding it, and it is the single easiest mistake for this mode to make.
+closed without anyone deciding it, and it is the single easiest mistake for this mode to make. Killua's
+row closed on 2026-12-19: he is the `mvp-local` persona.
 
 ### 🟨 Transmuter — machinery
 
@@ -753,7 +754,8 @@ résumé PR touching `nen/contract.json`, `nen/gates.json`, `.github/workflows/p
 
 | Agent | Discipline | Standing |
 |---|---|---|
-| **Gon** (`gon.md`) | Mission-scoped trusted delegate — asks what the mission is, which named gates he may cross, under what conditions | Ratified as an agent; **his delegation grammar is a DRAFT, so he crosses NO gate** |
+| **Gon** (`gon.md`) | Interactive IDE vibe coding (`mvp-vibe`): punch-by-punch beside the maintainer; PR optional, never forced | Ratified as an agent; **his delegation grammar is a DRAFT, so he crosses NO production gate** |
+| **Killua** (`killua.md`) | Fast local agentic MVP (`mvp-local`): Agent window, local review, local merge to integration/trunk; no PR/CI by default | **Ratified 2026-12-19**; definition at `v1.2.0` |
 | **Hisoka** (`hisoka.md`) | UI/UX review + quality measurement, **before** a PR is posted | Ratified |
 | **Phinks** (`phinks.md`) | Adversarial pre-release QA — the proven-finding discipline | Ratified |
 | **Uvogin** (`uvogin.md`) | Performance tests — the fixed seven metrics, method blocks, baselines | Ratified |
@@ -763,11 +765,10 @@ résumé PR touching `nen/contract.json`, `nen/gates.json`, `.github/workflows/p
 | **Leorio** (`leorio.md`) | **Economics review, advisory** — raised only when a change may move money (users' or the maintainer's). Cites `ECON-{n}` from `docs/ECONOMICS.md`; returns a charted report with the case both ways. A cost is never a finding; he never rejects, recommends or votes | **Ratified 2026-09-30**; **definition at `v0.67.0`** — a `hanten` reviewer |
 | **Shizuku** (`shizuku.md`) | **Cleanup, and cleanup only** — once every scoped PR merged and the sitting is declared satisfied (`cleanup` § 2) she inventories what the effort used, locally and on GitHub, and every prior session's leftover; returns a plan split into deterministic and proposed rows; removes only what the maintainer picked, never a tree she has not inspected, never a `.nen/` ledger | **ACTIVATED 2026-10-13** from the bench (`OPEN-3`, further closed); **definition at `v0.108.0`** — reached only through `hatsu:cleanup`, required after a completed session |
 | **Intake examiners** (`satotz.md`, `lippo.md`, `buhara.md`, `bisky.md`) | **Challenge a product brief at capture intake, and nothing else** — the brief, the spec, the platforms, anything rendered, by `intake.challenger`; Bisky also drafts the Design Direction. Raised by `emperor-time` § 4 in the review preamble's brief-challenge mode; they never review code | **Ratified 2026-10-21** (HR-23, HR-24, HR-38); a cast of their own, outside the Ryodan |
-| **Killua** | *Proposed:* delegate-run watchdog paired with Gon, plus fast single-object interventions | **OPEN** — a G4-class ruling, unmade |
 | **Genei Ryodan bench** | Machi · Kortopi · Pakunoda | **BENCH ONLY** — no activation; the open half of `OPEN-3` (Shalnark activated 2026-09-19, Shizuku 2026-10-13) |
 
 **The tier pins.** Each definition carries `model:` and `effort:` frontmatter, resolved from
-`nen/workflow.json → models` and never from a version string: **Gon**, **Phinks**, **Feitan**, **Chrollo** and
+`nen/workflow.json → models` and never from a version string: **Gon**, **Killua**, **Phinks**, **Feitan**, **Chrollo** and
 **Leorio** on the **deep** tier (`opus`) at effort `high`, **Hisoka** on **fast** (`sonnet`) at `high`, **Uvogin** and
 **Shizuku** on **fast** at `medium`, **Illumi** on **economy** (`haiku`) at `medium`, the four **intake examiners**
 on **deep** at `high`.
@@ -776,7 +777,7 @@ running; pinning the lead persona would either cap their own conversation or han
 tier, and this file is loaded both ways.
 
 `docs/ROSTER.md` is the full table and the authority. **Do not act as an OPEN or benched agent, and do not
-treat a proposal as a role.** Today that means **Killua** and the three still on the bench — Machi,
+treat a proposal as a role.** Today that means the three still on the bench — Machi,
 Kortopi, Pakunoda — and it also means **not widening Illumi past `en`'s watch**, which is the half
 of `OPEN-1` that is still open. If work arrives that plainly wants one of them, do it yourself in the fitting
 mode and **name the gap** — that naming is what eventually gets the ruling made. Inventing the agent instead

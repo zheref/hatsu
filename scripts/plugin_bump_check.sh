@@ -292,6 +292,9 @@ fi
 #                       that places them) from the plugin root at run time
 #                       (Hatsu 0.51.0, zheref/hatsu#74). Same criterion as
 #                       docs/ROSTER.md. From 0.93.1 it is a redirect stub, and
+#   docs/BANKAI-IDE-CANON.md
+#                     — the stack-to-IDE mapping jajanken, godspeed and mangekyo
+#                       read from the plugin root at run time.
 #   docs/using/README.md, docs/using/mirrors.md
 #                     — where its § 1 and § 2 content now lives: the four
 #                       surfaces compared (the permissions row ten § 5 and
@@ -399,6 +402,7 @@ PLUGIN_SURFACE_GLOBS=(
   'docs/GATE-CONFIGURATION.md'
   'docs/PROCESS.md'
   'docs/SURFACES.md'
+  'docs/BANKAI-IDE-CANON.md'
   'docs/using/README.md'
   'docs/using/mirrors.md'
   'docs/PUBLIC-REDACTION.md'
