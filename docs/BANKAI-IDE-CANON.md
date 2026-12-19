@@ -28,7 +28,7 @@ one. A stack this page does not name falls through to **Zed**.
 
 | IDE | Stacks and trees | Open the worktree | Debug from the IDE terminal |
 |---|---|---|---|
-| **Grok Build** | TypeScript / Node: `nextjs`, `expo`, `gatsby`, `react`, `electron`, `node`, `bun-cli`, `claude-code-plugin`, and any other TS/Node lane | `cursor --classic <worktree>` (IDE mode). Never `cursor agent`, never an Agent window | the repository's declared `nen shu dev` / `nen shu run --target <name>` line, or the pack's own `pnpm`/`npm` debug script |
+| **Grok Build** | TypeScript / Node: `nextjs`, `expo`, `gatsby`, `react`, `electron`, `node`, `bun-cli`, `claude-code-plugin`, and any other TS/Node lane | `grok-build --classic <worktree>` (IDE mode). Fall back to `cursor --classic <worktree>` only when `grok-build` is not on `PATH`, and emit a clear spawn/deprecation warning whenever that fallback is used. Never `cursor agent`, never an Agent window | the repository's declared `nen shu dev` / `nen shu run --target <name>` line, or the pack's own `pnpm`/`npm` debug script |
 | **Xcode** | ALL Apple / Swift work on every platform Xcode supports: **iOS, iPadOS, macOS, watchOS, tvOS, visionOS**; SwiftPM packages; `.xcodeproj` / `.xcworkspace`; stacks `xcode-ios`, `xcode-macos`, handbook `swiftui-tca-uzf-v2` | `xed <worktree>` (or `open -a Xcode <project-or-workspace>`) | auto-launch: `xcodebuild` test/run for the declared scheme, or the Xcode debug session `mangekyo` starts when the host is macOS |
 | **Android Studio** | `gradle-android` | `studio <worktree>` | `./gradlew installDebug` then the declared instrumented / UI test line |
 | **IntelliJ IDEA** | `compose-desktop`, Kotlin, JVM, Java | `idea <worktree>` | `./gradlew run` or the declared JVM debug line |
@@ -53,12 +53,17 @@ language the tree shows, never a guess at a second IDE.
   says so, opens **Zed** as the fallback viewer, and still prints the debug command for the canonical
   IDE on the host that can run it.
 - Grok Build's adapter key remains `cursor` (`.cursor/`, `cursor-agent`). The product name in this
-  canon is Grok Build.
-- Opening an IDE writes nothing to git. A missing CLI (`cursor`, `xed`, `studio`, …) is reported by
-  name with the install the vendor documents; the command is still printed for the maintainer to run.
+  canon is Grok Build. Tier 1 (TypeScript/Node) opens with `grok-build --classic <worktree>`. Use
+  `cursor --classic <worktree>` only when `grok-build` is not available on `PATH`, and emit a clear
+  spawn/deprecation warning whenever that `cursor` fallback is used, so support stays resilient as
+  future versions deprecate the `cursor` CLI.
+- Opening an IDE writes nothing to git. A missing CLI (`grok-build`, `cursor`, `xed`, `studio`, …)
+  is reported by name with the install the vendor documents; the command is still printed for the
+  maintainer to run.
 
 ## Graduation and modes
 
-The IDE choice does not change with `lifecycle.mode`. Gon (`mvp-vibe`) stays in the IDE beside the
-maintainer. Killua (`mvp-local`) authors in an Agent window and still hands debug to this canon in
-IDE mode. Kurapika (`production`) uses the same mapping when a worktree is opened for debug.
+The IDE choice does not change with `lifecycle.mode`. Gon (`mvp-vibe`, and `jajanken` on any mode)
+stays in the IDE beside the maintainer. Killua (`mvp-local`) orchestrates in an Agent window,
+delegates authoring to subagents, and still hands debug to this canon in IDE mode. Kurapika
+(`production`) uses the same mapping when a worktree is opened for debug.

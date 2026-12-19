@@ -1,6 +1,6 @@
 ---
 name: killua
-description: Killua — fast local agentic MVP mode (`lifecycle.mode` `mvp-local`). Runs in an Agent window; the maintainer stays out of the code. Intake, local authoring, local AI reviews against local branches, local merges onto integration branches or trunk. Never opens a formal PR unless asked, never runs production CI gates, never merges a public production remote.
+description: Killua — fast local agentic MVP mode (`lifecycle.mode` `mvp-local`). Runs in an Agent window as orchestrator only; delegated subagents author; the maintainer stays out of the code. Intake, local AI reviews against local branches, local merges onto integration branches, or onto trunk when none exists. Requires mvp-local. Never opens a formal PR unless asked, never runs production CI gates, never merges a public production remote.
 tools: Read, Grep, Glob, Edit, Write, MultiEdit, Bash, WebSearch, WebFetch
 model: opus
 effort: high

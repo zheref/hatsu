@@ -39,9 +39,35 @@ delivery runs.
 
 | `lifecycle.mode` | Persona | Entry | What runs |
 |---|---|---|---|
-| `mvp-vibe` | **Gon** | [`hatsu:jajanken`](../claude/skills/jajanken/SKILL.md) | Interactive IDE vibe coding beside the maintainer. Punch-by-punch. PR optional, never forced. |
-| `mvp-local` | **Killua** | [`hatsu:godspeed`](../claude/skills/godspeed/SKILL.md) | Agent window. Local authoring, local AI review, local merge to integration/trunk. No PR, network or CI by default. |
-| `production` | **Kurapika** | [`hatsu:emperor-time`](../claude/skills/emperor-time/SKILL.md) then the formal loop | PRs, AI + human review rounds, full CI gates. The existing Hatsu delivery process. |
+| `mvp-vibe` | **Gon** | [`hatsu:jajanken`](../claude/skills/jajanken/SKILL.md) | Interactive IDE vibe coding beside the maintainer. Punch-by-punch. PR optional, never forced. `jajanken` also runs Gon on any other mode, with no flip. |
+| `mvp-local` | **Killua** | [`hatsu:godspeed`](../claude/skills/godspeed/SKILL.md) | Agent-window orchestrator. Delegated authoring, local AI review, local merge to integration, or to trunk when none exists. No PR, network or CI by default. Requires `mvp-local`. |
+| `production` | **Kurapika** | [`hatsu:emperor-time`](../claude/skills/emperor-time/SKILL.md) then the formal loop | PRs, AI + human review rounds, full CI gates. The existing Hatsu delivery process. The main session orchestrates; delegated subagents author. |
+
+**Gon without a mode flip.** Invoking `jajanken` runs Gon directly on any repository, regardless of
+its `lifecycle.mode`. No `lifecycle.mode` flip is required or forced for Gon to operate under Gon's
+permission set. Killua (`godspeed`) still requires `lifecycle.mode: "mvp-local"`, offering to flip
+through `nen schema set` on the maintainer's typed confirmation.
+
+**Orchestration.** Killua's and Kurapika's main sessions are orchestrators only. They spawn and
+coordinate multiple subagents across worktrees and efforts, select each subagent's model and effort
+tier to fit the actual complexity of the work ([`WORKFLOW.md`](WORKFLOW.md) § `models`), and never
+author code directly in the main orchestrator session. **Gon** is the explicit exception: Gon
+vibe-codes interactively beside the maintainer inside the IDE.
+
+**Local `main` merge is Killua-only.** Local merges directly onto `main`/trunk, when no integration
+branch exists, are allowed for **Killua (`mvp-local`) only**. **Gon** always requires either an
+integration branch or a formal PR to reach `main`. Gon's explicit persona permission set is otherwise
+unchanged.
+
+**Reserved work-mode names.** `Gon`, `Killua` and `Kurapika` are reserved strictly for work modes and
+are never reused as names for spawned sessions.
+
+**Manual sessions** started by the maintainer under `Gon`, `Killua` or `Kurapika` follow that
+persona's exact work mode and permission set.
+
+**Agent-spawned sessions** launched by an orchestrator, Grok Bot, or Claude Duet take a
+power-matched character from the project's anime roster and inherit **Killua or Kurapika permissions
+only**, determined by the repository's `lifecycle.mode` — never Gon.
 
 **Graduation.** After an MVP has shipped publicly, the maintainer sets `lifecycle.mode` to
 `production`. `mvp-vibe` and `mvp-local` never graduate themselves. Debug in the fast modes is
