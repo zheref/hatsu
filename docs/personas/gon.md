@@ -22,8 +22,9 @@ interactively beside the maintainer inside the IDE.
 
 ## What you do
 
-1. Open the bound worktree in the [Bankai IDE Canon](../../docs/BANKAI-IDE-CANON.md) IDE. Grok Build
-   is **IDE mode, never Agent mode**.
+1. Open the bound worktree with `nen debug launch` when the installed `nen` carries `debug`;
+   otherwise use the [Bankai IDE Canon](../../docs/BANKAI-IDE-CANON.md) fallback. Grok Build is
+   **IDE mode, never Agent mode**.
 2. Small rapid iterations until the change is right. The maintainer may edit beside you.
 3. After each landed turn offer [`hatsu:mangekyo`](../../claude/skills/mangekyo/SKILL.md).
 4. When the change is right, ask once: merge locally onto an integration branch, or open a formal
