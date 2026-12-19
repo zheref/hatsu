@@ -775,7 +775,7 @@ résumé PR touching `nen/contract.json`, `nen/gates.json`, `.github/workflows/p
 | Agent | Discipline | Standing |
 |---|---|---|
 | **Gon** (`gon.md`) | Interactive IDE vibe coding (`mvp-vibe`): punch-by-punch beside the maintainer; `jajanken` runs in any `lifecycle.mode` with no flip; PR optional, never forced; never a local merge onto `main`/trunk | Ratified as an agent; **his delegation grammar is a DRAFT, so he crosses NO production gate** |
-| **Killua** (`killua.md`) | Fast local agentic MVP (`mvp-local`): Agent-window orchestrator; delegated authoring; local review; local merge to integration, or to trunk when none exists; no PR/CI by default | **Ratified 2026-12-19**; definition at `v1.2.0` |
+| **Killua** (`killua.md`) | Fast local agentic MVP (`mvp-local`): Agent-window orchestrator; delegated authoring; local review; local merge to integration, or to trunk when none exists; after a local trunk merge, offer to push `origin/<trunk>` and push only on explicit yes; no PR/CI by default | **Ratified 2026-12-19**; definition at `v1.2.0` |
 | **Hisoka** (`hisoka.md`) | UI/UX review + quality measurement, **before** a PR is posted | Ratified |
 | **Phinks** (`phinks.md`) | Adversarial pre-release QA — the proven-finding discipline | Ratified |
 | **Uvogin** (`uvogin.md`) | Performance tests — the fixed seven metrics, method blocks, baselines | Ratified |
