@@ -675,6 +675,28 @@
       "sourceTable": false
     },
     {
+      "id": "workflow.lifecycle.mode",
+      "file": "nen/workflow.json",
+      "path": "lifecycle.mode",
+      "domain": "development",
+      "kind": "enum",
+      "default": "production",
+      "options": [
+        "mvp-vibe",
+        "mvp-local",
+        "production"
+      ],
+      "describe": "Project-lifecycle strictness: mvp-vibe (Gon, interactive IDE), mvp-local (Killua, Agent window), production (Kurapika, formal delivery). Absent reads production.",
+      "readers": [
+        "jajanken",
+        "godspeed",
+        "emperor-time",
+        "mangekyo"
+      ],
+      "source": "docs/WORKFLOW.md § 2 (lifecycle)",
+      "question": "Which project-lifecycle mode should this repository run? mvp-vibe, mvp-local, or production?"
+    },
+    {
       "id": "workflow.review.scopes",
       "file": "nen/workflow.json",
       "path": "review.scopes",

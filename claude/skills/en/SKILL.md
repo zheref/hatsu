@@ -758,8 +758,8 @@ maintainer sees a budget being continued rather than one silently restarting.
 > the acting-cycle cap is reached, or the session is actually interrupted.
 >
 > **And the hand-off widens nothing.** Illumi is provisioned for *this* watch and no other loop —
-> not `backlog-loop`, not `futon`, not `senkei`; that half of `OPEN-1`, and the whole of Killua's
-> row, stay **OPEN** and stay the maintainer's G4-class ruling to make. **What must never happen is
+> not `backlog-loop`, not `futon`, not `senkei`; that half of `OPEN-1` stays **OPEN** and stays the
+> maintainer's G4-class ruling to make. Killua's row closed on 2026-12-19 as `mvp-local`. **What must never happen is
 > en running unattended to fill a gap**: an unbounded, unwatched acting loop is precisely the shape
 > the cap exists to make impossible, and improvising one would close a maintainer's OPEN question by
 > attrition rather than by ruling.

@@ -42,6 +42,12 @@ Before acting as this persona, read the complete [illumi protocol](../../docs/pe
 
 For a placed copy, use section 0 of the installed Ten skill to resolve the root: choose the plugin-qualified entry in plugin mode, otherwise the local Ten skill. Delegates use the absolute protocol path in their brief. Read `docs/personas/illumi.md` there. If the protocol cannot be read, stop and name the missing file.
 
+## killua
+
+Before acting as this persona, read the complete [killua protocol](../../docs/personas/killua.md) from this Hatsu installation. It contains the mandatory instructions and limits; this entry is only a routing pointer.
+
+For a placed copy, use section 0 of the installed Ten skill to resolve the root: choose the plugin-qualified entry in plugin mode, otherwise the local Ten skill. Delegates use the absolute protocol path in their brief. Read `docs/personas/killua.md` there. If the protocol cannot be read, stop and name the missing file.
+
 ## kurapika
 
 Before acting as this persona, read the complete [kurapika protocol](../../docs/personas/kurapika.md) from this Hatsu installation. It contains the mandatory instructions and limits; this entry is only a routing pointer.

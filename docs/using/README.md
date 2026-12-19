@@ -21,6 +21,10 @@ and the day it was fetched, is the matching file under [`../surfaces/`](../surfa
 
 ---
 
+## Project-lifecycle modes and the Bankai IDE Canon
+
+`nen/workflow.json` → `lifecycle.mode` selects Gon (`mvp-vibe`, [`jajanken`](../../claude/skills/jajanken/SKILL.md)), Killua (`mvp-local`, [`godspeed`](../../claude/skills/godspeed/SKILL.md)) or Kurapika (`production`, [`emperor-time`](../../claude/skills/emperor-time/SKILL.md)). Debug is [`mangekyo`](../../claude/skills/mangekyo/SKILL.md). Which IDE opens a worktree is [`../BANKAI-IDE-CANON.md`](../BANKAI-IDE-CANON.md): Grok Build always in IDE mode, never Agent mode.
+
 ## Starting a new project
 
 Use [`hatsu:okiro`](okiro.md) in an empty directory: a stack picker read from Nen's packs,
@@ -367,3 +371,4 @@ regeneration command and the check that runs in `mukai` and in CI.
 | raising a reviewer per surface | [`../../claude/skills/hanten/SKILL.md`](../../claude/skills/hanten/SKILL.md) § 4 and § 7 |
 | the model matrix | [`../../nen/workflow.json`](../../nen/workflow.json) → `models`; [`../DIRECT-MATRIX.md`](../DIRECT-MATRIX.md) |
 | keeping the evolution guides current | `hatsu:great-hiker evolve`, one Netero-shaped issue per surface whose checklist moved |
+| IDE for vibe coding and debug | [`../BANKAI-IDE-CANON.md`](../BANKAI-IDE-CANON.md) |

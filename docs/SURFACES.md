@@ -17,6 +17,11 @@
 | § 4 The check, the link guard, CI, the repository setting | [`using/mirrors.md` § 4](using/mirrors.md#4--the-check) |
 | § 5 Where the rest lives | [`using/README.md` § *Where the rest lives*](using/README.md#where-the-rest-lives) |
 
+## Bankai IDE Canon
+
+Which IDE opens a worktree for vibe coding and debug is [`BANKAI-IDE-CANON.md`](BANKAI-IDE-CANON.md).
+Grok Build is always IDE mode, never Agent mode, for that launch.
+
 ## 3. Regenerating
 
 Moved to [`using/mirrors.md` § 3 · Regenerating](using/mirrors.md#3--regenerating). This heading remains

@@ -170,6 +170,18 @@ counts and both catalogue sha7s without repairing them. `nen warmup` remains unc
 the kind-specific verification aids and the warning-only 150-word prose budget. `max` is configurable
 up to seven; a smaller cap requires a fitting cell, never silent section truncation.
 
+### `lifecycle`
+
+```json
+"lifecycle": { "mode": "production" }
+```
+
+| Key | Default | Read by |
+|---|---|---|
+| `mode` | `production` (absent reads the same, said out loud). One of `mvp-vibe` · `mvp-local` · `production` | `jajanken`, `godspeed`, `emperor-time`, `mangekyo`, Gon, Killua, Kurapika |
+
+`mvp-vibe` is Gon interactive IDE vibe coding; `mvp-local` is Killua's Agent-window local loop; `production` is Kurapika's formal delivery. PROCESS § *Project-lifecycle work modes* is the authority. `nen schema check` tolerates the block. Hatsu's own value is `production`.
+
 ### `branch`
 
 ```json

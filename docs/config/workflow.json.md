@@ -262,6 +262,14 @@ The **idle profile** (HR-5), read only by a `hatsu:futon` or `hatsu:kazaana` run
 | `budget.minutes` | `workflow.idle.budget.minutes` | open (integer) | **`480`** | The enforced bound: minutes since nen's manifest's `startedAt` (one meaning, wall-clock run age), read through `nen run budget --max-minutes`; at `remaining.minutes` `0` the rest park as `parked:budget` | `hatsu:futon` § 12, `nen run budget` |
 | `budget.tokens` | `workflow.idle.budget.tokens` | open (integer) | **`4000000`** | Advisory: passed as `nen run budget --max-tokens`, whose sum reads the usage ledgers under one `--repo` while each effort keeps its own in its worktree, so a multi-worktree run reads `tokensUnread`; `--claim` is not passed and no skill sums `nen usage` itself (WORKFLOW § 2 `idle`) | `hatsu:futon` § 12, `nen run budget` |
 
+### `lifecycle`
+
+Project-lifecycle strictness (`docs/PROCESS.md` § *Project-lifecycle work modes*). `nen schema check` tolerates the block. Absent `mode` reads `production`, said out loud.
+
+| Key | Type | Values · default | Represents | Read by |
+|---|---|---|---|---|
+| `mode` | enum | `mvp-vibe` · `mvp-local` · `production`; **`production`**. Hatsu's own is `production` | Gon vibe coding, Killua local agentic MVP, or Kurapika's formal post-release process | `hatsu:jajanken`, `hatsu:godspeed`, `hatsu:emperor-time`, `hatsu:mangekyo` |
+
 ### `canon.lint`
 
 The canon prose lint's declared home (zheref/nen#481, nen 0.28; HR-13, HR-4). With the block declared, `nen canon lint --repo <path>` needs no flag: the rules contract, the shrink-only baseline and the paths the marker limit and PL-12 apply to are read from here, and `nen schema check` adds the row `nen/workflow.json#canon.lint`, validating the contract as `nen.prose-lint/v1` and the baseline's shape. The block is read only when `--rules` is absent: the CI form passes every value as a flag because its tree is the pull request's head (SEC-7). Hatsu's `.github/workflows/prose-ambiguity-check.yml` still runs `scripts/prose_ambiguity_check.mts`, whose findings agree with the verb's on this tree (docs/history/nen-repins.md § v0.28.0); moving the frozen step onto the verb is a two-step landing of its own (docs/GATE-CONFIGURATION.md, 2026-09-20).
