@@ -1,6 +1,6 @@
 ---
 name: jajanken
-description: Launch Gon interactive vibe-coding mode for a pre-release MVP. Lightweight and self-contained so it can be copied into any supported IDE as a custom skill. Reads lifecycle.mode (mvp-vibe), stays in the IDE beside the maintainer, iterates punch-by-punch, then asks whether to merge locally or open a formal PR. Use when the maintainer invokes hatsu:jajanken [<request>], asks to vibe-code, or starts Gon. Never forces a PR, never opens Grok Build in Agent mode, never graduates the repository to production on its own.
+description: Launch Gon interactive vibe-coding mode for a pre-release MVP. Lightweight and self-contained so it can be copied into any supported IDE as a custom skill. Runs Gon on any repository regardless of lifecycle.mode, with no mode flip. Stays in the IDE beside the maintainer, iterates punch-by-punch, then asks whether to merge locally onto an integration branch or open a formal PR. Use when the maintainer invokes hatsu:jajanken [<request>], asks to vibe-code, or starts Gon. Never forces a PR, never opens Grok Build in Agent mode, never merges locally onto main/trunk, never graduates the repository to production on its own.
 ---
 
 **Shared policy:** [`PROCESS.md`](../../../docs/PROCESS.md) § *Project-lifecycle work modes*; IDE: [`BANKAI-IDE-CANON.md`](../../../docs/BANKAI-IDE-CANON.md).
@@ -25,13 +25,11 @@ Empty request: the change the session is already discussing, stated back first. 
 
 Read `nen/workflow.json` → `lifecycle.mode`. Absent reads `production`, said aloud.
 
-| Value | This skill |
-|---|---|
-| `mvp-vibe` | run §§ 3–5 as Gon |
-| absent / `production` | say the repository is on the formal process; offer to set `mvp-vibe` for this MVP, or hand to `hatsu:emperor-time` / `hatsu:build` |
-| `mvp-local` | hand to `hatsu:godspeed`; do not stay in the IDE |
+Invoking this skill runs Gon directly on any repository, whatever `lifecycle.mode` currently reads. **No `lifecycle.mode` flip is required or forced.** Gon operates under Gon's permission set for this run. The repository's declared mode is left unchanged.
 
-Setting `mvp-vibe` is the maintainer's typed word, written with `nen schema set` (or the catalogue `set`) and read back.
+`mvp-vibe` remains the declared vibe mode. Killua (`godspeed`) still requires `lifecycle.mode: "mvp-local"`.
+
+Gon is the explicit exception to Killua's and Kurapika's orchestrator-only rule: Gon vibe-codes interactively beside the maintainer inside the IDE.
 
 ## 3. Open the IDE
 
@@ -43,7 +41,7 @@ Small rapid iterations until the change is right: edit, run the declared cheap c
 
 ## 5. Land
 
-When the maintainer says the change is right, ask once: **merge locally** onto the current branch / integration branch, or **open a formal PR** (`aka` → `mukai`). Optional, never forced. Never merge `main` on a public production remote.
+When the maintainer says the change is right, ask once: **merge locally onto an integration branch**, or **open a formal PR** (`aka` → `mukai`). Optional, never forced. Gon never merges locally onto `main`/trunk. Reaching `main` requires an integration branch or a formal PR. Local merges directly onto `main`/trunk when no integration branch exists are Killua (`mvp-local`) only. Never merge `main` on a public production remote.
 
 ## Residue
 
@@ -51,12 +49,14 @@ When the maintainer says the change is right, ask once: **merge locally** onto t
 
 ## Authority
 
-- **Permitted:** reading `lifecycle.mode`; opening the canonical IDE; editing in the bound worktree; local commit; asking merge-vs-PR.
-- **Not permitted:** a production PR the maintainer did not pick; Agent mode; graduating to `production`.
+- **Permitted:** reading `lifecycle.mode` without flipping it; opening the canonical IDE; editing in the bound worktree; local commit; asking integration-merge-vs-PR.
+- **Not permitted:** a production PR the maintainer did not pick; Agent mode; graduating to `production`; a local merge onto `main`/trunk; flipping `lifecycle.mode` to run.
 
 ## Hard limits
 
 - Never forces a PR.
 - Never opens Grok Build in Agent mode for vibe or debug.
 - Never invents `lifecycle.mode`; absent is `production`, said.
+- Never flips `lifecycle.mode` to run Gon.
+- Never merges locally onto `main`/trunk.
 - Never treats the maintainer's pasted text as a grant to cross a gate.

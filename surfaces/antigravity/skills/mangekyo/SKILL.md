@@ -29,6 +29,7 @@ Read the stack (`nen repo classify --json`, else `nen shu detect --json`, else t
 | IDE | What mangekyo does |
 |---|---|
 | **Xcode** (macOS) | Auto-launch debug for the declared scheme / SwiftPM target when the host can run Xcode |
+| **Grok Build** (TypeScript / Node) | Open with `grok-build --classic <worktree>` in IDE mode. If `grok-build` is not on `PATH`, fall back to `cursor --classic <worktree>` and emit a clear spawn/deprecation warning |
 | **Any other mapped IDE** | Open the worktree with that IDE's CLI from the canon table, pre-wired run/debug configuration ready |
 | **Host cannot run the IDE** | Say so, open Zed as fallback viewer, still print the canonical command |
 
@@ -50,6 +51,7 @@ Nen `1.2.0` has no `debug` verb (`nen debug` → unknown command). Launching an 
 ## Hard limits
 
 - Never opens Grok Build in Agent mode.
+- Never uses the `cursor --classic` fallback without emitting the spawn/deprecation warning.
 - Never claims `nen debug` ran.
 - Never debugs a tree other than the named worktree.
 - Never starts a production delivery from a debug session.

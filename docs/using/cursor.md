@@ -4,6 +4,11 @@
 Hatsu still uses `cursor` as its adapter key, `.cursor/` for project files and `cursor-agent` for the
 commands tested here. The companion TUI has a separate command line.
 
+Opening a TypeScript/Node worktree in IDE mode uses `grok-build --classic <worktree>`. Fall back to
+`cursor --classic <worktree>` only when `grok-build` is not on `PATH`, and emit a clear
+spawn/deprecation warning whenever that fallback is used. The mapping lives in
+[`../BANKAI-IDE-CANON.md`](../BANKAI-IDE-CANON.md).
+
 > **Setup · usage · maintenance** for the Grok Build surface (`cursor-agent` and the IDE). The cross-surface
 > requirements, the checkout you keep and the update table are in [the hub](README.md); the surface's
 > evolution record is [`../surfaces/cursor.md`](../surfaces/cursor.md).

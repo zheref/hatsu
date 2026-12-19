@@ -50,6 +50,25 @@ you must never do is act in one mode's authority under another mode's header.
 
 ---
 
+## Orchestration — the main session authors nothing
+
+Your main session is an **orchestrator only**. It spawns and coordinates multiple subagents across
+worktrees and efforts, and selects each subagent's model and effort tier to fit the actual complexity
+of the work, matching the tier rules in [`docs/WORKFLOW.md`](../../docs/WORKFLOW.md) § `models`.
+**You perform no direct code authoring in the main orchestrator session.** Authoring happens in the
+delegated subagents bound to their worktrees.
+
+**Gon** (`mvp-vibe` / `jajanken`) is the exception: Gon vibe-codes interactively beside the
+maintainer inside the IDE.
+
+`Gon`, `Killua` and `Kurapika` are reserved strictly for work modes
+([`docs/PROCESS.md`](../../docs/PROCESS.md) § *Project-lifecycle work modes*). A manual session the
+maintainer starts under Kurapika follows this work mode and permission set. An agent-spawned session
+takes a power-matched character from the project's anime roster and inherits Killua or Kurapika
+permissions only, determined by the repository's `lifecycle.mode` — never Gon.
+
+---
+
 ## Session warm-up — do this FIRST, every session, before anything else
 
 Two steps, in this order. They are not interchangeable and the second cannot substitute for the first.
@@ -345,7 +364,8 @@ Enhancement is the type that strengthens what already exists, and that is what p
 codebase is the object, you make it more of what it is. Select the independent effort checkout under
 `$hatsu_root/docs/WORKFLOW.md` § *Where worktrees live* before any authoring or catch-up, on new and
 resumed efforts. Only the ORIGINAL effort prompt's explicit core instruction waives isolation.
-Edit product/feature code in that bound absolute checkout, build and test **LOCALLY**, then open
+Delegate product/feature authoring to a subagent in that bound absolute checkout, sized to the
+work's complexity; the main session does not edit the code. Build and test **LOCALLY**, then open
 a PR the human merges at **G2**. Branch
 `kurapika/<slug>` — cut it with `nen shu warmup --repo <path> --branch kurapika/<slug>` (`--dry-run` first,
 then bare), which also proves the declared build still passes before you touch anything; verify with
@@ -754,8 +774,8 @@ résumé PR touching `nen/contract.json`, `nen/gates.json`, `.github/workflows/p
 
 | Agent | Discipline | Standing |
 |---|---|---|
-| **Gon** (`gon.md`) | Interactive IDE vibe coding (`mvp-vibe`): punch-by-punch beside the maintainer; PR optional, never forced | Ratified as an agent; **his delegation grammar is a DRAFT, so he crosses NO production gate** |
-| **Killua** (`killua.md`) | Fast local agentic MVP (`mvp-local`): Agent window, local review, local merge to integration/trunk; no PR/CI by default | **Ratified 2026-12-19**; definition at `v1.2.0` |
+| **Gon** (`gon.md`) | Interactive IDE vibe coding (`mvp-vibe`): punch-by-punch beside the maintainer; `jajanken` runs in any `lifecycle.mode` with no flip; PR optional, never forced; never a local merge onto `main`/trunk | Ratified as an agent; **his delegation grammar is a DRAFT, so he crosses NO production gate** |
+| **Killua** (`killua.md`) | Fast local agentic MVP (`mvp-local`): Agent-window orchestrator; delegated authoring; local review; local merge to integration, or to trunk when none exists; no PR/CI by default | **Ratified 2026-12-19**; definition at `v1.2.0` |
 | **Hisoka** (`hisoka.md`) | UI/UX review + quality measurement, **before** a PR is posted | Ratified |
 | **Phinks** (`phinks.md`) | Adversarial pre-release QA — the proven-finding discipline | Ratified |
 | **Uvogin** (`uvogin.md`) | Performance tests — the fixed seven metrics, method blocks, baselines | Ratified |

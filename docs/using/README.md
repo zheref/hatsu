@@ -23,7 +23,7 @@ and the day it was fetched, is the matching file under [`../surfaces/`](../surfa
 
 ## Project-lifecycle modes and the Bankai IDE Canon
 
-`nen/workflow.json` → `lifecycle.mode` selects Gon (`mvp-vibe`, [`jajanken`](../../claude/skills/jajanken/SKILL.md)), Killua (`mvp-local`, [`godspeed`](../../claude/skills/godspeed/SKILL.md)) or Kurapika (`production`, [`emperor-time`](../../claude/skills/emperor-time/SKILL.md)). Debug is [`mangekyo`](../../claude/skills/mangekyo/SKILL.md). Which IDE opens a worktree is [`../BANKAI-IDE-CANON.md`](../BANKAI-IDE-CANON.md): Grok Build always in IDE mode, never Agent mode.
+`nen/workflow.json` → `lifecycle.mode` selects Gon (`mvp-vibe`, [`jajanken`](../../claude/skills/jajanken/SKILL.md)), Killua (`mvp-local`, [`godspeed`](../../claude/skills/godspeed/SKILL.md)) or Kurapika (`production`, [`emperor-time`](../../claude/skills/emperor-time/SKILL.md)). Invoking `jajanken` runs Gon on any repository with no mode flip. Killua still requires `mvp-local`. Debug is [`mangekyo`](../../claude/skills/mangekyo/SKILL.md). Which IDE opens a worktree is [`../BANKAI-IDE-CANON.md`](../BANKAI-IDE-CANON.md): Grok Build always in IDE mode, never Agent mode; Tier 1 opens with `grok-build --classic`, falling back to `cursor --classic` only when `grok-build` is absent, with a spawn/deprecation warning.
 
 ## Starting a new project
 
