@@ -686,7 +686,7 @@
         "mvp-local",
         "production"
       ],
-      "describe": "Project-lifecycle strictness: mvp-vibe (Gon, interactive IDE), mvp-local (Killua, Agent window), production (Kurapika, formal delivery). Absent reads production.",
+      "describe": "Project-lifecycle strictness: mvp-vibe (Gon, interactive IDE), mvp-local (Killua, Agent window; after a local trunk merge, offer to push origin/<trunk> and push only on explicit yes), production (Kurapika, formal delivery). Absent reads production.",
       "readers": [
         "jajanken",
         "godspeed",

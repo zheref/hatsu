@@ -199,7 +199,7 @@ non-test source, votes, blocks or merges.
 | 🪑 | **[Netero](claude/agents/netero.md)** | chairman of process: watches the Hunters execute and files complete, labelled issues when canon or machinery need enhancement | `third-hand`; `great-hiker evolve` | ratified |
 | 🧹 | **[Shizuku](claude/agents/shizuku.md)** | cleanup, and cleanup only: inventories what an effort left behind, locally and on GitHub, and prior sessions' leftovers; deterministic rows versus proposed rows; removes only what you picked | `cleanup` only, at the wrap-up | activated from the bench 2026-10-13 |
 | 🎯 | **[Gon](claude/agents/gon.md)** | interactive IDE vibe coding (`mvp-vibe`): punch-by-punch beside you; PR optional, never forced | `jajanken` | ratified as an agent; **his delegation grammar is a DRAFT, so he crosses no production gate** |
-| ⚡ | **[Killua](claude/agents/killua.md)** | fast local agentic MVP (`mvp-local`): Agent window, local review, local merge; no PR/CI by default | `godspeed` | ratified 2026-12-19 |
+| ⚡ | **[Killua](claude/agents/killua.md)** | fast local agentic MVP (`mvp-local`): Agent window, local review, local merge; after a local trunk merge, offer to push and push only on explicit yes; no PR/CI by default | `godspeed` | ratified 2026-12-19 |
 
 The rest of Illumi's row is an **open** sub-decision; Machi, Kortopi and Pakunoda sit
 on the **bench** with no definition and may not be acted as. [`docs/ROSTER.md`](docs/ROSTER.md) carries both

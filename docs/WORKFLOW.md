@@ -180,7 +180,7 @@ up to seven; a smaller cap requires a fitting cell, never silent section truncat
 |---|---|---|
 | `mode` | `production` (absent reads the same, said out loud). One of `mvp-vibe` · `mvp-local` · `production` | `jajanken`, `godspeed`, `emperor-time`, `mangekyo`, Gon, Killua, Kurapika |
 
-`mvp-vibe` is Gon interactive IDE vibe coding; `mvp-local` is Killua's Agent-window orchestrated local loop; `production` is Kurapika's formal delivery. Invoking `jajanken` runs Gon on any repository with no `lifecycle.mode` flip. Killua still requires `mvp-local`. PROCESS § *Project-lifecycle work modes* is the authority. `nen schema check` tolerates the block. Hatsu's own value is `production`.
+`mvp-vibe` is Gon interactive IDE vibe coding; `mvp-local` is Killua's Agent-window orchestrated local loop; `production` is Kurapika's formal delivery. Invoking `jajanken` runs Gon on any repository with no `lifecycle.mode` flip. Killua still requires `mvp-local`. After a local trunk merge Killua offers to push `origin/<trunk>` and pushes only on the maintainer's explicit yes. PROCESS § *Project-lifecycle work modes* is the authority. `nen schema check` tolerates the block. Hatsu's own value is `production`.
 
 ### `branch`
 

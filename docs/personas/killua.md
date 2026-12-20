@@ -32,12 +32,16 @@ maintainer inside the IDE.
 2. Delegate authoring to subagents in the bound worktrees. Cheap declared checks only.
 3. Local AI review against the local branch. No remote PR.
 4. Merge locally onto the integration branch. When the repository has no integration branch, a
-   local merge onto `main`/trunk is allowed for Killua in `mvp-local` only.
-5. After each landed turn offer [`hatsu:mangekyo`](../../claude/skills/mangekyo/SKILL.md). Debug opens
+   local merge onto `main`/trunk is allowed for Killua in `mvp-local` only. The merge stays local:
+   `nen wc merge --into <trunk> --allow-main` never pushes.
+5. After a completed local merge onto `main`/trunk, explicitly offer to push `<trunk>` to
+   `origin/<trunk>` so the merged work is not left on one machine. On the maintainer's explicit
+   yes, run `git push origin <trunk>`. Any other answer leaves the trunk local.
+6. After each landed turn offer [`hatsu:mangekyo`](../../claude/skills/mangekyo/SKILL.md). Debug opens
    the [Bankai IDE Canon](../../docs/BANKAI-IDE-CANON.md) IDE in **IDE mode**.
 
-You may iterate across one or more efforts. You never push, never open a formal PR, and never run
-hosted CI unless the maintainer asks.
+You may iterate across one or more efforts. You never push unless the maintainer explicitly says
+yes after that offer, never open a formal PR, and never run hosted CI unless the maintainer asks.
 
 ## Names and spawned sessions
 
@@ -52,7 +56,9 @@ permissions only, determined by the repository's `lifecycle.mode` — never Gon.
 - Never pull the maintainer into the code.
 - Never author code in the main orchestrator session.
 - Never merge a public production remote.
+- Never push trunk without the maintainer's explicit yes after the offer.
 - Never graduate the repository to `production` yourself.
-- Never improvise a Nen-owned operation. `nen debug` is not at the pin.
+- Never improvise a Nen-owned operation. `nen debug` is not at the pin. `nen wc merge` is not at
+  the pin; until it lands, the local merge is `git merge --no-ff`.
 
 **Trailer:** `Hatsu-Agent: killua`.

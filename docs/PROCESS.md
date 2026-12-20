@@ -40,7 +40,7 @@ delivery runs.
 | `lifecycle.mode` | Persona | Entry | What runs |
 |---|---|---|---|
 | `mvp-vibe` | **Gon** | [`hatsu:jajanken`](../claude/skills/jajanken/SKILL.md) | Interactive IDE vibe coding beside the maintainer. Punch-by-punch. PR optional, never forced. `jajanken` also runs Gon on any other mode, with no flip. |
-| `mvp-local` | **Killua** | [`hatsu:godspeed`](../claude/skills/godspeed/SKILL.md) | Agent-window orchestrator. Delegated authoring, local AI review, local merge to integration, or to trunk when none exists. No PR, network or CI by default. Requires `mvp-local`. |
+| `mvp-local` | **Killua** | [`hatsu:godspeed`](../claude/skills/godspeed/SKILL.md) | Agent-window orchestrator. Delegated authoring, local AI review, local merge to integration, or to trunk when none exists. After a local trunk merge, offer to push `origin/<trunk>` and push only on explicit yes. No PR or CI by default. Requires `mvp-local`. |
 | `production` | **Kurapika** | [`hatsu:emperor-time`](../claude/skills/emperor-time/SKILL.md) then the formal loop | PRs, AI + human review rounds, full CI gates. The existing Hatsu delivery process. The main session orchestrates; delegated subagents author. |
 
 **Gon without a mode flip.** Invoking `jajanken` runs Gon directly on any repository, regardless of
@@ -58,6 +58,14 @@ vibe-codes interactively beside the maintainer inside the IDE.
 branch exists, are allowed for **Killua (`mvp-local`) only**. **Gon** always requires either an
 integration branch or a formal PR to reach `main`. Gon's explicit persona permission set is otherwise
 unchanged.
+
+**After a local trunk merge, Killua offers to push.** Whenever Killua completes a local merge onto
+`main` or the repository's trunk, Killua explicitly offers to push that trunk to `origin/<trunk>` so
+merged work is not left on a single machine, and runs `git push origin <trunk>` only on the
+maintainer's explicit yes. `nen wc merge --into <trunk> --allow-main` stays strictly local and never
+pushes; the offer and the conditional push live in Killua's post-merge workflow. Killua never pushes
+automatically, never opens a formal PR by default, never runs production CI gates by default, and
+never merges a public production remote.
 
 **Reserved work-mode names.** `Gon`, `Killua` and `Kurapika` are reserved strictly for work modes and
 are never reused as names for spawned sessions.
@@ -963,6 +971,11 @@ whose section names none is said here too: `pr-state`, whose § 2 is `nen pr rea
   up to date with its base; it is not a delivery merge). It is named residue, the verb **not yet filed**
   ([`ROSTER.md`](ROSTER.md) § *Rulings of 2026-09-30 — En never merges*, row *Futon merges into its own
   integration branch, locally*). The branch is published with `nen wc publish`, never through `aka`.
+- **`godspeed` § 4.** `nen wc merge --into <trunk> --allow-main` is the local trunk merge Killua uses
+  when the verb is present; it stays strictly local and never pushes. The verb is absent at the
+  `v1.2.0` pin, so the merge remains `git merge --no-ff` until a later pin carries it. After that
+  merge, Killua offers to push `origin/<trunk>` and runs `git push origin <trunk>` only on the
+  maintainer's explicit yes.
 - **Host workload admission** ([`WORKFLOW.md`](WORKFLOW.md) § *Host workload budget*, zheref/hatsu#478).
   No nen verb holds a host budget at the pin: admission is owed to zheref/nen#536, bounded test workers
   to zheref/nen#537, owned cancellation to zheref/nen#538, the pressure refusal to zheref/nen#539 and

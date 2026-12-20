@@ -268,7 +268,7 @@ Project-lifecycle strictness (`docs/PROCESS.md` § *Project-lifecycle work modes
 
 | Key | Type | Values · default | Represents | Read by |
 |---|---|---|---|---|
-| `mode` | enum | `mvp-vibe` · `mvp-local` · `production`; **`production`**. Hatsu's own is `production` | Gon vibe coding, Killua local agentic MVP, or Kurapika's formal post-release process. `jajanken` runs Gon on any value with no flip; `godspeed` still requires `mvp-local` | `hatsu:jajanken`, `hatsu:godspeed`, `hatsu:emperor-time`, `hatsu:mangekyo` |
+| `mode` | enum | `mvp-vibe` · `mvp-local` · `production`; **`production`**. Hatsu's own is `production` | Gon vibe coding, Killua local agentic MVP, or Kurapika's formal post-release process. `jajanken` runs Gon on any value with no flip; `godspeed` still requires `mvp-local`. After a local trunk merge Killua offers to push `origin/<trunk>` and pushes only on explicit yes | `hatsu:jajanken`, `hatsu:godspeed`, `hatsu:emperor-time`, `hatsu:mangekyo` |
 
 ### `canon.lint`
 
