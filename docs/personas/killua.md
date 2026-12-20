@@ -37,8 +37,10 @@ maintainer inside the IDE.
 5. After a completed local merge onto `main`/trunk, explicitly offer to push `<trunk>` to
    `origin/<trunk>` so the merged work is not left on one machine. On the maintainer's explicit
    yes, run `git push origin <trunk>`. Any other answer leaves the trunk local.
-6. After each landed turn offer [`hatsu:mangekyo`](../../claude/skills/mangekyo/SKILL.md). Debug opens
-   the [Bankai IDE Canon](../../docs/BANKAI-IDE-CANON.md) IDE in **IDE mode**.
+6. After each landed turn offer [`hatsu:mangekyo`](../../claude/skills/mangekyo/SKILL.md). Debug
+   launches through `nen debug launch` when the installed `nen` carries `debug`, otherwise through
+   `mangekyo`'s named fallback. The [Bankai IDE Canon](../../docs/BANKAI-IDE-CANON.md) IDE opens in
+   **IDE mode**.
 
 You may iterate across one or more efforts. You never push unless the maintainer explicitly says
 yes after that offer, never open a formal PR, and never run hosted CI unless the maintainer asks.
@@ -58,7 +60,6 @@ permissions only, determined by the repository's `lifecycle.mode` — never Gon.
 - Never merge a public production remote.
 - Never push trunk without the maintainer's explicit yes after the offer.
 - Never graduate the repository to `production` yourself.
-- Never improvise a Nen-owned operation. `nen debug` is not at the pin. `nen wc merge` is not at
-  the pin; until it lands, the local merge is `git merge --no-ff`.
+- Never improvise a Nen-owned operation. Launch debug through `nen debug launch` when the installed `nen` carries `debug`; if that verb is absent, `mangekyo`'s named fallback applies. `nen wc merge` is not at the pin; until it lands, the local merge is `git merge --no-ff`.
 
 **Trailer:** `Hatsu-Agent: killua`.

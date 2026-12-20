@@ -21,7 +21,7 @@ Empty: the work the session is discussing, stated back. None derivable is typed.
 
 ## 2. Mode
 
-Read `lifecycle.mode`. `mvp-local` runs this skill. Absent / `production` / `mvp-vibe`: say so and offer to set `mvp-local` through `nen schema set` on the maintainer's typed confirmation, or hand to `hatsu:emperor-time` / `hatsu:jajanken`. Killua acts only in `mvp-local`.
+Read `lifecycle.mode`: `nen debug lifecycle` when the installed `nen` carries `debug`, else the workflow file. `mvp-local` runs this skill. Absent / `production` / `mvp-vibe`: say so and offer to set `mvp-local` through `nen schema set` on the maintainer's typed confirmation, or hand to `hatsu:emperor-time` / `hatsu:jajanken`. Killua acts only in `mvp-local`.
 
 ## 3. Agent window
 
@@ -42,7 +42,7 @@ One or more efforts, each in its own worktree:
 
 No `aka`, no `mukai`, no hosted CI, unless the maintainer asks to graduate or to open a PR.
 
-After each landed turn offer `hatsu:mangekyo`. Debug opens the worktree in the Bankai IDE Canon **IDE**, never Agent mode.
+After each landed turn offer `hatsu:mangekyo`. Debug launches through `nen debug launch` when the installed `nen` carries `debug`, otherwise through `mangekyo`'s named fallback. The worktree opens in the Bankai IDE Canon **IDE**, never Agent mode.
 
 ## 5. Done
 
@@ -50,7 +50,7 @@ Report the local branches, the merges, the review findings, and whether trunk wa
 
 ## Residue
 
-`nen debug` is absent at the pin. `nen wc merge` is absent at the pin; until it lands, local `git merge --no-ff` onto an integration branch is futon § 5's carve-out, reused here, and a local merge onto trunk when no integration branch exists is Killua's `mvp-local` permission. The merge stays local and never pushes. The post-merge offer to push `origin/<trunk>`, and `git push origin <trunk>` on the maintainer's explicit yes, are Killua's.
+The pinned `nen` has no `debug` verb ([zheref/nen#746](https://github.com/zheref/nen/pull/746) shipped it on `main`); debug then takes `mangekyo`'s fallback. `nen wc merge` is absent at the pin; until it lands, local `git merge --no-ff` onto an integration branch is futon § 5's carve-out, reused here, and a local merge onto trunk when no integration branch exists is Killua's `mvp-local` permission. The merge stays local and never pushes. The post-merge offer to push `origin/<trunk>`, and `git push origin <trunk>` on the maintainer's explicit yes, are Killua's.
 
 ## Authority
 

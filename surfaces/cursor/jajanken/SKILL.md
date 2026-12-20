@@ -25,7 +25,7 @@ Empty request: the change the session is already discussing, stated back first. 
 
 ## 2. Mode
 
-Read `nen/workflow.json` → `lifecycle.mode`. Absent reads `production`, said aloud.
+Read `lifecycle.mode`: `nen debug lifecycle` when the installed `nen` carries `debug`, else `nen/workflow.json` → `lifecycle.mode`. Absent reads `production`, said aloud.
 
 Invoking this skill runs Gon directly on any repository, whatever `lifecycle.mode` currently reads. **No `lifecycle.mode` flip is required or forced.** Gon operates under Gon's permission set for this run. The repository's declared mode is left unchanged.
 
@@ -35,7 +35,7 @@ Gon is the explicit exception to Killua's and Kurapika's orchestrator-only rule:
 
 ## 3. Open the IDE
 
-Resolve the worktree (WORKFLOW § *Where worktrees live*). Open it with the Bankai IDE Canon row for the stack, **Grok Build in IDE mode, never Agent mode**. The maintainer stays in the code and may hand down edits directly.
+Resolve the worktree (WORKFLOW § *Where worktrees live*). When the installed `nen` carries `debug`, open it with `nen debug launch <worktree>` (**Grok Build in IDE mode, never Agent mode**). If that verb is absent, warn that the `nen` binary is older and open the Bankai IDE Canon row for the stack: `grok-build --classic <worktree>`, or `cursor --classic <worktree>` with a spawn/deprecation warning when `grok-build` is missing. The maintainer stays in the code and may hand down edits directly.
 
 ## 4. Punch-by-punch
 
@@ -47,7 +47,7 @@ When the maintainer says the change is right, ask once: **merge locally onto an 
 
 ## Residue
 
-`nen debug` is not at the pin; debug is `mangekyo`'s. Opening an IDE has no Nen verb.
+Debug is `mangekyo`'s. The pinned `nen` has no `debug` verb ([zheref/nen#746](https://github.com/zheref/nen/pull/746) shipped it on `main`); an older binary takes the § 3 fallback.
 
 ## Authority
 

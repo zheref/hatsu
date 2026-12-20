@@ -79,7 +79,8 @@ only**, determined by the repository's `lifecycle.mode` — never Gon.
 
 **Graduation.** After an MVP has shipped publicly, the maintainer sets `lifecycle.mode` to
 `production`. `mvp-vibe` and `mvp-local` never graduate themselves. Debug in the fast modes is
-[`hatsu:mangekyo`](../claude/skills/mangekyo/SKILL.md) and the [`Bankai IDE Canon`](BANKAI-IDE-CANON.md).
+[`hatsu:mangekyo`](../claude/skills/mangekyo/SKILL.md), which launches through `nen debug launch`
+when the installed `nen` carries `debug`, and the [`Bankai IDE Canon`](BANKAI-IDE-CANON.md).
 
 ## Standalone entry
 
