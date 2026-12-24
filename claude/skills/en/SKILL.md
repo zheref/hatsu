@@ -23,7 +23,7 @@ Transmuter), named out loud for that cycle and handed back afterwards.
 > Ready, ring once at its human gate — and stop after at most N acting cycles.**
 
 En is the last composite of the local plane and the only one that may need to **hold attention past
-the moment the PR was opened**. [`hatsu:mukai`](../mukai/SKILL.md) ends by offering this handoff — starting it itself only under
+the moment the PR was opened**. It is mandatory in `production`, optional in `mvp-vibe` after a formal PR, and off by default in `mvp-local`. [`hatsu:mukai`](../mukai/SKILL.md) ends by offering this handoff — starting it itself only under
 `nen/workflow.json` → `mukai.autoEn` (ruling 2026-09-28); from
 there the PR belongs to En — and the still-active user turn only on the `autoEn` path, a typed start
 from the offer being its own turn — until Sharingan proves it Ready, or a concrete

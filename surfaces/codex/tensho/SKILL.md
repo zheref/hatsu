@@ -111,7 +111,7 @@ Reports exactly one of three cases — never a guard, never a guess:
 
 | `nen wc classify` case | What tensho does |
 |---|---|
-| `must-move` — on the trunk, dirty | **Must move.** Cut `kurapika/<slug>` **from the target base**, not reflexively from `main`, and take the changes with it. Kurapika never pushes `main` |
+| `must-move` — on the trunk, dirty | **Must move.** Cut `{persona}/<slug>` **from the target base**, not reflexively from `main`, and take the changes with it. Production never pushes `main`; Killua in `mvp-local` may, after a local trunk merge and explicit yes |
 | `on-branch-dirty` — on a branch, uncommitted work present | The verb reports the branch's existing commit subjects and the uncommitted paths as **evidence**, and says outright it is not the verb's to decide whether they are the **same effort**. Commit on top and reuse the branch when they are; **say so and cut a fresh branch from the target base** for a genuinely different effort — smuggling a second concern into an open PR is how a reviewer ends up approving something nobody described |
 | `on-branch-clean` — nothing uncommitted | Nothing to commit. Open or report the PR and go to § 6 |
 
@@ -124,8 +124,9 @@ A git command that genuinely fails — a detached `HEAD`, a `--base` that does n
 never folded into one of the three cases as an empty reading; `nen wc classify` reports it as an
 error on stderr and exits non-zero instead (verified live, by 2026-09-01, `docs/ab/tensho.md` § 2.1).
 
-Branch naming is `kurapika/<slug>`, `<slug>` from the change, not from the date — the local plane's
-own convention, not a `CON-{n}` rule.
+Branch naming is `{persona}/<slug>`, `<slug>` from the change, not from the date — the local plane's
+own convention, not a `CON-{n}` rule. `{persona}` is the active lifecycle persona. In `mvp-local` a
+formal PR is off by default; in `mvp-vibe` it is optional; in `production` tensho still opens one PR.
 
 **Resolving the product code** — needed for object notation (§ 5) and, where GitHub calls are
 involved, for `--repo`/`--gh-repo` — is `nen repo resolve`'s job:

@@ -22,11 +22,10 @@ header (`claude/agents/kurapika.md`).
 > **Before this sitting closes, have Netero look at what actually slowed us — fold the same
 > problems together, show me at most three issues, file only the ones I pick, then stop.**
 
-Third-Hand is **its own phase** on the regular Kurapika pipeline
-(`ren` → `aka` → `mukai` → `en` → the wrap-up: [`cleanup`](../cleanup/SKILL.md), required, with
+Third-Hand is **its own phase** on the sitting's wrap-up
+(production: `ren` → `aka` → `mukai` → `en`; `mvp-local`: local merge with no GitHub PR; [`cleanup`](../cleanup/SKILL.md), required, with
 third-hand **optional** beside it — the maintainer's ruling of 2026-10-13, [`ROSTER.md`](../../../../docs/ROSTER.md)
-§ *Rulings of 2026-10-13*, 5). It runs **once En has completed** — Ready and the
-retained final report already exist, or En ended at a sitting-ending terminus — **when the maintainer picks it**
+§ *Rulings of 2026-10-13*, 5). Production and PR-based Gon sittings run it **once En has completed**; `mvp-local` local-merge sittings run it after the local merge — **when the maintainer picks it**
 at the wrap-up picker (jutaisho § 4's shape; cleanup § 2: `cleanup` · `cleanup` and `third-hand` in parallel · continue). **It is not a step
 of En.** En's protocol ends at the human gate; this phase begins after that run has returned. The
 report may already be in the maintainer's hands while Netero reads the sitting. The human merge

@@ -126,7 +126,7 @@ guards — on the drafted row (`<d>/row.md`, written with the surface's file too
 modifier, re-run to `0`; **a hit in a merged row stops, naming its `PT` id — a superseding row or a
 `handbook-question`, never an edit.** Then `nen shu lint --repo <the run's worktree>` — on
 `zheref/bankai-handbooks`, `scripts/canon_check.sh all` — and [`kokusen`](../kokusen/SKILL.md) there,
-`--type feat --scope ports`, trailer `Hatsu-Agent: kurapika`.
+`--type feat --scope ports`, trailer `Hatsu-Agent: <persona>`.
 
 ## 5. `port-drift` — one picker call per run, three questions a call
 

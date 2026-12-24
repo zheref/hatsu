@@ -13,7 +13,8 @@ description: Drive a target repository's backlog to zero open actionable issues,
 **Hatsu holds no CI plane**, so "advance an issue" is a **pointer**: turning a routable issue into a
 PR is [`build`](../build/SKILL.md)'s job, driving it to `CON-32` readiness is
 [`sharingan`](../sharingan/SKILL.md)'s, and **this skill's own job is the concurrency arbitration, the
-ordering and the batch-boundary layer.** Neither engine is re-described here.
+ordering and the batch-boundary layer.** Neither engine is re-described here. The PR pipeline is
+mandatory in `production`, optional in `mvp-vibe`, and off by default in `mvp-local`.
 
 `nen backlog fetch|order`, `nen loop slots`, `nen pr staleness`, `nen tag cut`, `nen fanout
 compute|record`, `nen changelog collate|completeness|fragment-required`, `nen report data|render` and
@@ -192,6 +193,14 @@ over this run's queue, through backlog-board § 3 — one effort, a cleared desk
 issue with its state, every PR's verdict verbatim, every label with its time, and what is on the
 maintainer's plate. Then the **wrap-up picker**, once, only when [`cleanup`](../cleanup/SKILL.md) § 2's two prerequisites hold (row `wrap-up`), its answer recorded through `nen stop answer`.
 **This skill never resumes itself** — re-invoke it.
+
+## Residue
+
+No Nen verb owns the cycle board's prose assembly or the wrap-up picker; those stay this skill's. `nen backlog`, `nen loop slots`, `nen pr staleness` and `nen report render` own the deterministic reads.
+
+## Authority
+
+The maintainer's typed invocation authorizes triage, `build` and `sharingan` across at most two efforts, and a tag cut at a severity-batch boundary. G2/G4/G3 stay the maintainer's.
 
 ## 11. Hard limits
 

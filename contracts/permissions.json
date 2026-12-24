@@ -1,6 +1,6 @@
 {
   "contract": "hatsu.permissions/v1",
-  "$comment": "The ONE source of every permission pack (zheref/hatsu#85). These are the commands Hatsu's skills actually run, scoped to the repository the session stands in, its linked worktrees, and the repositories nen/repos.json declares as associated (consumers, maintained_tools). Anything outside that scope -- another repository, a system setting, a credential store, an elevation -- is deliberately absent and keeps prompting. scripts/permissions_pack.sh renders this file into each surface's own permission and hook files; the maintainer's rulings of 2026-09-19: a session is never asked about an action scoped to the current project or its associated repositories. The deny rows are a second line: hooks/guard-base-branch.sh is the guard that parses a push and refuses the base branch and force forms whatever the spelling.",
+  "$comment": "The ONE source of every permission pack (zheref/hatsu#85). These are the commands Hatsu's skills actually run, scoped to the repository the session stands in, its linked worktrees, and the repositories nen/repos.json declares as associated (consumers, maintained_tools). Anything outside that scope -- another repository, a system setting, a credential store, an elevation -- is deliberately absent and keeps prompting. scripts/permissions_pack.sh renders this file into each surface's own permission and hook files; the maintainer's rulings of 2026-09-19: a session is never asked about an action scoped to the current project or its associated repositories. The deny rows are a second line: hooks/guard-base-branch.sh is the guard that parses a push, refuses force forms in every lifecycle.mode, refuses a trunk push unless lifecycle.mode is mvp-local, and allows a non-force git push origin <trunk> only in mvp-local.",
   "scope": {
     "repository": "the checkout the session stands in",
     "worktrees": "every linked worktree of that checkout (git rev-parse --git-common-dir)",
@@ -206,7 +206,7 @@
     {
       "exe": "git",
       "args": "push origin *",
-      "why": "aka and murasaki publish a branch; the guard refuses main and force forms"
+      "why": "aka and murasaki publish a branch; Killua in mvp-local may push origin <trunk> after the maintainer's explicit yes; the guard refuses a trunk push in every other mode and refuses every force form"
     },
     {
       "exe": "git",
@@ -312,16 +312,6 @@
   "deny": [
     {
       "exe": "git",
-      "args": "push origin main",
-      "why": "G2 is the maintainer's"
-    },
-    {
-      "exe": "git",
-      "args": "push origin HEAD:main",
-      "why": ""
-    },
-    {
-      "exe": "git",
       "args": "push --force *",
       "why": "published history is never rewritten"
     },
@@ -392,28 +382,8 @@
     },
     {
       "exe": "git",
-      "args": "push origin main *",
-      "why": ""
-    },
-    {
-      "exe": "git",
       "args": "push origin --force-with-lease*",
       "why": "the origin spelling of a lease force"
-    },
-    {
-      "exe": "git",
-      "args": "push origin *:main",
-      "why": "a refspec landing on main is main, whatever the source branch is named"
-    },
-    {
-      "exe": "git",
-      "args": "push origin *:refs/heads/main",
-      "why": "the fully-qualified spelling of the same refspec"
-    },
-    {
-      "exe": "git",
-      "args": "push * *:main",
-      "why": "a non-origin remote pointed at this repository's main is still main"
     },
     {
       "exe": "git",

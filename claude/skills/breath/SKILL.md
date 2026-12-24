@@ -86,7 +86,7 @@ answer; § 3's dry run shares the blind spot.
 ## 3. Cutting the branch — dry run, then bare
 
 **Render `branch.template`** ([WORKFLOW](../../../docs/WORKFLOW.md) § 2 *`branch`* owns the
-placeholders; `kurapika` unless the run names a persona; never the date); `--branch` has no default.
+placeholders; the active persona; never the date); `--branch` has no default.
 
 **§ 3a · A live worktree on the same topic, before the dry run** (zheref/hatsu#113). `nen wc worktrees --repo
 <path> --json`: a row whose `branch` or `lastSubject` shares a kebab segment of four letters or more

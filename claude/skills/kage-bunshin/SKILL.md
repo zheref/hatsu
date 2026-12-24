@@ -16,7 +16,8 @@ description: Deliver an explicit, hand-picked list of issues — URLs that may s
 [`futon`](../futon/SKILL.md) needs a shared selector, [`kazaana`](../kazaana/SKILL.md) a whole
 surface queue, [`izanagi`](../izanagi/SKILL.md) one task repeated. This composite takes **a typed list**
 and runs **one [`build`](../build/SKILL.md) per issue** — a clone — with nothing of its own beyond the
-order, the cap, the skip rule and the table. **The phases this composite calls skip their own `## 0.`**
+order, the cap, the skip rule and the table. The PR pipeline is mandatory in `production`, optional
+in `mvp-vibe`, and off by default in `mvp-local`. **The phases this composite calls skip their own `## 0.`**
 ([`STANDALONE-ENTRY.md`](../../../docs/STANDALONE-ENTRY.md) § 4). Attended only; it declares no `--idle`.
 
 ## 1. Invocation — the list is typed, never widened

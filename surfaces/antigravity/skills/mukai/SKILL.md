@@ -24,7 +24,7 @@ the remote. Name the mode in play, say when it switches and why, and never blend
 > **The work is done and it is on the remote. Prove it, review it, show it, put it up, then offer the
 > open PR to En and end. En holds the current-head readiness circle once the maintainer starts it.**
 
-Mukai is the **second human call** in the local plane. [`/aka`](../aka/SKILL.md) is the first —
+Mukai is the **second human call** in the local plane. It is mandatory in `production`, optional in `mvp-vibe` after a formal PR pick, and off by default in `mvp-local`. [`/aka`](../aka/SKILL.md) is the first —
 it put the branch on the remote — and this one asks other people to look at it. **The two are
 deliberately separate**: a push and a pull request are two decisions, and folding them makes one of
 them unaskable.

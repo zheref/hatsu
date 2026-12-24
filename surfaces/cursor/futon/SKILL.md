@@ -13,9 +13,9 @@ summary: Work one severity band or
 **Manipulator** while the PR is driven to its gate. Name it; never blend.
 
 Per issue, futon is [`build`](../build/SKILL.md) → [`tensho`](../tensho/SKILL.md) →
-[`en`](../en/SKILL.md), cut short by an integration branch (§ 5).
+[`en`](../en/SKILL.md), cut short by an integration branch (§ 5). PRs: prod on, vibe optional, local off.
 
-> **No CI plane** (WORKFLOW § *Building an issue with no CI plane*): **Kurapika builds every issue.**
+> **No CI plane** (WORKFLOW § *Building an issue with no CI plane*): **the active persona builds.**
 
 ## 1. Invocation
 
@@ -75,8 +75,8 @@ nen label apply <CODE>-IS-#<N> --label bankai:stage/building --repo-slug <owner/
 ```
 
 No stage family (`nen stage check` exit `2`) → the label is skipped, said (WORKFLOW § *A target
-repository with no delivery-stage taxonomy*); an unloadable `nen/labels.json` is a G5. **Then Kurapika builds it, in this session, mode confirmed**, through the verbs the target
-declares as `build` §§ 4–5 lay them out, phase rows too, in the effort's own worktree; a delegate brief carries WORKFLOW § *Delegate briefs*' wait block and § *The host block a delegate brief carries* verbatim, one `Heavy turn:` line; work a local session cannot do is a **G5**, gap named.
+repository with no delivery-stage taxonomy*); an unloadable `nen/labels.json` is a G5. **Then the persona builds it**, through the verbs the target
+declares as `build` §§ 4–5 lay them out, in the effort's own worktree; a delegate brief carries WORKFLOW § *Delegate briefs*' wait block and § *The host block a delegate brief carries* verbatim, one `Heavy turn:` line; work a local session cannot do is a **G5**, gap named.
 
 ## 5. Done is merged into `branch.base`
 

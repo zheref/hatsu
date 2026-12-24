@@ -26,6 +26,10 @@ Ren is the **shape of ordinary work** in the local plane. It is not a batch runn
 watcher: **one invocation is one request, and one request is one turn.** The loop is that the next
 request starts the next turn, with the warm-up step already spent.
 
+**Lifecycle persona** ([`PROCESS.md`](../../../docs/PROCESS.md) § *Per-skill persona behaviour*):
+Gon writes interactively and lands by integration branch or formal PR. Killua and Kurapika
+delegate authoring; Killua lands by local review and local merge, Kurapika by `aka` → `mukai` → `en`.
+
 **This file composes. It does not re-specify.** Every step below is another skill's, named and
 linked, and its procedure, its exit-code reactions, its refusals and its residue live there. If you
 find a rule here that is really that skill's, it is in the wrong file — go read it where it is

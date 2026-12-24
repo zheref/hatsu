@@ -82,6 +82,26 @@ only**, determined by the repository's `lifecycle.mode` — never Gon.
 [`hatsu:mangekyo`](../claude/skills/mangekyo/SKILL.md), which launches through `nen debug launch`
 when the installed `nen` carries `debug`, and the [`Bankai IDE Canon`](BANKAI-IDE-CANON.md).
 
+### Per-skill persona behaviour
+
+Canonical matrix for `zheref/bankai-site` and for every skill that changes with `lifecycle.mode`.
+Absent `lifecycle.mode` reads `production`. `jajanken` runs Gon on any mode with no flip.
+
+| Skill | Gon (`mvp-vibe`) | Killua (`mvp-local`) | Kurapika (`production`) |
+|---|---|---|---|
+| `ren` | Gon writes interactively in the IDE; lands by integration branch or formal PR | Main session delegates authoring; local review and local merge | Main session delegates authoring; formal PR pipeline |
+| `rasengan` | Active persona authors; Gon writes the code | Delegated subagent authors; main session does not | Delegated subagent authors; main session does not |
+| `breath` | Branch `{model}/gon/{descriptor}` unless the run names another persona | Branch `{model}/killua/{descriptor}` | Branch `{model}/kurapika/{descriptor}` |
+| `build` | Optional PR path; may stop at local integration merge | Off by default; local review and local merge, no hosted CI unless asked | Mandatory `aka` → `mukai` → `en`; CON-32 Ready at the human gate |
+| `futon` / `kazaana` / `kage-bunshin` / `backlog-loop` | May drive issues; PR pipeline optional | Off by default; local delivery unless the maintainer asks for PRs | Production strictness: one PR per issue to the merge prompt |
+| `aka` / `mukai` / `en` | Optional, only if the maintainer picked a formal PR | Off by default | Mandatory PR pipeline |
+| `tensho` / `jujisho` | Branch `{persona}/<slug>`; PR optional | Branch `{persona}/<slug>`; local merge default | Branch `{persona}/<slug>`; one PR (two stacked for `jujisho`) |
+| `cleanup` / `third-hand` | PR sittings still require scoped PRs `MERGED` | Local-merge sittings wrap up with no GitHub PR | Every scoped PR must read `MERGED` |
+| `mangekyo` | Offered after each landed turn; IDE mode | Offered after each landed turn; IDE mode | Production debug follows the formal loop |
+| Trailers | `Hatsu-Agent: gon` | `Hatsu-Agent: killua` | `Hatsu-Agent: kurapika` |
+
+`great-hiker`, `kido`, `limbo`, `okiro` and `jusshin` write `Hatsu-Agent: <persona>` for the active persona, never a hardcoded `kurapika`.
+
 ## Standalone entry
 
 **Shared policy (`docs/*.md`) lives at the Hatsu plugin root that `ten` prints**, and every

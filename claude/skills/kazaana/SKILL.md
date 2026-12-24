@@ -10,7 +10,7 @@ description: Deliver a repository's surface-matched backlog through futon then g
 **Nature: Manipulator** while the queue, the delegates and the PRs are driven; the mode
 [`build`](../build/SKILL.md) § 2 confirms per issue inside each delegate; **Emitter** at the cut.
 
-Kazaana is **one [`futon`](../futon/SKILL.md) run** — `hatsu:futon <repo>@model/<line> then getsuga` —
+Kazaana is **one [`futon`](../futon/SKILL.md) run** — `hatsu:futon <repo>@model/<line> then getsuga`. PRs: production on, vibe optional, local off —
 plus the **six differences** this file owns (the maintainer's ruling of 2026-10-13,
 [`ROSTER.md`](../../../docs/ROSTER.md) § *Rulings of 2026-10-13*): the selector read from the surface
 (§ 1), the unlabelled directed first (§ 2), parallel delegates on `direct`'s primary pick (§ 3), a PR the

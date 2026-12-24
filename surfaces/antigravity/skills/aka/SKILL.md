@@ -21,7 +21,7 @@ nature authored the diff.
 > **Lint it, fold only unpublished history, put the base underneath it, re-lint if that moved the
 > tree, and put that exact tree on the remote. No PR. No project-wide tests.**
 
-Aka is the **first human call** in the local plane. Everything before it —
+Aka is the **first human call** in the local plane. It is mandatory in `production`, optional in `mvp-vibe` when the maintainer picked a formal PR, and off by default in `mvp-local`. Everything before it —
 [`/ren`](../ren/SKILL.md)'s turns, [`/kokusen`](../kokusen/SKILL.md)'s commits — happens
 without asking, because none of it leaves the machine. Aka is where the work becomes something
 another person can fetch, and that boundary is the maintainer's to cross.
@@ -90,7 +90,7 @@ wider grant asked for, never a permission setting touched. An
 exact approval given there stays a valid receipt for its own action, and widens nothing.
 
 **A representative trajectory.** `/kazaana zheref/nen` → the delegate's `aka` first-publishes
-`<model>/kurapika/<slug>` at commit *A* → `mukai` opens the PR → `en`: a reviewed finding is fixed,
+`<model>/<persona>/<slug>` at commit *A* → `mukai` opens the PR → `en`: a reviewed finding is fixed,
 `kokusen` commits *B*, `murasaki` pushes *B* to the same branch. Both pushes stand on the one typed line
 and neither asks; *B* pushed to any other branch is outside, and stands or falls on the Not-covered row.
 
