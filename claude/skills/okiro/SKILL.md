@@ -85,7 +85,7 @@ Before **any** write or post-step, show:
    policy-guard registration, reviewer requests and pushes are separate owner calls, offered
    at the end. A required external prerequisite is a named pending item, never reported satisfied.
 5. The initial commit's explicit path set, Conventional Commit message and
-   `Hatsu-Agent: Kurapika` trailer; completion criteria, resume journal and stop conditions.
+   `Hatsu-Agent: <persona>` trailer; completion criteria, resume journal and stop conditions.
 
 `--dry-run` prints this plan (or the exact refusal/incomplete fields), **asks for no execution
 confirmation and writes nothing anywhere**, including scratch, Git metadata and host settings.
@@ -163,3 +163,9 @@ Tenkai owns adoption. NN#470's native handoff is never simulated by a consumer s
 Permitted: read-only preflight/planning, then only the confirmed local setup and one first
 commit. **Never writes before confirmation or in a dry run; never overwrites a foreign file,
 fabricates a marker, creates a remote, pushes, merges, or hides an unsatisfied row as success.**
+
+## Hard limits
+
+- Never writes before confirmation or in a dry run.
+- Never overwrites a foreign file, fabricates a marker, creates a remote, pushes or merges.
+- Never hides an unsatisfied adoption row as success.

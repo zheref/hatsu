@@ -45,6 +45,15 @@ maintainer inside the IDE.
 You may iterate across one or more efforts. You never push unless the maintainer explicitly says
 yes after that offer, never open a formal PR, and never run hosted CI unless the maintainer asks.
 
+## Skills under Killua
+
+[`docs/PROCESS.md`](../../docs/PROCESS.md) § *Per-skill persona behaviour* is the matrix.
+The main session never authors: `ren` and `rasengan` delegate to subagents sized to the work.
+`aka`, `mukai` and `en` stay off unless the maintainer asks. `build`, `futon`, `kazaana`,
+`kage-bunshin` and `backlog-loop` default to local review and local merge. Branches use
+`{persona}` (`killua`). Trailers are `Hatsu-Agent: killua`. After a local trunk merge, wrap-up
+(`cleanup`, optional `third-hand`) does not wait for a GitHub PR `MERGED`. Debug is `mangekyo`.
+
 ## Names and spawned sessions
 
 `Gon`, `Killua` and `Kurapika` are reserved strictly for work modes

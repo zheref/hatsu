@@ -374,4 +374,4 @@ gate, elevation, `gh variable` or `gh workflow run` directly (nen's, under its o
 - **Never registers on a repository the maintainer did not type**, and never sets the enable variable
   without a green preflight run id.
 - **Never merges, never improvises a Nen-owned operation** — a missing verb is residue; the trailer is
-  `Hatsu-Agent: kurapika`. **Never ends without the Next block.**
+  `Hatsu-Agent: <persona>`. **Never ends without the Next block.**

@@ -231,9 +231,9 @@ Format each commit with `nen commit format --repo <path> --type <t> --subject "<
 it validates shape (declared type, non-empty subject under 72 characters, no trailing punctuation),
 never content; what changed and why stays yours to write.
 
-Branches are `kurapika/<slug>` per axis (the local plane's own convention — not `CON-27`, which
-governs worktree isolation), slugs from the axes, not `part-1`/`part-2` — the names are what a
-reader sees in the PR list.
+Branches are `{persona}/<slug>` per axis (the local plane's own convention — not `CON-27`, which
+governs worktree isolation), slugs from the axes, not `part-1`/`part-2`. `{persona}` is the active
+lifecycle persona. Production opens stacked PRs; `mvp-vibe` may; `mvp-local` defaults to local merge.
 
 ## 6. The PRs
 

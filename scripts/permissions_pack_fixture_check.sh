@@ -272,3 +272,4 @@ grep -q 'could not be read or parsed' "$result" || fail "the malformed file refu
 echo "ok    checkout placement reports symlink and malformed settings refusals"
 
 echo "permissions-pack-fixture: all assertions passed"
+bash "$hatsu_root/scripts/guard_base_branch_fixture.sh"

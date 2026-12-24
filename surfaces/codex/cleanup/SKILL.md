@@ -32,13 +32,13 @@ leftover; a missing item is asked inline (`missing-argument`).
 ## 2. When it runs — wrap-up, both prerequisites
 
 First pass WORKFLOW § *Superseded pull requests* before excluding originals.
-**Only when (1) all scoped PRs read `MERGED` live** (exclude maintainer-closed PRs, HR-367) **and (2) the maintainer explicitly declared the sitting satisfied**, in their
+**Only when (1) PRs `MERGED` (HR-367), or `mvp-local` local merge landed; and (2) the sitting declared satisfied**, in their
 own words this sitting, quoted in question and report (HR-366, zheref/hatsu#480): never solicited, nothing else
 supplies it, so `--idle` never offers or runs it. Else no picker, no run, the missing one named; a later declaration: WORKFLOW § *Two offers*. A typed
 `$cleanup` is § 1's. Required after a completed session (HR-209).
 **Who asks**: a composite's terminus (row `wrap-up` names each) or **the main session** after `en` § 8; **a delegate never**.
 Asked via surface picker: ⭐ **A** `cleanup` · **B** `cleanup` and `third-hand`
-in parallel · **C** continue iterating, recorded (`nen stop answer`). **Never a merge prompt.** On **C** it returns at the next declaration, every scoped PR `MERGED`.
+in parallel · **C** continue iterating, recorded (`nen stop answer`). **Never a merge prompt.** On **C** it returns at the next declaration, PRs `MERGED` or local merge landed.
 **Once per sitting**: § 7's marker `cleaned`, `none-proposed` or `already-clean` is **completed**:
 cleanup not re-asked, **B offered as third-hand alone**; `partial`, `none-picked` and `pending` offered again.
 A leftover found later is new scope.

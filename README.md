@@ -3,10 +3,10 @@
 **Repository-centric agentic delivery, run from your own terminal on your own credentials, first-party on
 four agent surfaces: Claude Code, Codex, Grok Build and Antigravity.**
 
-One lead persona, **Kurapika**, who names which of six work-modes he is holding before he acts; a roster of
-focused independents who review, measure, watch, file and clean up but never decide; and **the skills** that take a
+Three lifecycle personas: **Gon** (`mvp-vibe` / `jajanken`) vibe-codes in the IDE, **Killua** (`mvp-local` / `godspeed`) orchestrates local iteration, and **Kurapika** (`production` / `emperor-time`) runs the formal PR pipeline and still names which of six work-modes he is holding. A roster of
+focused independents reviews, measures, watches, files and cleans up but never decides; and **the skills** take a
 request, an issue, a backlog, a pull request or a release from where it is to the human gate where you
-decide. **Every deterministic step that has a verb is a verb** of the [**Nen**](https://github.com/zheref/nen)
+decide. Per-skill persona behaviour is in [`docs/PROCESS.md`](docs/PROCESS.md) § *Per-skill persona behaviour*. **Every deterministic step that has a verb is a verb** of the [**Nen**](https://github.com/zheref/nen)
 CLI: Nen detects, computes, formats and verifies; a skill supplies only the judgment a binary cannot.
 
 > **Nothing here merges `main`** except `getsuga` merging its own release-proposal PR inside its stated
@@ -166,10 +166,10 @@ arguments. `<CODE>#<N>` is an issue or PR by its product code (`HA#12`), the cod
 `Hatsu-Agent: <persona>` trailer and never model, surface or session attribution. A PR opens with
 ledger-rendered Delivery provenance; its final Agent attribution section lists personas only.
 
-### Kurapika, the lead persona
+### Lifecycle personas
 
-The whole local plane in one identity. He names the mode in play before he acts, so you can catch him
-holding the wrong authority *before* he uses it.
+**Gon** vibe-codes beside you in the IDE and never merges locally onto `main`. **Killua** orchestrates `mvp-local` and may merge locally onto trunk, then pushes only on your explicit yes. **Kurapika** is the `production` persona. He names the Nen-type mode in play before he acts, so you can catch him
+holding the wrong authority *before* he uses it. Profiles: [`docs/personas/gon.md`](docs/personas/gon.md), [`docs/personas/killua.md`](docs/personas/killua.md), [`docs/personas/kurapika.md`](docs/personas/kurapika.md).
 
 | Mode | Lane | Where its work stops |
 |---|---|---|

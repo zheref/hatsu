@@ -178,4 +178,4 @@ rule is waived is evidence to file, not a waiver.
 - **Never widens the effort past the request's `--effort` override**, and never raises machinery
   work above `models.<surface>.fast`.
 - **Never improvises a Nen-owned operation** (`nen/contract.json`); a missing verb is residue, named.
-- **Never writes `Akatsuki-Agent`**: the trailer is `Hatsu-Agent: kurapika`.
+- **Never writes `Akatsuki-Agent`**: the trailer is `Hatsu-Agent: <persona>`.

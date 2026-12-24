@@ -19,7 +19,7 @@ When one of these is edited inside a consumer, the edit is invisible: the skills
 | `contract` | string | `hatsu.permissions/v1` | the shape version | `scripts/permissions_pack.sh`, `nen surface mirror generate --permissions` |
 | `scope` | object | `repository`, `worktrees`, `associated`, `enforced_by` | what the pack is scoped to, and that only Codex enforces a root (`sandbox_workspace_write.writable_roots`); Claude Code and Grok Build allowlists are exe-and-argument patterns | a reader; the generator's Codex branch |
 | `allow[]` | `{exe, args, why}` | bounded Nen, GitHub, Git, script and bootstrap rows; no `gh api *` | the commands a session is never asked about | both renderers |
-| `deny[]` | `{exe, args, why}` | 22 rows (`git push origin main`, every `--force` spelling, …) | the second line behind `hooks/guard-base-branch.sh` | both renderers |
+| `deny[]` | `{exe, args, why}` | 22 rows (every `--force` spelling, trunk deletion, …) | the second line behind `hooks/guard-base-branch.sh`, which allows a non-force trunk push only in `mvp-local` | both renderers |
 | `surfaces` | object | `cursor: {allow[], deny[]}`, `codex: {network_access}` | per-surface rows transcribed after the shared list, for that surface only | `nen surface mirror generate` |
 | `$comment`, `$comment_removed_gh_auth_token` | string | metadata | the rationale; why `gh auth token` is not allowed (a credential leak an allowlist exists to prevent) | a reader |
 

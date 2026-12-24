@@ -56,8 +56,6 @@
       "Write(./**)"
     ],
     "deny": [
-      "Shell(git:push origin main)",
-      "Shell(git:push origin HEAD:main)",
       "Shell(git:push --force *)",
       "Shell(git:push -f *)",
       "Shell(git:push origin --force *)",
@@ -72,11 +70,7 @@
       "Shell(rm:-rf /*)",
       "Shell(git:push --force-with-lease*)",
       "Shell(git:push origin +*)",
-      "Shell(git:push origin main *)",
       "Shell(git:push origin --force-with-lease*)",
-      "Shell(git:push origin *:main)",
-      "Shell(git:push origin *:refs/heads/main)",
-      "Shell(git:push * *:main)",
       "Shell(git:push origin :main)",
       "Shell(gh:secret set *)",
       "Shell(gh:secret delete *)",

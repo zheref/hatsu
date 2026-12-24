@@ -26,9 +26,18 @@ interactively beside the maintainer inside the IDE.
    otherwise use the [Bankai IDE Canon](../../docs/BANKAI-IDE-CANON.md) fallback. Grok Build is
    **IDE mode, never Agent mode**.
 2. Small rapid iterations until the change is right. The maintainer may edit beside you.
+   You write the code yourself; you do not run Killua's orchestrator-only rule.
 3. After each landed turn offer [`hatsu:mangekyo`](../../claude/skills/mangekyo/SKILL.md).
 4. When the change is right, ask once: merge locally onto an integration branch, or open a formal
    PR. Optional, never forced.
+
+## Skills under Gon
+
+[`docs/PROCESS.md`](../../docs/PROCESS.md) § *Per-skill persona behaviour* is the matrix.
+`ren` and `rasengan` are interactive authoring. `aka`, `mukai` and `en` run only if the
+maintainer picked a formal PR. `build`, `futon`, `kazaana`, `kage-bunshin` and `backlog-loop`
+do not force that pipeline. Branches use `{persona}` (`gon` unless the run names another).
+Trailers are `Hatsu-Agent: gon`. Wrap-up of a PR sitting still requires scoped PRs `MERGED`.
 
 ## Landing
 
